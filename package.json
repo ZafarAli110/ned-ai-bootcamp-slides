@@ -1,0 +1,28 @@
+{
+  "name": "agent-slides",
+  "version": "0.1.0",
+  "description": "Slides your coding agent writes, and a harness that checks them.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "bun": ">=1.4.4"
+  },
+  "scripts": {
+    "build": "bun src/build.ts",
+    "build:all": "bun scripts/build-all.ts",
+    "check": "bun src/build.ts && bun src/check.ts",
+    "check:all": "bun scripts/build-all.ts && bun src/check.ts dist/module-01-day-1/index.html && bun src/check.ts dist/module-01-day-2/index.html",
+    "show": "bun src/build.ts && bun src/open.ts",
+    "dev": "bun src/dev.ts",
+    "shot": "bun src/check.ts dist/index.html --shot",
+    "pptx": "bun src/build.ts && bun src/export.ts pptx",
+    "pdf": "bun src/build.ts && bun src/export.ts pdf",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.2.0",
+    "playwright": "^1.62.1",
+    "pptxgenjs": "^4.0.1",
+    "typescript": "^7.0.2"
+  }
+}

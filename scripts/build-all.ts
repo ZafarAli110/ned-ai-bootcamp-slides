@@ -1,0 +1,412 @@
+// Builds every bootcamp slide deck into dist/<slug>/index.html and generates dist/index.html for GitHub Pages.
+
+import { mkdirSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+interface DeckEntry {
+  slug: string;
+  module: string;
+  day: string;
+  title: string;
+  summary: string;
+  slidesCount: number;
+}
+
+export const DECKS: DeckEntry[] = [
+  {
+    slug: "module-01-day-1",
+    module: "Module 1",
+    day: "Day 1 · Saturday",
+    title: "Python Core, Functions, Files & OOP",
+    summary: "Classes 1 to 3: Python basics, control flow, collections, pathlib, JSON/CSV, try/except, @dataclass OOP, type hints, and venv/.env.",
+    slidesCount: 42,
+  },
+  {
+    slug: "module-01-day-2",
+    module: "Module 1",
+    day: "Day 2 · Sunday",
+    title: "Git, Testing, FastAPI, SQLite & Sprint",
+    summary: "Classes 4 & 5: Git/PRs, pytest, debugging, HTTP/REST, FastAPI, Pydantic, parameterized SQLite, Streamlit, and Integration Sprint.",
+    slidesCount: 16,
+  },
+];
+
+const root = resolve(import.meta.dir, "..");
+const distDir = resolve(root, "dist");
+mkdirSync(distDir, { recursive: true });
+
+for (const entry of DECKS) {
+  const srcPath = resolve(root, "decks", `${entry.slug}.ts`);
+  const outPath = resolve(distDir, entry.slug, "index.html");
+  mkdirSync(resolve(distDir, entry.slug), { recursive: true });
+
+  const proc = Bun.spawnSync(["bun", "src/build.ts", srcPath, outPath], {
+    cwd: root,
+    stdout: "inherit",
+    stderr: "inherit",
+  });
+  if (proc.exitCode !== 0) {
+    process.exit(proc.exitCode ?? 1);
+  }
+}
+
+const firstSlug = DECKS[0]?.slug ?? "module-01-day-1";
+
+const cardsHtml = DECKS.map(
+  (d, idx) => `
+      <a class="card ${idx % 2 === 0 ? "accent-cyan" : "accent-coral"}" href="./${d.slug}/">
+        <div class="card-top">
+          <span class="meta">${d.module} · ${d.day}</span>
+          <span class="badge">${d.slidesCount} slides</span>
+        </div>
+        <h2>${d.title}</h2>
+        <p>${d.summary}</p>
+        <span class="cta">Open deck &rarr;</span>
+      </a>`,
+).join("\n");
+
+const indexHtml = `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NED AI Engineering Bootcamp Slides</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" />
+  <style>
+    :root {
+      --navy: #101E21;
+      --navy2: #173238;
+      --cyan: #63C2CE;
+      --cyan2: #9FDCE4;
+      --coral: #DE8352;
+      --warm: #E2B172;
+      --ink: #D3DBD9;
+      --muted: #A3B2B0;
+      --paper: #161D1F;
+      --panel: #1E2729;
+      --rule: #5E7276;
+      --outer: #0B0F10;
+      --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+      --sans: "IBM Plex Sans", system-ui, "Helvetica Neue", Arial, sans-serif;
+      --display: "Rajdhani", "IBM Plex Sans", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      color: var(--ink);
+      background: radial-gradient(circle at 20% 0, #0E1416, var(--outer));
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 24px 72px;
+    }
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(124deg, var(--navy), #0a2544 62%, #0e3358);
+      border: 1px solid #ffffff1c;
+      border-radius: 2px;
+      box-shadow: 0 24px 80px #0F2E3440;
+      padding: 24px 48px 56px;
+      min-height: 460px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .chrome {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      z-index: 2;
+      margin-bottom: 42px;
+    }
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-style: normal;
+      white-space: nowrap;
+      color: #fff;
+      font-family: var(--sans);
+      text-transform: uppercase;
+    }
+    .brand-mark i {
+      display: block;
+      width: 4px;
+      height: 17px;
+      transform: skew(-17deg);
+      background: var(--cyan);
+    }
+    .brand-mark i:nth-child(2) { background: var(--warm); }
+    .brand-mark i:nth-child(3) { background: var(--coral); }
+    .brand-mark b {
+      font-size: 16px;
+      letter-spacing: .08em;
+      margin-left: 4px;
+    }
+    .brand-mark em {
+      font-size: 16px;
+      font-weight: 650;
+      letter-spacing: .18em;
+      font-style: italic;
+    }
+    .track-label {
+      font: 15px var(--mono);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .hero-copy {
+      width: 64%;
+      z-index: 2;
+    }
+    .eyebrow {
+      margin: 0 0 12px;
+      font-family: var(--display);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: .17em;
+      text-transform: uppercase;
+      color: var(--cyan2);
+    }
+    h1 {
+      margin: 0 0 18px;
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: 62px;
+      line-height: .96;
+      letter-spacing: -.04em;
+      color: #fff;
+    }
+    .subtitle {
+      margin: 0;
+      font-size: 21px;
+      line-height: 1.4;
+      color: var(--muted);
+      max-width: 58ch;
+    }
+    .kicker {
+      margin: 28px 0 28px;
+      border-left: 3px solid var(--coral);
+      padding-left: 14px;
+      font-size: 14px;
+      letter-spacing: .11em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .primary-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 22px;
+      background: var(--cyan);
+      color: #08192b;
+      font-family: var(--mono);
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+      border-radius: 2px;
+      transition: background .15s ease, transform .15s ease;
+    }
+    .primary-btn:hover {
+      background: var(--cyan2);
+      transform: translateY(-1px);
+    }
+    .tech-art {
+      position: absolute;
+      right: 0;
+      top: 0;
+      width: 37%;
+      height: 100%;
+      overflow: hidden;
+      border-left: 1px solid #ffffff18;
+      background: linear-gradient(90deg, #06172b33, #07203d);
+    }
+    .tech-art:before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(#52c8e713 1px, transparent 1px),
+        linear-gradient(90deg, #52c8e713 1px, transparent 1px);
+      background-size: 36px 36px;
+      mask-image: linear-gradient(90deg, transparent, #000);
+    }
+    .orbit {
+      position: absolute;
+      border: 1px solid #61d4f04d;
+      border-radius: 50%;
+    }
+    .o1 { width: 330px; height: 330px; right: -75px; top: 35px; }
+    .o2 { width: 225px; height: 225px; right: -20px; top: 90px; }
+    .o3 { width: 105px; height: 105px; right: 42px; top: 149px; border-color: var(--coral); box-shadow: 0 0 38px #C9642B44; }
+    .signal {
+      position: absolute;
+      left: 44px;
+      bottom: 96px;
+      display: flex;
+      gap: 9px;
+      align-items: flex-end;
+    }
+    .signal i { width: 14px; background: var(--cyan); height: 32px; }
+    .signal i:nth-child(2) { height: 62px; }
+    .signal i:nth-child(3) { height: 45px; background: var(--warm); }
+    .signal i:nth-child(4) { height: 91px; }
+    .signal i:nth-child(5) { height: 73px; background: var(--coral); }
+    .tech-art code {
+      position: absolute;
+      left: 42px;
+      bottom: 48px;
+      color: var(--muted);
+      font: 14px var(--mono);
+    }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin: 40px 0 18px;
+      border-bottom: 1px solid #354144;
+      padding-bottom: 10px;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-family: var(--display);
+      font-size: 28px;
+      letter-spacing: -.01em;
+      color: var(--ink);
+    }
+    .section-head span {
+      font: 14px var(--mono);
+      color: var(--muted);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 24px;
+      background: var(--paper);
+      border: 1px solid #354144;
+      border-top: 4px solid var(--cyan);
+      border-radius: 2px;
+      text-decoration: none;
+      color: inherit;
+      transition: border-color .15s ease, transform .15s ease, background .15s ease;
+    }
+    .card.accent-coral { border-top-color: var(--coral); }
+    .card:hover {
+      background: var(--panel);
+      border-color: var(--cyan);
+      transform: translateY(-2px);
+    }
+    .card.accent-coral:hover { border-color: var(--coral); }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .meta {
+      color: var(--cyan2);
+      font: 700 13px var(--mono);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .card.accent-coral .meta { color: var(--coral); }
+    .badge {
+      font: 13px var(--mono);
+      color: var(--muted);
+      background: var(--panel);
+      border: 1px solid #354144;
+      padding: 2px 8px;
+    }
+    .card h2 {
+      margin: 0;
+      font-family: var(--display);
+      font-size: 26px;
+      line-height: 1.1;
+      color: #fff;
+    }
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 16px;
+      flex: 1;
+    }
+    .cta {
+      margin-top: 8px;
+      font: 600 14px var(--mono);
+      color: var(--cyan);
+    }
+    .card.accent-coral .cta { color: var(--coral); }
+    footer {
+      margin-top: 44px;
+      padding-top: 16px;
+      border-top: 1px solid #263134;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      color: var(--muted);
+      font: 14px var(--mono);
+    }
+    @media (max-width: 860px) {
+      .hero { padding: 20px 24px 36px; min-height: 0; }
+      .hero-copy { width: 100%; }
+      h1 { font-size: 42px; }
+      .tech-art { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <header class="chrome">
+        <span class="brand-mark"><i></i><i></i><i></i><b>NED</b><em>AI BOOTCAMP</em></span>
+        <span class="track-label">AI-103 TRACK · 13 MODULES</span>
+      </header>
+      <div class="hero-copy">
+        <p class="eyebrow">PSEB / NED University · Weekend AI Engineering</p>
+        <h1>Slides built like code, checked before class</h1>
+        <p class="subtitle">Interactive weekend decks aligned with the 13-module AI Engineering curriculum and Microsoft Certified: Azure AI Apps and Agents Developer Associate (AI-103).</p>
+        <p class="kicker">Saturday &amp; Sunday, 9:00 AM to 5:00 PM · Inside any deck: arrows navigate · N notes · O overview</p>
+        <a class="primary-btn" href="./${firstSlug}/">Start Module 1 · Day 1 &rarr;</a>
+      </div>
+      <div class="tech-art" aria-hidden="true">
+        <div class="orbit o1"></div>
+        <div class="orbit o2"></div>
+        <div class="orbit o3"></div>
+        <div class="signal"><i></i><i></i><i></i><i></i><i></i></div>
+        <code>python &rarr; API &rarr; RAG &rarr; agents &rarr; Azure</code>
+      </div>
+    </section>
+
+    <div class="section-head">
+      <h2>Available Weekend Decks</h2>
+      <span>${DECKS.length} decks published</span>
+    </div>
+
+    <section class="grid">${cardsHtml}
+    </section>
+
+    <footer>
+      <span>Built with agent-slides</span>
+      <span>Shortcuts inside decks: &rarr; / Space next · &larr; back · N speaker notes · O overview</span>
+    </footer>
+  </div>
+</body>
+</html>
+`;
+
+writeFileSync(resolve(distDir, "index.html"), indexHtml, "utf-8");
+writeFileSync(resolve(distDir, ".nojekyll"), "", "utf-8");
+console.log(`Built ${DECKS.length} deck(s) + dist/index.html`);

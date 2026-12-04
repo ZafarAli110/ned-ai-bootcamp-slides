@@ -1,0 +1,44 @@
+# NED AI Engineering Bootcamp Slides
+
+Public slide portal for the PSEB / NED University AI Engineering Bootcamp, built on [agent-slides](https://github.com/ZafarAli110/agent-slides).
+
+Each deck compiles to a single self-contained HTML file, passes Playwright layout/overflow verification (`src/check.ts`), and deploys to GitHub Pages via `.github/workflows/pages.yml`.
+
+## Local Commands
+
+```bash
+bun install
+bunx playwright install chromium
+
+# Type-check src/, decks/, and scripts/
+bun run typecheck
+
+# Build all decks + landing page into dist/
+bun run build:all
+
+# Build and run Playwright overflow/word-budget checks on every deck
+bun run check:all
+
+# Open the landing page or a single deck locally
+open dist/index.html
+```
+
+## Presenter Keyboard Shortcuts
+- **Right / Left arrows:** Next / previous slide or reveal step
+- **N:** Toggle presenter notes
+- **O:** Slide overview
+- **H:** Hide or show the presenter bar
+
+## Adding a New Module Deck
+1. Add a typed deck file under `decks/` (for example, `decks/module-02-day-1.ts`).
+2. Register its slug and metadata in `DECKS` inside `scripts/build-all.ts`.
+3. Add its check command to `check:all` in `package.json`.
+4. Run `bun run typecheck && bun run check:all`.
+
+## Publish to GitHub Pages
+```bash
+git add .
+git commit -m "feat: add Module 1 bootcamp slides and Pages workflow"
+gh repo create ZafarAli110/ned-ai-bootcamp-slides --public --source=. --push
+```
+Then in GitHub repo **Settings -> Pages**, set **Source** to **GitHub Actions**.
