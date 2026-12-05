@@ -136,6 +136,12 @@ addEventListener("keydown", (event: KeyboardEvent) => {
   if (key === "o") {
     goTo(document.querySelector<HTMLElement>(".hud [data-go]")?.dataset.go ?? "");
   }
+  if (key === "a") {
+    const target = document.getElementById("outlineBtn")?.dataset.go;
+    if (target) {
+      goTo(target);
+    }
+  }
   if (key === "?") {
     helpPanel?.classList.toggle("show");
   }

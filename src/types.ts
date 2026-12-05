@@ -14,10 +14,12 @@ export interface Deck {
   brand?: string;
   /** The footer on every slide unless a part or a slide sets its own. */
   footer?: string;
-  /** Sections of the talk; each gets a button in the bar at the bottom. */
+  /** Sections of the talk used for slide headers and footers. */
   parts?: Part[];
   /** The id of the slide the O key and the Overview button go to. Defaults to the first slide. */
   overview?: string;
+  /** The id of the slide the A key and the Outline button go to. */
+  outline?: string;
   /** Overrides the theme's CSS variables, e.g. { cyan: "#5EC2D0", coral: "#E8875A" } (see src/theme.css). */
   theme?: Record<string, string>;
   /** A Google Fonts stylesheet URL; the only external link the deck makes. */

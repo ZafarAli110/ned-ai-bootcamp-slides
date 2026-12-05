@@ -1,4 +1,5 @@
 import type { Deck, Slide } from "../src/types.ts";
+import { bootcampOutlineSlides } from "./bootcamp-outline.ts";
 
 export const deck: Deck = {
   title: "Module 1 · Day 1: Python Core, Functions, Files & OOP",
@@ -11,6 +12,7 @@ export const deck: Deck = {
     { id: "class-3", title: "Class 3" },
   ],
   overview: "schedule",
+  outline: "bootcamp-outline",
 };
 
 export const slides: Slide[] = [
@@ -26,8 +28,9 @@ export const slides: Slide[] = [
     notes:
       "Say: Welcome to Module 1 Day 1. Confirm everyone has cloned the repo and opened `week1/` in VS Code.\n" +
       "TS/C# mental model: Python scripts run top-to-bottom with `python file.py`, like top-level TS/C# without a build step.\n" +
-      "Next/Demo/Lab: Advance to `ai103-orientation` for the 13-week roadmap and weekend domain.",
+      "Next/Demo/Lab: Advance to `bootcamp-outline` for the 13-module bootcamp agenda, then `ai103-orientation`.",
   },
+  ...bootcampOutlineSlides,
   {
     id: "ai103-orientation",
     part: "kickoff",

@@ -205,7 +205,9 @@ const themeVars = Object.entries(deck.theme ?? {}).map(([name, value]) => `--${n
 const css = await Bun.file(resolve(here, "theme.css")).text();
 // The browser runtime is TypeScript too; its types are stripped here, so the deck ships plain JavaScript.
 const runtime = new Bun.Transpiler({ loader: "ts" }).transformSync(await Bun.file(resolve(here, "runtime.ts")).text());
-const partButtons = parts.map((part) => `<button data-go="${esc(part.id)}">${esc(part.title)}</button>`).join("");
+const outlineButton = deck.outline ? `<button id="outlineBtn" data-go="${esc(deck.outline)}">Outline</button>` : "";
+const outlineHint = deck.outline ? `<span><b>A</b> outline</span>` : "";
+const outlineHelp = deck.outline ? `<dt>A</dt><dd>Bootcamp outline (agenda)</dd>` : "";
 
 const html = `<!doctype html>
 <html lang="${esc(deck.lang ?? "en")}">
@@ -221,10 +223,10 @@ ${css}${themeVars ? `:root{${themeVars}}` : ""}
 <body>
 <div class="progress" id="progress"></div>
 ${sections}
-<div class="navhint" id="navhint"><span><b>&rarr;</b> or <b>space</b> next</span><span><b>&larr;</b> back</span><span><b>O</b> overview</span><span><b>N</b> notes</span><button id="hintclose" aria-label="Hide the shortcuts and buttons; H shows or hides them"><b>H</b> show / hide</button></div>
-<div class="hud"><button data-go="${esc(deck.overview ?? slides[0]?.id ?? "")}">Overview</button>${partButtons}<button id="help">? · keys</button></div>
+<div class="navhint" id="navhint"><span><b>&rarr;</b> or <b>space</b> next</span><span><b>&larr;</b> back</span><span><b>O</b> overview</span>${outlineHint}<span><b>N</b> notes</span><button id="hintclose" aria-label="Hide the shortcuts and buttons; H shows or hides them"><b>H</b> show / hide</button></div>
+<div class="hud"><button data-go="${esc(deck.overview ?? slides[0]?.id ?? "")}">Overview</button>${outlineButton}<button id="help">? · keys</button></div>
 <div class="notes-panel" id="notesPanel" aria-live="polite"></div>
-<div class="help" id="helpPanel"><h2>Presentation controls</h2><dl><dt>→ / Space</dt><dd>Next step, or next slide</dd><dt>←</dt><dd>Previous step, or previous slide</dd><dt>Home / End</dt><dd>First or last slide</dd><dt>O</dt><dd>Overview slide</dd><dt>N</dt><dd>Speaker notes</dd><dt>H</dt><dd>Show or hide the shortcuts and buttons</dd><dt>Esc</dt><dd>Close this panel</dd></dl></div>
+<div class="help" id="helpPanel"><h2>Presentation controls</h2><dl><dt>→ / Space</dt><dd>Next step, or next slide</dd><dt>←</dt><dd>Previous step, or previous slide</dd><dt>Home / End</dt><dd>First or last slide</dd><dt>O</dt><dd>Overview slide</dd>${outlineHelp}<dt>N</dt><dd>Speaker notes</dd><dt>H</dt><dd>Show or hide the shortcuts and buttons</dd><dt>Esc</dt><dd>Close this panel</dd></dl></div>
 <script type="module">
 ${runtime}
 </script>

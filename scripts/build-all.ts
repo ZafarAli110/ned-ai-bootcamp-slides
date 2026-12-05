@@ -1,6 +1,6 @@
 // Builds every bootcamp slide deck into dist/<slug>/index.html and generates dist/index.html for GitHub Pages.
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 interface DeckEntry {
@@ -19,21 +19,26 @@ export const DECKS: DeckEntry[] = [
     day: "Day 1 · Saturday",
     title: "Python Core, Functions, Files & OOP",
     summary: "Classes 1 to 3: Python basics, control flow, collections, pathlib, JSON/CSV, try/except, @dataclass OOP, type hints, and venv/.env.",
-    slidesCount: 42,
+    slidesCount: 44,
   },
   {
     slug: "module-01-day-2",
     module: "Module 1",
     day: "Day 2 · Sunday",
-    title: "Git, Testing, FastAPI, SQLite & Sprint",
-    summary: "Classes 4 & 5: Git/PRs, pytest, debugging, HTTP/REST, FastAPI, Pydantic, parameterized SQLite, Streamlit, and Integration Sprint.",
-    slidesCount: 16,
+    title: "Git, pytest, Streamlit, FastAPI & SQLite",
+    summary: "Classes 4 & 5: Git/PRs, venv/pip, pytest, ordered Streamlit basics -> Task UI, FastAPI + Pydantic, httpx binding, SQLite, and Sprint.",
+    slidesCount: 29,
   },
 ];
 
 const root = resolve(import.meta.dir, "..");
 const distDir = resolve(root, "dist");
 mkdirSync(distDir, { recursive: true });
+
+const outlinePdfSrc = resolve(root, "assets", "ai-engineering-curriculum-outline.pdf");
+if (existsSync(outlinePdfSrc)) {
+  copyFileSync(outlinePdfSrc, resolve(distDir, "ai-engineering-curriculum-outline.pdf"));
+}
 
 for (const entry of DECKS) {
   const srcPath = resolve(root, "decks", `${entry.slug}.ts`);
@@ -217,6 +222,32 @@ const indexHtml = `<!doctype html>
       background: var(--cyan2);
       transform: translateY(-1px);
     }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    .secondary-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 20px;
+      background: transparent;
+      color: var(--cyan2);
+      border: 1px solid #63C2CE80;
+      font-family: var(--mono);
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+      border-radius: 2px;
+      transition: background .15s ease, border-color .15s ease, transform .15s ease;
+    }
+    .secondary-btn:hover {
+      background: #63C2CE1c;
+      border-color: var(--cyan2);
+      transform: translateY(-1px);
+    }
     .tech-art {
       position: absolute;
       right: 0;
@@ -378,8 +409,11 @@ const indexHtml = `<!doctype html>
         <p class="eyebrow">PSEB / NED University · Weekend AI Engineering</p>
         <h1>Slides built like code, checked before class</h1>
         <p class="subtitle">Interactive weekend decks aligned with the 13-module AI Engineering curriculum and Microsoft Certified: Azure AI Apps and Agents Developer Associate (AI-103).</p>
-        <p class="kicker">Saturday &amp; Sunday, 9:00 AM to 5:00 PM · Inside any deck: arrows navigate · N notes · O overview</p>
-        <a class="primary-btn" href="./${firstSlug}/">Start Module 1 · Day 1 &rarr;</a>
+        <p class="kicker">Saturday &amp; Sunday, 9:00 AM to 5:00 PM · Inside any deck: arrows navigate · O overview · A outline · N notes</p>
+        <div class="hero-actions">
+          <a class="primary-btn" href="./${firstSlug}/">Start Module 1 · Day 1 &rarr;</a>
+          <a class="secondary-btn" href="./ai-engineering-curriculum-outline.pdf" target="_blank" rel="noopener">Curriculum Outline (PDF) &rarr;</a>
+        </div>
       </div>
       <div class="tech-art" aria-hidden="true">
         <div class="orbit o1"></div>
@@ -400,7 +434,7 @@ const indexHtml = `<!doctype html>
 
     <footer>
       <span>Built with agent-slides</span>
-      <span>Shortcuts inside decks: &rarr; / Space next · &larr; back · N speaker notes · O overview</span>
+      <span>Shortcuts inside decks: &rarr; / Space next · &larr; back · O overview · A outline · N speaker notes</span>
     </footer>
   </div>
 </body>
