@@ -279,9 +279,9 @@ export const slides: Slide[] = [
       '    with pytest.raises(ValueError, match="zero"):',
       "        divide_numbers(10, 0)",
     ],
-    callout: "Start testing on plain functions before web APIs. Cover **normal cases**, **edge cases** (extra whitespace), and **invalid inputs** (`pytest.raises`).",
+    callout: "Run with `pytest -v` (`-v` = verbose: prints each test name + `PASSED`/`FAILED` instead of dots). Cover **normal cases**, **edge cases**, and **invalid inputs** (`pytest.raises`).",
     notes: [
-      "**Say:** Run `pytest -v week1/day2/test/test_01_pytest_basics.py week1/day2/test/test_01b_day1_math_helper.py` live. Explain `with pytest.raises(...)` catches the expected exception so it doesn't crash the test.",
+      "**Say:** Run `pytest -v 01_pytest/` live. Point out that `-v` means `--verbose` (shows every test name instead of `....`), and `with pytest.raises(...)` catches the expected exception so it doesn't crash the test.",
       "**Exercise (15 min):** Have students add 3 unit tests for a small pure function from Day 1.",
     ].join("\n"),
   },
