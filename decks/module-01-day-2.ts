@@ -398,7 +398,27 @@ export const slides: Slide[] = [
     takeaway: "`200/201` = success, `400` = bad JSON, `404` = ID not found, `422` = validation failed.",
     notes: [
       "**Say:** Explain client-server separation: Streamlit is just an HTTP client; FastAPI is the server that owns data and rules.",
-      "**Next:** Demo FastAPI *without* validation first (`04_fastapi_no_validation.py`) and break it with `curl`.",
+      "**Next:** Explain how Uvicorn (ASGI) runs FastAPI before launching our first API.",
+    ].join("\n"),
+  },
+  {
+    id: "fastapi-uvicorn-asgi",
+    part: "class-4",
+    layout: "table",
+    eyebrow: "Block 4 · FastAPI & Uvicorn (ASGI)",
+    title: "Why FastAPI needs Uvicorn: ASGI vs. WSGI",
+    definition: "**ASGI** (Asynchronous Server Gateway Interface) is the Python protocol letting a server (**Uvicorn**) handle raw HTTP/sockets and pass requests to **FastAPI**.",
+    columns: ["Feature", "ASGI (FastAPI, Starlette)", "WSGI (Flask, classic Django)"],
+    rows: [
+      ["**Async / `await`**", "Native async I/O support", "Synchronous request handling"],
+      ["**Protocols**", "HTTP, WebSockets, `lifespan` events", "Primarily standard HTTP"],
+      ["**Common servers**", "`Uvicorn`, `Hypercorn`, `Daphne`", "`Gunicorn`, `uWSGI`, `Werkzeug`"],
+    ],
+    takeaway: "Start FastAPI with `uvicorn main:app --reload` (`<module_without_py>:<FastAPI_variable>`). Uvicorn listens on port `8000`; FastAPI defines the routes.",
+    notes: [
+      "**Say:** FastAPI defines routes and responses, not raw network sockets. Uvicorn handles the TCP port and HTTP bytes, then hands requests to FastAPI via ASGI.",
+      "**When students ask what `pip install uvicorn` pulled in:** `asgiref` (ASGI helpers), `click` (CLI flags like `--reload`/`--port`), `h11` (HTTP/1.1 parser), and `typing-extensions` (backported typing features).",
+      "**Next:** Demo FastAPI *without* validation first (`03_fastapi/01_no_validation.py`) and break it with `curl`.",
     ].join("\n"),
   },
   {
@@ -421,10 +441,10 @@ export const slides: Slide[] = [
       "    tasks.append(task)",
       "    return task",
     ],
-    callout: 'Run inside `week1/day2/` with `uvicorn 01_no_validation:app --app-dir 03_fastapi --reload` (no `.py`! Format is `<module>:<app_var>`). Send `{"title": 12345, "priority": "banana"}` via `curl` or `/docs`: it returns `200 OK` and corrupts your list!',
+    callout: 'Run inside `03_fastapi/` with `uvicorn 01_no_validation:app --reload` (no `.py`! Format is `<module>:<app_var>`). Send `{"title": 12345, "priority": "banana"}` via `curl` or `/docs`: it returns `200 OK` and corrupts your list!',
     notes: [
-      "**Say:** Explain `uvicorn <module_without_py>:app --reload` so beginners don't pass `.py` or double `--app-dir`. Run `uvicorn 04_fastapi_no_validation:app --reload` inside `week1/day2/`, send a bad `curl -X POST` live, and open `/docs`.",
-      "**Next:** Introduce Pydantic to fix every single one of those bugs cleanly.",
+      "**Say:** Explain `uvicorn <module_without_py>:app --reload` so beginners don't pass `.py`. Run `uvicorn 01_no_validation:app --reload` inside `03_fastapi/`, send a bad `curl -X POST` live, and open `/docs`.",
+      "**Next:** Introduce Pydantic in `02_with_pydantic.py` to fix every single one of those bugs cleanly.",
     ].join("\n"),
   },
   {
