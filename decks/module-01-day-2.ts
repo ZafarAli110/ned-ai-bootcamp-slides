@@ -414,7 +414,7 @@ export const slides: Slide[] = [
       ["**Protocols**", "HTTP, WebSockets, `lifespan` events", "Primarily standard HTTP"],
       ["**Common servers**", "`Uvicorn`, `Hypercorn`, `Daphne`", "`Gunicorn`, `uWSGI`, `Werkzeug`"],
     ],
-    takeaway: "Start FastAPI with `uvicorn main:app --reload` (`<module_without_py>:<FastAPI_variable>`). Uvicorn listens on port `8000`; FastAPI defines the routes.",
+    takeaway: "Run: `uvicorn main:app --reload` (`<file_without_py>:<FastAPI_var>`; `--reload` auto-restarts on file save for dev). Open `http://127.0.0.1:8000/docs`.",
     notes: [
       "**Say:** FastAPI defines routes and responses, not raw network sockets. Uvicorn handles the TCP port and HTTP bytes, then hands requests to FastAPI via ASGI.",
       "**When students ask what `pip install uvicorn` pulled in:** `asgiref` (ASGI helpers), `click` (CLI flags like `--reload`/`--port`), `h11` (HTTP/1.1 parser), and `typing-extensions` (backported typing features).",
