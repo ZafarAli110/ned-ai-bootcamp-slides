@@ -390,12 +390,13 @@ export const slides: Slide[] = [
     definition: "Clients send HTTP requests (method, path/query params, headers, JSON body); servers return status codes + JSON.",
     columns: ["Method", "Endpoint", "Purpose", "Status codes"],
     rows: [
-      ["`GET`", "`/tasks`", "List tasks (optional `?status=open`)", "`200 OK`"],
-      ["`POST`", "`/tasks`", "Create a new task", "`201 Created`, `422`"],
-      ["`PATCH`", "`/tasks/{id}`", "Update status or priority", "`200 OK`, `404`, `422`"],
-      ["`DELETE`", "`/tasks/{id}`", "Delete a task by path ID", "`204 No Content`, `404`"],
+      ["`GET`", "`/todos`", "List todos (optional `?status=open`)", "`200 OK`"],
+      ["`POST`", "`/todos`", "Create a new todo", "`201 Created`, `422`"],
+      ["`PUT`", "`/todos/{id}`", "**Replace** the entire todo (or `/done`)", "`200 OK`, `404`, `422`"],
+      ["`PATCH`", "`/todos/{id}`", "**Partial update** (only changed fields)", "`200 OK`, `404`, `422`"],
+      ["`DELETE`", "`/todos/{id}`", "Delete a todo by path ID", "`204 No Content`, `404`"],
     ],
-    takeaway: "`200/201` = success, `400` = bad JSON, `404` = ID not found, `422` = validation failed.",
+    takeaway: "`PUT` = full replacement (idempotent), `PATCH` = partial update. `200/201` = success, `404` = not found, `422` = validation failed.",
     notes: [
       "**Say:** Explain client-server separation: Streamlit is just an HTTP client; FastAPI is the server that owns data and rules.",
       "**Next:** Explain how Uvicorn (ASGI) runs FastAPI before launching our first API.",
