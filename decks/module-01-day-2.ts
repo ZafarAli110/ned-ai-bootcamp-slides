@@ -418,6 +418,7 @@ export const slides: Slide[] = [
     takeaway: "Run: `uvicorn main:app --reload` (`<file_without_py>:<FastAPI_var>`; `--reload` auto-restarts on file save for dev). Open `http://127.0.0.1:8000/docs`.",
     notes: [
       "**Say:** FastAPI defines routes and responses, not raw network sockets. Uvicorn handles the TCP port and HTTP bytes, then hands requests to FastAPI via ASGI.",
+      "**`def` vs `async def` rule:** Use `async def` when you `await` async I/O (e.g. `httpx.AsyncClient`, async LLM SDKs). Use plain `def` for sync code like `sqlite3` so FastAPI runs it in a worker threadpool instead of blocking the event loop.",
       "**When students ask what `pip install uvicorn` pulled in:** `asgiref` (ASGI helpers), `click` (CLI flags like `--reload`/`--port`), `h11` (HTTP/1.1 parser), and `typing-extensions` (backported typing features).",
       "**Next:** Demo FastAPI *without* validation first (`03_fastapi/01_no_validation.py`) and break it with `curl`.",
     ].join("\n"),
