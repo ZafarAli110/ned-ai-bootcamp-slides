@@ -178,13 +178,15 @@ const html = `<!doctype html>
       <p class="role">Lead-Trainer</p>
       <p class="name">Zafar Ali</p>
       <p class="contact">Email: <a href="mailto:zafaralipro110@gmail.com">zafaralipro110@gmail.com</a></p>
-      <p class="contact">GitHub: <a href="https://github.com/ZafarAli110">https://github.com/ZafarAli110</a></p>
+      <p class="contact">GitHub: <a href="https://github.com/ZafarAli110">github.com/ZafarAli110</a></p>
+      <p class="contact">LinkedIn: <a href="https://www.linkedin.com/in/zafar-ali-14070a173/">linkedin.com/in/zafar-ali-14070a173</a></p>
     </div>
     <div class="team-card assistant">
       <p class="role">Trainer Assistant</p>
       <p class="name">Mehdi Abbas</p>
       <p class="contact">Email: <a href="mailto:mehdiabbas799@gmail.com">mehdiabbas799@gmail.com</a></p>
-      <p class="contact">GitHub: <a href="https://github.com/Mehdi-Abbas">https://github.com/Mehdi-Abbas</a></p>
+      <p class="contact">GitHub: <a href="https://github.com/Mehdi-Abbas">github.com/Mehdi-Abbas</a></p>
+      <p class="contact">LinkedIn: <a href="https://www.linkedin.com/in/mehdiabbas799/">linkedin.com/in/mehdiabbas799</a></p>
     </div>
   </section>
 

@@ -512,6 +512,7 @@ const indexHtml = `<!doctype html>
         <div class="team-links">
           <span>Email: <a href="mailto:zafaralipro110@gmail.com">zafaralipro110@gmail.com</a></span>
           <span>GitHub: <a href="https://github.com/ZafarAli110" target="_blank" rel="noopener">github.com/ZafarAli110</a></span>
+          <span>LinkedIn: <a href="https://www.linkedin.com/in/zafar-ali-14070a173/" target="_blank" rel="noopener">linkedin.com/in/zafar-ali-14070a173</a></span>
         </div>
       </article>
       <article class="team-card accent-coral">
@@ -520,6 +521,7 @@ const indexHtml = `<!doctype html>
         <div class="team-links">
           <span>Email: <a href="mailto:mehdiabbas799@gmail.com">mehdiabbas799@gmail.com</a></span>
           <span>GitHub: <a href="https://github.com/Mehdi-Abbas" target="_blank" rel="noopener">github.com/Mehdi-Abbas</a></span>
+          <span>LinkedIn: <a href="https://www.linkedin.com/in/mehdiabbas799/" target="_blank" rel="noopener">linkedin.com/in/mehdiabbas799</a></span>
         </div>
       </article>
     </section>
