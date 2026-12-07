@@ -501,14 +501,6 @@ const indexHtml = `<!doctype html>
     </section>
 
     <div class="section-head">
-      <h2>Available Weekend Decks</h2>
-      <span>${DECKS.length} decks published</span>
-    </div>
-
-    <section class="grid">${cardsHtml}
-    </section>
-
-    <div class="section-head">
       <h2>Teaching Team</h2>
       <span>Lead-Trainer &amp; Trainer Assistant</span>
     </div>
@@ -530,6 +522,14 @@ const indexHtml = `<!doctype html>
           <span>GitHub: <a href="https://github.com/Mehdi-Abbas" target="_blank" rel="noopener">github.com/Mehdi-Abbas</a></span>
         </div>
       </article>
+    </section>
+
+    <div class="section-head">
+      <h2>Available Weekend Decks</h2>
+      <span>${DECKS.length} decks published</span>
+    </div>
+
+    <section class="grid">${cardsHtml}
     </section>
 
     <footer>
