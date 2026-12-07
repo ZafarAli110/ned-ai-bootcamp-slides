@@ -27,7 +27,7 @@ export const DECKS: DeckEntry[] = [
     day: "Day 2 · Sunday",
     title: "Git, pytest, Streamlit, FastAPI & SQLite",
     summary: "Classes 4 & 5: Git/PRs, venv/pip, pytest, ordered Streamlit basics -> Task UI, FastAPI + Pydantic, httpx binding, SQLite, and Sprint.",
-    slidesCount: 29,
+    slidesCount: 31,
   },
 ];
 
@@ -413,6 +413,45 @@ const indexHtml = `<!doctype html>
       color: var(--cyan);
     }
     .card.accent-coral .cta { color: var(--coral); }
+    .team-card {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 22px 24px;
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--cyan);
+      border-radius: 2px;
+    }
+    .team-card.accent-coral { border-top-color: var(--coral); }
+    .team-card .meta {
+      color: var(--cyan2);
+      font: 700 13px var(--mono);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .team-card.accent-coral .meta { color: var(--coral); }
+    .team-card h3 {
+      margin: 0;
+      font-family: var(--display);
+      font-size: 26px;
+      line-height: 1.1;
+      color: var(--heading);
+    }
+    .team-links {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 4px;
+      font: 14px var(--mono);
+      color: var(--muted);
+    }
+    .team-links a {
+      color: var(--cyan);
+      text-decoration: none;
+    }
+    .team-card.accent-coral .team-links a { color: var(--coral); }
+    .team-links a:hover { text-decoration: underline; }
     footer {
       margin-top: 44px;
       padding-top: 16px;
@@ -467,6 +506,30 @@ const indexHtml = `<!doctype html>
     </div>
 
     <section class="grid">${cardsHtml}
+    </section>
+
+    <div class="section-head">
+      <h2>Teaching Team</h2>
+      <span>Lead-Trainer &amp; Trainer Assistant</span>
+    </div>
+
+    <section class="grid" aria-label="Teaching Team">
+      <article class="team-card">
+        <span class="meta">Lead-Trainer</span>
+        <h3>Zafar Ali</h3>
+        <div class="team-links">
+          <span>Email: <a href="mailto:zafaralipro110@gmail.com">zafaralipro110@gmail.com</a></span>
+          <span>GitHub: <a href="https://github.com/ZafarAli110" target="_blank" rel="noopener">github.com/ZafarAli110</a></span>
+        </div>
+      </article>
+      <article class="team-card accent-coral">
+        <span class="meta">Trainer Assistant</span>
+        <h3>Mehdi Abbas</h3>
+        <div class="team-links">
+          <span>Email: <a href="mailto:mehdiabbas799@gmail.com">mehdiabbas799@gmail.com</a></span>
+          <span>GitHub: <a href="https://github.com/Mehdi-Abbas" target="_blank" rel="noopener">github.com/Mehdi-Abbas</a></span>
+        </div>
+      </article>
     </section>
 
     <footer>
