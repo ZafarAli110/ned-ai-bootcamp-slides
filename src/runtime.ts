@@ -16,6 +16,50 @@ const slides = [...document.querySelectorAll<HTMLElement>(".slide")];
 const progress = document.getElementById("progress");
 const notesPanel = document.getElementById("notesPanel");
 const helpPanel = document.getElementById("helpPanel");
+const colorSchemeMeta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+const THEME_KEY = "color-scheme";
+
+function getStoredScheme(): "light" | "dark" | null {
+  try {
+    const value = localStorage.getItem(THEME_KEY);
+    return value === "light" || value === "dark" ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+function getSystemScheme(): "light" | "dark" {
+  return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
+function applyScheme(value: "light" | "dark" | null): void {
+  if (colorSchemeMeta) {
+    colorSchemeMeta.content = value ?? "light dark";
+  }
+}
+
+function toggleTheme(): void {
+  const currentScheme = getStoredScheme() ?? (colorSchemeMeta?.content === "light" || colorSchemeMeta?.content === "dark" ? colorSchemeMeta.content : getSystemScheme());
+  const target: "light" | "dark" = currentScheme === "dark" ? "light" : "dark";
+  const system = getSystemScheme();
+  try {
+    if (target !== system) {
+      localStorage.setItem(THEME_KEY, target);
+      applyScheme(target);
+    } else {
+      localStorage.removeItem(THEME_KEY);
+      applyScheme(null);
+    }
+  } catch {
+    applyScheme(target);
+  }
+}
+
+addEventListener("storage", (event: StorageEvent) => {
+  if (event.key === THEME_KEY || event.key === null) {
+    applyScheme(getStoredScheme());
+  }
+});
 
 // Fit: if a slide's content is a little too big for its stage, zoom it down (never below 88%). The checker
 // (src/check.ts) measures before this runs, so a deck does not quietly shrink until it is unreadable.
@@ -152,6 +196,9 @@ addEventListener("keydown", (event: KeyboardEvent) => {
     document.body.classList.toggle("notes-on");
     showNotes();
   }
+  if (key === "t") {
+    toggleTheme();
+  }
   if (key === "h") {
     document.body.classList.toggle("hide-chrome");
   }
@@ -170,6 +217,7 @@ addEventListener("scroll", () => {
 document.querySelectorAll<HTMLElement>("[data-go]").forEach((button) => {
   button.addEventListener("click", () => goTo(button.dataset.go ?? ""));
 });
+document.getElementById("themeToggle")?.addEventListener("click", toggleTheme);
 document.getElementById("help")?.addEventListener("click", () => helpPanel?.classList.toggle("show"));
 document.getElementById("hintclose")?.addEventListener("click", () => document.body.classList.add("hide-chrome"));
 

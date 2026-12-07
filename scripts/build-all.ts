@@ -409,7 +409,7 @@ const indexHtml = `<!doctype html>
         <p class="eyebrow">PSEB / NED University · Weekend AI Engineering</p>
         <h1>Slides built like code, checked before class</h1>
         <p class="subtitle">Interactive weekend decks aligned with the 13-module AI Engineering curriculum and Microsoft Certified: Azure AI Apps and Agents Developer Associate (AI-103).</p>
-        <p class="kicker">Saturday &amp; Sunday, 9:00 AM to 5:00 PM · Inside any deck: arrows navigate · O overview · A outline · N notes</p>
+        <p class="kicker">Saturday &amp; Sunday, 9:00 AM to 5:00 PM · Inside any deck: arrows navigate · O overview · A outline · N notes · T theme</p>
         <div class="hero-actions">
           <a class="primary-btn" href="./${firstSlug}/">Start Module 1 · Day 1 &rarr;</a>
           <a class="secondary-btn" href="./ai-engineering-curriculum-outline.pdf" target="_blank" rel="noopener">Curriculum Outline (PDF) &rarr;</a>
@@ -434,7 +434,7 @@ const indexHtml = `<!doctype html>
 
     <footer>
       <span>Built with agent-slides</span>
-      <span>Shortcuts inside decks: &rarr; / Space next · &larr; back · O overview · A outline · N speaker notes</span>
+      <span>Shortcuts inside decks: &rarr; / Space next · &larr; back · O overview · A outline · N speaker notes · T theme</span>
     </footer>
   </div>
 </body>
