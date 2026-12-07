@@ -36,6 +36,11 @@ function applyScheme(value: "light" | "dark" | null): void {
   if (colorSchemeMeta) {
     colorSchemeMeta.content = value ?? "light dark";
   }
+  if (value) {
+    document.documentElement.dataset.theme = value;
+  } else {
+    delete document.documentElement.dataset.theme;
+  }
 }
 
 function toggleTheme(): void {

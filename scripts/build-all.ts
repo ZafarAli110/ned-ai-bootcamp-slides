@@ -75,32 +75,40 @@ const indexHtml = `<!doctype html>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <script>try{const s=localStorage.getItem("color-scheme");if(s==="light"||s==="dark"){document.querySelector('meta[name="color-scheme"]').content=s;document.documentElement.dataset.theme=s;}}catch{}</script>
   <title>NED AI Engineering Bootcamp Slides</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" />
   <style>
     :root {
-      --navy: #101E21;
-      --navy2: #173238;
-      --cyan: #63C2CE;
-      --cyan2: #9FDCE4;
-      --coral: #DE8352;
-      --warm: #E2B172;
-      --ink: #D3DBD9;
-      --muted: #A3B2B0;
-      --paper: #161D1F;
-      --panel: #1E2729;
-      --rule: #5E7276;
-      --outer: #0B0F10;
+      color-scheme: light dark;
+      --navy: light-dark(#0F2B38, #101E21);
+      --navy2: light-dark(#184354, #173238);
+      --cyan: light-dark(#0B6E82, #63C2CE);
+      --cyan2: light-dark(#0C5466, #9FDCE4);
+      --coral: light-dark(#B84414, #DE8352);
+      --warm: light-dark(#9A5A0A, #E2B172);
+      --ink: light-dark(#0F172A, #D3DBD9);
+      --heading: light-dark(#0F172A, #FFFFFF);
+      --muted: light-dark(#334155, #A3B2B0);
+      --paper: light-dark(#FFFFFF, #161D1F);
+      --panel: light-dark(#EEF3F5, #1E2729);
+      --rule: light-dark(#94A3B8, #5E7276);
+      --border: light-dark(#CBD5E1, #354144);
+      --outer: light-dark(#DCE4E7, #0B0F10);
+      --outer-top: light-dark(#E8EEF0, #0E1416);
       --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
       --sans: "IBM Plex Sans", system-ui, "Helvetica Neue", Arial, sans-serif;
       --display: "Rajdhani", "IBM Plex Sans", system-ui, sans-serif;
     }
+    :root[data-theme="dark"], :root:has(> head > meta[name="color-scheme"][content="dark"]) { color-scheme: dark; }
+    :root[data-theme="light"], :root:has(> head > meta[name="color-scheme"][content="light"]) { color-scheme: light; }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: var(--sans);
       color: var(--ink);
-      background: radial-gradient(circle at 20% 0, #0E1416, var(--outer));
+      background: radial-gradient(circle at 20% 0, var(--outer-top), var(--outer));
       line-height: 1.5;
       min-height: 100vh;
     }
@@ -112,10 +120,10 @@ const indexHtml = `<!doctype html>
     .hero {
       position: relative;
       overflow: hidden;
-      background: linear-gradient(124deg, var(--navy), #0a2544 62%, #0e3358);
-      border: 1px solid #ffffff1c;
+      background: linear-gradient(124deg, light-dark(#FFFFFF, #101E21), light-dark(#F0F6F8, #0a2544) 62%, light-dark(#E2EFF3, #0e3358));
+      border: 1px solid light-dark(#CBD5E1, #ffffff1c);
       border-radius: 2px;
-      box-shadow: 0 24px 80px #0F2E3440;
+      box-shadow: 0 24px 80px light-dark(#0F2E3422, #0F2E3440);
       padding: 24px 48px 56px;
       min-height: 460px;
       display: flex;
@@ -130,13 +138,39 @@ const indexHtml = `<!doctype html>
       z-index: 2;
       margin-bottom: 42px;
     }
+    .chrome-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .theme-btn {
+      border: 1px solid var(--border);
+      background: light-dark(#FFFFFFDD, #0F2E34CC);
+      color: var(--ink);
+      padding: 6px 12px;
+      font: 600 14px var(--mono);
+      border-radius: 3px;
+      cursor: pointer;
+    }
+    .theme-btn:hover {
+      border-color: var(--cyan);
+    }
+    #themeToggle .theme-to-light, #themeToggle .theme-to-dark { display: none; }
+    :root[data-theme="dark"] #themeToggle .theme-to-light, :root:has(> head > meta[name="color-scheme"][content="dark"]) #themeToggle .theme-to-light { display: inline; }
+    :root[data-theme="light"] #themeToggle .theme-to-dark, :root:has(> head > meta[name="color-scheme"][content="light"]) #themeToggle .theme-to-dark { display: inline; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]):not(:has(> head > meta[name="color-scheme"][content="light"])) #themeToggle .theme-to-light { display: inline; }
+    }
+    @media (prefers-color-scheme: light) {
+      :root:not([data-theme="dark"]):not(:has(> head > meta[name="color-scheme"][content="dark"])) #themeToggle .theme-to-dark { display: inline; }
+    }
     .brand-mark {
       display: flex;
       align-items: center;
       gap: 5px;
       font-style: normal;
       white-space: nowrap;
-      color: #fff;
+      color: var(--heading);
       font-family: var(--sans);
       text-transform: uppercase;
     }
@@ -186,7 +220,7 @@ const indexHtml = `<!doctype html>
       font-size: 62px;
       line-height: .96;
       letter-spacing: -.04em;
-      color: #fff;
+      color: var(--heading);
     }
     .subtitle {
       margin: 0;
@@ -210,7 +244,7 @@ const indexHtml = `<!doctype html>
       gap: 10px;
       padding: 12px 22px;
       background: var(--cyan);
-      color: #08192b;
+      color: light-dark(#FFFFFF, #08192b);
       font-family: var(--mono);
       font-size: 15px;
       font-weight: 600;
@@ -235,7 +269,7 @@ const indexHtml = `<!doctype html>
       padding: 12px 20px;
       background: transparent;
       color: var(--cyan2);
-      border: 1px solid #63C2CE80;
+      border: 1px solid light-dark(#0B6E8280, #63C2CE80);
       font-family: var(--mono);
       font-size: 15px;
       font-weight: 600;
@@ -244,7 +278,7 @@ const indexHtml = `<!doctype html>
       transition: background .15s ease, border-color .15s ease, transform .15s ease;
     }
     .secondary-btn:hover {
-      background: #63C2CE1c;
+      background: light-dark(#0B6E8214, #63C2CE1c);
       border-color: var(--cyan2);
       transform: translateY(-1px);
     }
@@ -255,22 +289,22 @@ const indexHtml = `<!doctype html>
       width: 37%;
       height: 100%;
       overflow: hidden;
-      border-left: 1px solid #ffffff18;
-      background: linear-gradient(90deg, #06172b33, #07203d);
+      border-left: 1px solid light-dark(#CBD5E1, #ffffff18);
+      background: linear-gradient(90deg, light-dark(#E8F2F6, #06172b33), light-dark(#D8EAF0, #07203d));
     }
     .tech-art:before {
       content: "";
       position: absolute;
       inset: 0;
       background-image:
-        linear-gradient(#52c8e713 1px, transparent 1px),
-        linear-gradient(90deg, #52c8e713 1px, transparent 1px);
+        linear-gradient(light-dark(#0B6E8218, #52c8e713) 1px, transparent 1px),
+        linear-gradient(90deg, light-dark(#0B6E8218, #52c8e713) 1px, transparent 1px);
       background-size: 36px 36px;
       mask-image: linear-gradient(90deg, transparent, #000);
     }
     .orbit {
       position: absolute;
-      border: 1px solid #61d4f04d;
+      border: 1px solid light-dark(#0B6E8245, #61d4f04d);
       border-radius: 50%;
     }
     .o1 { width: 330px; height: 330px; right: -75px; top: 35px; }
@@ -301,7 +335,7 @@ const indexHtml = `<!doctype html>
       justify-content: space-between;
       align-items: baseline;
       margin: 40px 0 18px;
-      border-bottom: 1px solid #354144;
+      border-bottom: 1px solid var(--border);
       padding-bottom: 10px;
     }
     .section-head h2 {
@@ -326,7 +360,7 @@ const indexHtml = `<!doctype html>
       gap: 10px;
       padding: 24px;
       background: var(--paper);
-      border: 1px solid #354144;
+      border: 1px solid var(--border);
       border-top: 4px solid var(--cyan);
       border-radius: 2px;
       text-decoration: none;
@@ -357,7 +391,7 @@ const indexHtml = `<!doctype html>
       font: 13px var(--mono);
       color: var(--muted);
       background: var(--panel);
-      border: 1px solid #354144;
+      border: 1px solid var(--border);
       padding: 2px 8px;
     }
     .card h2 {
@@ -365,7 +399,7 @@ const indexHtml = `<!doctype html>
       font-family: var(--display);
       font-size: 26px;
       line-height: 1.1;
-      color: #fff;
+      color: var(--heading);
     }
     .card p {
       margin: 0;
@@ -382,7 +416,7 @@ const indexHtml = `<!doctype html>
     footer {
       margin-top: 44px;
       padding-top: 16px;
-      border-top: 1px solid #263134;
+      border-top: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
       flex-wrap: wrap;
@@ -403,7 +437,10 @@ const indexHtml = `<!doctype html>
     <section class="hero">
       <header class="chrome">
         <span class="brand-mark"><i></i><i></i><i></i><b>NED</b><em>AI BOOTCAMP</em></span>
-        <span class="track-label">AI-103 TRACK · 13 MODULES</span>
+        <div class="chrome-right">
+          <span class="track-label">AI-103 TRACK · 13 MODULES</span>
+          <button class="theme-btn" id="themeToggle" type="button" title="Toggle light or dark theme (T)"><span class="theme-to-light"><span aria-hidden="true">☀</span> Light</span><span class="theme-to-dark"><span aria-hidden="true">☾</span> Dark</span></button>
+        </div>
       </header>
       <div class="hero-copy">
         <p class="eyebrow">PSEB / NED University · Weekend AI Engineering</p>
@@ -437,6 +474,31 @@ const indexHtml = `<!doctype html>
       <span>Shortcuts inside decks: &rarr; / Space next · &larr; back · O overview · A outline · N speaker notes · T theme</span>
     </footer>
   </div>
+  <script>
+    (() => {
+      const KEY = "color-scheme";
+      const meta = document.querySelector('meta[name="color-scheme"]');
+      const getStored = () => { try { const v = localStorage.getItem(KEY); return v === "light" || v === "dark" ? v : null; } catch { return null; } };
+      const getSystem = () => matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      const apply = (v) => {
+        if (meta) meta.content = v ?? "light dark";
+        if (v) document.documentElement.dataset.theme = v;
+        else delete document.documentElement.dataset.theme;
+      };
+      const toggle = () => {
+        const cur = getStored() ?? (meta && (meta.content === "light" || meta.content === "dark") ? meta.content : getSystem());
+        const target = cur === "dark" ? "light" : "dark";
+        const sys = getSystem();
+        try {
+          if (target !== sys) { localStorage.setItem(KEY, target); apply(target); }
+          else { localStorage.removeItem(KEY); apply(null); }
+        } catch { apply(target); }
+      };
+      document.getElementById("themeToggle")?.addEventListener("click", toggle);
+      addEventListener("keydown", (e) => { if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key.toLowerCase() === "t") toggle(); });
+      addEventListener("storage", (e) => { if (e.key === KEY || e.key === null) apply(getStored()); });
+    })();
+  </script>
 </body>
 </html>
 `;
