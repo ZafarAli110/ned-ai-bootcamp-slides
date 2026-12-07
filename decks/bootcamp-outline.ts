@@ -19,7 +19,7 @@ export const bootcampOutlineSlides: Slide[] = [
       ["**2**", "**Data Analysis & Engineering**", "NumPy, Pandas, data cleaning, EDA, feature engineering and data pipelines"],
       ["**3**", "**Machine Learning**", "Supervised/unsupervised learning, regression, classification, clustering, CV and tuning"],
       ["**4**", "**Deep Learning**", "Neural networks, backpropagation concepts, PyTorch, CNNs, transformers and pretrained models"],
-      ["**5**", "**Microsoft Azure AI Fundamentals (AI-901)**", "AI workloads, responsible AI, Microsoft Foundry, Content Understanding, exam practice"],
+      ["**5**", "**Microsoft Azure AI Fundamentals (AI-103)**", "AI workloads, responsible AI, Microsoft Foundry, Content Understanding, exam practice"],
       ["**6**", "**Generative AI & LLM Engineering**", "LLM fundamentals, prompting, structured outputs, model APIs, open-source models, embeddings"],
     ],
     takeaway: "Press `A` anytime to jump back to this bootcamp agenda; next slide covers Modules 7 to 13.",

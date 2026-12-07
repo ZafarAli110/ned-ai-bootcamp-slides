@@ -277,7 +277,8 @@ export const slides: Slide[] = [
     code: [
       "cd week1/day2                         # 1. Go to Day 2 folder first",
       "python -m venv .venv                  # 2. Create isolated .venv",
-      "source .venv/bin/activate             # 3. Activate (Win: .venv/Scripts/activate)",
+      "source .venv/bin/activate             # 3a. Activate (macOS / Linux)",
+      "source .venv/Scripts/activate         # 3b. Activate (Windows Git Bash: Scripts/, no bin/)",
       "pip install pytest                    # 4. Test runner",
       "pip install streamlit                 # 5. Python web UI",
       'pip install fastapi "uvicorn[standard]" httpx python-dotenv',
