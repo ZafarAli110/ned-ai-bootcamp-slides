@@ -29,6 +29,14 @@ export const DECKS: DeckEntry[] = [
     summary: "Classes 4 & 5: Git/PRs, venv/pip, pytest, ordered Streamlit basics -> Task UI, FastAPI + Pydantic, httpx binding, SQLite, and Sprint.",
     slidesCount: 31,
   },
+  {
+    slug: "module-02-day-1",
+    module: "Module 2",
+    day: "Day 1 · Saturday",
+    title: "NumPy, Pandas, Data Cleaning & EDA",
+    summary: "Classes 1 to 3: 3 Mini Applications (Phone Finder, Orders Cleaner, YouTube EDA) covering NumPy cosine similarity, Pandas, IQR validation, and honest charts.",
+    slidesCount: 31,
+  },
 ];
 
 const root = resolve(import.meta.dir, "..");
