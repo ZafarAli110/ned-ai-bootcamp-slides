@@ -491,8 +491,8 @@ export const slides: Slide[] = [
         example: "Order total must be `> 0`; ratings must sit in `[1.0, 5.0]`",
       },
       {
-        label: "Step 2: IQR spread",
-        text: "`IQR = Q3 - Q1` measures the middle 50% range (25th to 75th percentile).",
+        label: "Step 2: Interquartile Range (IQR)",
+        text: "`IQR = Q3 - Q1` measures the middle 50% of sorted data (25th to 75th percentile).",
         example: "Flag rows above `Q3 + 1.5 * IQR` (catches fake `PKR 999,999`)",
       },
       {
