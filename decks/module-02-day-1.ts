@@ -470,7 +470,7 @@ export const slides: Slide[] = [
       ["Messy strings", "`' karachi '` vs `'KHI'` vs `'khi'`", "`.str.strip().str.lower().map(CITY_MAP)`"],
       ["Mixed dates & types", "`'06/11/2026'` + `'N/A'` in price", "`pd.to_datetime(..., format='mixed')` & `pd.to_numeric(..., errors='coerce')`"],
       ["Impossible ranges", "Price `-450` or rating `9.0`", "Domain rule (`> 0`, `1.0` to `5.0`) + outlier cap"],
-      ["Missing values", "Blank cells (`NaN` = missing)", "`isna()` (find), `dropna()` (remove rows), `fillna()` (fill)"],
+      ["Missing values", "Blank cells (`NaN` / `pd.NA`)", "`NA` = Not Available: `isna()`, `dropna()`, `fillna()`"],
     ],
     takeaway: "Always keep `data/raw/` untouched and write cleaned output to a new file so your cleaning is 100% repeatable.",
     notes: [
@@ -512,7 +512,7 @@ export const slides: Slide[] = [
     layout: "compare",
     eyebrow: "Class 2 · Golden Rule",
     title: "Avoid silent data loss",
-    definition: "`df.dropna()` deletes rows with missing values (`NaN`). Never run it across all columns without checking why a cell is blank.",
+    definition: "`NA` = Not Available (`NaN` / `pd.NA`). `df.dropna()` deletes rows with missing values; never run it blindly across all columns.",
     leftTitle: "Dangerous: Blind `df.dropna()`",
     left: [
       { text: "Deletes any row with a blank cell (`NaN`).", example: "Drops 84 valid orders just because rating is blank" },
