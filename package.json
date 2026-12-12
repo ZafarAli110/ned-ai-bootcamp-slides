@@ -11,7 +11,7 @@
     "build": "bun src/build.ts",
     "build:all": "bun scripts/build-all.ts",
     "check": "bun src/build.ts && bun src/check.ts",
-    "check:all": "bun scripts/build-all.ts && bun src/check.ts dist/module-01-day-1/index.html && bun src/check.ts dist/module-01-day-2/index.html && bun src/check.ts dist/module-02-day-1/index.html",
+    "check:all": "bun scripts/build-all.ts && bun src/check.ts dist/module-01-day-1/index.html && bun src/check.ts dist/module-01-day-2/index.html && bun src/check.ts dist/module-02-day-1/index.html && bun src/check.ts dist/module-02-day-2/index.html",
     "show": "bun src/build.ts && bun src/open.ts",
     "dev": "bun src/dev.ts",
     "shot": "bun src/check.ts dist/index.html --shot",

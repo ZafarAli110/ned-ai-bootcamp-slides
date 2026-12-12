@@ -37,6 +37,14 @@ export const DECKS: DeckEntry[] = [
     summary: "Classes 1 to 3: 3 Mini Applications (Phone Finder, Orders Cleaner, YouTube EDA) covering NumPy cosine similarity, Pandas, IQR validation, and honest charts.",
     slidesCount: 31,
   },
+  {
+    slug: "module-02-day-2",
+    module: "Module 2",
+    day: "Day 2 · Sunday",
+    title: "SQL Joins, ETL Pipelines & NextWatch Sprint",
+    summary: "Classes 4 & 5: Parameterized SQLite, WHERE vs HAVING, INNER vs LEFT JOIN, repeatable Python ETL, Store SQL Explorer, and the NextWatch capstone sprint.",
+    slidesCount: 23,
+  },
 ];
 
 const root = resolve(import.meta.dir, "..");
