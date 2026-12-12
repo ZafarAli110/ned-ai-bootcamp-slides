@@ -35,7 +35,7 @@ export const DECKS: DeckEntry[] = [
     day: "Day 1 · Saturday",
     title: "NumPy, Pandas, Data Cleaning & EDA",
     summary: "Classes 1 to 3: 3 Mini Applications (Phone Finder, Orders Cleaner, YouTube EDA) covering NumPy cosine similarity, Pandas, IQR validation, and honest charts.",
-    slidesCount: 31,
+    slidesCount: 33,
   },
   {
     slug: "module-02-day-2",
