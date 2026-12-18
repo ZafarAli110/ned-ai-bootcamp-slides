@@ -3,7 +3,6 @@ import {resolve} from "node:path";
 import {pathToFileURL} from "node:url";
 import {chromium} from "playwright";
 
-
 const browser = await chromium.launch();
 try {
   const p = await browser.newPage({viewport:{width:1400,height:900}});
@@ -15,7 +14,7 @@ try {
   assert.equal(await p.locator(".slide").count(),await p.locator(".slide-notes").count());
   assert.equal(await p.locator(".slide").first().getAttribute("id"),"module-intro");
   assert.equal(await p.locator("[download]").count(),0);
-  assert.equal(await p.locator("#chapters .chapter-list [data-go]").count(),14);
+  assert.equal(await p.locator("#chapters .chapter-list [data-go]").count(),9);
   assert.equal(await p.locator("#landscape svg text").count(),7);
   const beforeReveal=await p.locator(".slide main").allInnerTexts();
   const reveal=beforeReveal.findIndex(text=>text.includes("Did you predict 18 minutes?"));
@@ -34,12 +33,8 @@ try {
     assert.match(await p.locator("#"+id).innerText(),/1:00 PM to 2:00 PM/);
   }
   assert.doesNotMatch(await p.locator("body").textContent() ?? "",/\b(?:1[3-9]|2[0-3]):[0-5]\d\b/);
-  const urls = await p.locator("#lab-repo a").evaluateAll(links=>links.map(a=>a.getAttribute("href")));
+  const urls = await p.locator("#chapters a").evaluateAll(links=>links.map(a=>a.getAttribute("href")));
   assert.deepEqual(urls,["https://github.com/ZafarAli110/ned-ai-bootcamp","https://github.com/ZafarAli110/ned-ai-bootcamp-slides"]);
-  for(const choice of await p.locator("[data-city]").all()){
-    await choice.evaluate(el=>(el as HTMLElement).click());
-    assert.match(await p.locator("#tokens output").innerText(),/Islamabad 94%/);
-  }
   await p.keyboard.press("o");
   await p.waitForTimeout(800);
   await p.keyboard.press("n");
@@ -71,32 +66,13 @@ try {
       return fails;
     });
     assert.deepEqual(issues,[]);
-    const plotted=p.locator("#plot-orders svg circle");
-    assert.equal(await plotted.count(),1);
-    for(const index of [1,2]){
-      await p.locator(`[data-order="${index}"]`).evaluate(el=>(el as HTMLElement).click());
-      assert.equal(await plotted.count(),index+1);
-    }
-    await p.locator("[data-clear-orders]").evaluate(el=>(el as HTMLElement).click());
-    for(const minutes of [16,20,18]){
-      await p.locator(`[data-minutes="${minutes}"]`).evaluate(el=>(el as HTMLElement).click());
-      assert.match(await p.locator("#place-prediction output").innerText(),minutes===18?/Exactly/:/Try/);
-    }
-    await p.locator("[data-retry]").evaluate(el=>(el as HTMLElement).click());
-    assert.equal(await p.locator("#place-prediction svg circle").count(),3);
-    for(const km of [0,3,4,5,6]){
-      await p.locator("[data-distance]").fill(String(km));
-      assert.equal(await p.locator("#equal-steps output").innerText(),`Kitchen 10 min + ride ${2*km} min = ${10+2*km} minutes from checkout.`);
-    }
-    await p.locator("[data-home-distance]").evaluate(el=>(el as HTMLElement).click());
-    assert.equal(await p.locator("[data-distance]").inputValue(),"3");
     for(const id of ["tune","noisy"]){
       await p.locator("#"+id+" [data-fit]").evaluate(el=>(el as HTMLElement).click());
       assert.equal(await p.locator("#"+id+" output").textContent(),id==="tune"?"4 km → 18.00 min  ·  Total miss 0.00 min":"4 km → 17.96 min  ·  MSE 2.21");
       await p.locator("#"+id+" [data-reset]").evaluate(el=>(el as HTMLElement).click());
       assert.match(await p.locator("#"+id+" output").innerText(),/10.00 min/);
     }
-    for(const [cut,expected] of [["0.35","51,2,1,6"],["0.5","51,2,4,3"],["1","53,0,7,0"]] as const){
+    for(const [cut,expected] of [["0.35","7,1,0,2"],["0.5","7,1,1,1"],["1","8,0,2,0"]] as const){
       await p.locator("[data-cut]").fill(cut);
       assert.equal((await p.locator("#live-cut td strong").allTextContents()).join(","),expected);
     }

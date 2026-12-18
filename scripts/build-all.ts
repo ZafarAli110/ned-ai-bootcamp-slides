@@ -50,8 +50,16 @@ export const DECKS: DeckEntry[] = [
     module: "Module 3",
     day: "Day 1 · Saturday",
     title: "Machine learning from first principles",
-    summary: "Predict delivery times, price used cars and decide when to warn customers. Includes interactive graphs, a notebook and four practical labs.",
-    slidesCount: 127,
+    summary: "Classes 1 & 2: AI/Classical ML map, 2-parameter pizza model, 80/20 & 60/20/20 splits, leakage, Linear & Logistic Regression, Trees and Forests.",
+    slidesCount: 61,
+  },
+  {
+    slug: "module-03-day-2",
+    module: "Module 3",
+    day: "Day 2 · Sunday",
+    title: "Pipelines, K-Means, Responsible ML & DeliveryIQ",
+    summary: "Classes 3 to 5: ColumnTransformer + Pipeline, GridSearchCV, K-Means clustering, joblib + Pydantic validation, fairness/drift, and the DeliveryIQ sprint.",
+    slidesCount: 23,
   },
 ];
 

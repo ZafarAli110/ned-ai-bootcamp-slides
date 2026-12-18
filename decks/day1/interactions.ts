@@ -96,21 +96,23 @@ for (const graph of document.querySelectorAll<SVGElement>("[data-plot]")) {
   } else draw();
 }
 
-// Validation probabilities in notebook row order, rounded to six decimals.
-const risks=[0.409413,0.042654,0.04434,0.028878,0.000334,0.142995,0.165978,0.172581,0.048361,0.014373,0.009258,0.102434,0.029022,0.137247,0.270137,0.014471,0.060334,0.003068,0.03691,0.001298,0.093747,0.020974,0.08182,0.421991,0.007728,0.390707,0.01868,0.194858,0.014724,0.133497,0.77096,0.014731,0.095447,0.004169,0.002806,0.008309,0.030593,0.508025,0.300937,0.088403,0.011379,0.065458,0.11658,0.030772,0.238052,0.002787,0.025238,0.002398,0.004511,0.01981,0.199094,0.013474,0.005305,0.003612,0.785602,0.016856,0.028878,0.605799,0.000393,0.810832];
-const lateRows = new Set([0,23,25,30,31,54,59]);
+// 10 emails from 01_logistic_and_metrics.py Demo 2 (8 normal + 2 spam):
+// At cutoff 0.50 -> TN=7, FP=1, FN=1, TP=1 (Precision 0.50, Recall 0.50, F1 0.50).
+// At cutoff 0.35 -> TN=7, FP=1, FN=0, TP=2 (Precision 0.67, Recall 1.00, F1 0.80).
+const risks=[0.05,0.08,0.12,0.15,0.20,0.28,0.32,0.55,0.78,0.42];
+const spamRows = new Set([8,9]);
 for(const slider of document.querySelectorAll<HTMLInputElement>("[data-cut]")){
   const panel=slider.closest(".ws-panel")!;
   function score(){
     const counts=[0,0,0,0];
     risks.forEach((p,i)=>{
-      const cell=(lateRows.has(i)?2:0)+Number(p>=+slider.value);
+      const cell=(spamRows.has(i)?2:0)+Number(p>=+slider.value);
       counts[cell]=counts[cell]!+1;
     });
     const [,fp=0,fn=0,tp=0]=counts;
     panel.querySelectorAll("td strong").forEach((cell,i)=>cell.textContent=String(counts[i]));
     panel.querySelector("label b")!.textContent=(+slider.value).toFixed(2);
-    panel.querySelector("output")!.textContent=`Precision ${tp+fp?(tp/(tp+fp)).toFixed(2):"undefined"}  ·  Recall ${(tp/7).toFixed(2)}  ·  F1 ${(2*tp/(2*tp+fp+fn)).toFixed(2)}`;
+    panel.querySelector("output")!.textContent=`Precision ${tp+fp?(tp/(tp+fp)).toFixed(2):"undefined"}  ·  Recall ${(tp/2).toFixed(2)}  ·  F1 ${(2*tp/(2*tp+fp+fn)).toFixed(2)}`;
   }
   slider.oninput=score;
   score();
