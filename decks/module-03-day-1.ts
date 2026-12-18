@@ -217,13 +217,13 @@ page("prediction-reveal","Did you predict 18 minutes?","If you did, **congratula
   "A **model** is a representation of a pattern learned from data that we use to make predictions on new cases.",
   "Accept midpoint reasoning (halfway between 16 and 20) too. Now recover both numbers straight from the data.");
 
-page("history","Recover both numbers from the data alone","Using only distances (`1, 3, 5` → avg `3`) and waits (`12, 16, 20` → avg `16`), linear regression uses this formula:",
+page("history","Recover both numbers from the data alone","Using only distances (`1, 3, 5` → avg `3 km`) and waits (`12, 16, 20` → avg `16 min`), we find both numbers straight from data:",
   table("Step|Calculation",
-    "1 · Weight (rate)|w = (16 − 12) ÷ (3 − 1) = 2 min/km",
-    "2 · Bias: b = avg(y) − w × avg(x)|b = 16 − (2 × 3) = 16 − 6 = 10 min",
+    "1 · Travel rate|rate = (16 − 12) ÷ (3 − 1) = 2 min/km",
+    "2 · Starting wait (at 0 km)|avg(wait) − rate × avg(distance) = 16 − (2 × 3) = 10 min",
     "3 · Check 5 km|10 + (5 × 2) = 20 min (exact!)"),
-  "Both numbers (**2** and **10**) came straight from data. The bias formula `b = avg(y) − w × avg(x)` works for every linear regression.",
-  "Emphasize the bias formula: once you know w, b simply shifts the line so it passes through the average point (3 km, 16 min).");
+  "Both numbers (**2** and **10**) came straight from data. Once you know the rate, `avg(wait) − rate × avg(distance)` shifts the line to match the data.",
+  "Keep it in plain English here before introducing symbols w, b, x, y two slides later.");
 
 page("parameters","What is a parameter?","A **parameter** is a number inside a model that is learned from data and kept inside the model to make predictions.",
   table("Number in our pizza shop|Value|Learned from data?|Role",
@@ -268,7 +268,7 @@ model.fit(X, y)      # learn w and b from data
 # coef_ = learned coefficients (weights); [0] = 1st feature
 print(model.coef_[0].round(2), model.intercept_.round(2))
 print(model.predict([[4], [6], [8]]))`,"2.0  10.0\n[18. 22. 26.]"),
-  "Run `01_first_model_and_parameters.py` or open **decks/day1/lab/saturday.ipynb** (press O for repo links). Note: 6 km and 8 km are **extrapolation**.",
+  "Run `01_first_model_and_parameters.py` (press O for repo links). Note: 6 km and 8 km are **extrapolation**.",
   "Point out double brackets [[4]] for a single new order. Have students run Demo 1 & Demo 2 right now (5–10 min).");
 
 page("noisy","When real-world noise breaks the perfect line","Add two noisy orders: 3 km took 19 min (rain) and 5 km took 18 min. **MSE** (Mean Squared Error) averages squared misses; **lower is better** (0 = perfect).",
@@ -319,7 +319,7 @@ print("Baseline MAE:", round(mean_absolute_error(y_val, guess), 2))
   "**Day 2 preview:** When columns have blanks or text, **Transformers** (impute, encode, scale) and **Pipeline** fit on training rows only.",
   "Note the Universal 5-Step Template: 1) Inspect & frame 2) Split 3) Baseline + candidates 4) Fit on train 5) Compare on val.");
 
-lab("practice-three","11:15 AM to 11:45 AM","Mini-Project 1: Leakage Detective","Run `week3/day1/01_ml_foundations/` (or Notebook 3) to audit checkout columns and beat the median baseline.",
+lab("practice-three","11:15 AM to 11:45 AM","Mini-Project 1: Leakage Detective","Run `week3/day1/01_ml_foundations/` to audit checkout columns and beat the median baseline.",
   ["Run `02_splits_baselines_and_leakage.py` demos one at a time, then `03_mini_leakage_detective.py --demo`.","List two rejected columns (`actual_prep_mins`, `is_late` / `order_id`) and compare validation MAE (5.37 vs 3.67 min).","Inspect the single largest validation miss (`Order 109`) and explain why the honest model missed."],
   "Submit your prediction moment, rejected fields, validation MAEs and worst miss. Leave test sealed.",
   "Give 30 minutes (including 11:00 AM–11:15 AM break before lab). Verify everyone sees the difference between honest and leaky MAE.");
@@ -329,6 +329,13 @@ lab("practice-three","11:15 AM to 11:45 AM","Mini-Project 1: Leakage Detective",
 // ============================================================================
 section(2,"Chapter 2 · Linear regression & student scores","Clean a messy 20-row student CSV (Week 2 skills), scale to 3 features, and measure numeric errors honestly.","Start at 11:45 AM. Ask which clues best predict a student's exam score out of 100.");
 
+page("why-many","Why 1 feature is not enough","Suppose we only give our model `study_hours`. Consider two students who both studied **5 hours**:",
+  table("Student|Study hours|Attendance|Previous score|Should they get the same prediction?",
+    "Ali|5 hrs|95%|85 / 100|Likely high score",
+    "Sara|5 hrs|55%|42 / 100|Likely much lower score"),
+  "A 1-feature model (`study_hours` only) **cannot tell Ali and Sara apart**. We need **multiple features**, each with its own weight.",
+  "Pause and ask the class whether Ali and Sara should receive the same predicted score before revealing multiple linear regression.");
+
 page("many","From 1 feature to many: ŷ = w · x + b","A **feature** is a column we give the model; a **parameter** is a number `.fit()` learns. Here **3 features** need **3 weights + 1 bias = 4 parameters**.",
   table("Feature (column)|Student input|Example learned parameter|Contribution",
     "Study hours / day|6 hrs|w₁ = +4.0 marks / hr|+24 marks",
@@ -336,14 +343,7 @@ page("many","From 1 feature to many: ŷ = w · x + b","A **feature** is a column
     "Previous score|75|w₃ = +0.3 marks / pt|+22.5 marks",
     "Bias (not a feature)|—|b = +8.5 marks (learned offset)|+8.5 marks"),
   "Predicted score: `24 + 27 + 22.5 + 8.5 = 82 / 100`. You don’t calculate `w` or `b` by hand: `.fit()` finds all 4 parameters automatically.",
-  "Clarify feature (column we supply) vs parameter (number .fit() learns). These are illustrative weights; next slide shows how .fit() finds them automatically.");
-
-page("least-squares","How does .fit() find the best weights?","`.fit()` searches for the weights `w` and bias `b` with the **lowest MSE**. Computers do this in one of two ways:",
-  table("Method|Plain-English idea|Where it’s used",
-    "Direct formula (OLS)|Plug the data into one math formula and jump straight to the best w and b in 1 step|LinearRegression in scikit-learn",
-    "Gradient descent|Like walking downhill blindfolded: check which way lowers MSE, take a small step, repeat|Logistic Regression, neural networks, LLMs"),
-  "Both have the exact same goal: **shrink MSE**. You don’t code either math engine by hand; `.fit()` runs it for you.",
-  "Use the blindfolded-on-a-hill analogy: height = MSE error, bottom of the valley = best weights. LinearRegression jumps straight there with a formula; bigger models walk downhill step by step.");
+  "Clarify feature (column we supply) vs parameter (number .fit() learns). Next we define MAE and MSE so students see what .fit() minimizes.");
 
 page("mae","MAE: average miss in plain units","Three students scored `60, 70, 80`. Our model predicted `62, 70, 78` (errors `+2, 0, −2`). Plain average error is `0` because `+2` and `−2` cancel!",
   table("Student|Actual|Predicted|Error (pred − actual)|Absolute error",
@@ -360,6 +360,13 @@ page("mse-rmse","MSE & RMSE: why square the errors?","Imagine two delivery apps 
   "**MSE** is MAE with squared errors so one big mistake hurts much more (App B is **3× worse**!). **RMSE** takes the square root back to minutes. Lower is better.",
   "Use this real-world story: App A annoys nobody (2 min each); App B ruins one dinner (6 min late). Squaring catches the big miss.");
 
+page("least-squares","How does .fit() find the best weights?","`.fit()` searches for weights `w` and bias `b` with the **lowest loss** (how wrong predictions are). Computers do this in one of two ways:",
+  table("Method|Plain-English idea|Where it’s used",
+    "Direct formula (OLS)|Plug data into one math formula to jump straight to lowest MSE in 1 step|LinearRegression in scikit-learn",
+    "Gradient descent|Like walking downhill blindfolded: check which way lowers loss, take a step, repeat|Logistic Regression, neural networks, LLMs"),
+  "Different tasks use different loss functions (MSE for Linear Regression; **log loss** for Logistic Regression & LLMs). `.fit()` runs the optimizer for you.",
+  "Use the blindfolded-on-a-hill analogy: height = loss, bottom of the valley = best weights. LinearRegression minimizes MSE with a direct formula; classifiers & LLMs minimize log loss.");
+
 page("r2","R²: how much better than guessing the average?","Actual scores: `60, 70, 80` (average `70`). Compare our model’s squared error against always guessing `70`:",
   table("Strategy|Guesses|Misses|Squared error|R² = 1 − (err ÷ 200)",
     "Dumb average|70, 70, 70|−10, 0, +10|100 + 0 + 100 = 200|1 − 200/200 = 0.00",
@@ -372,7 +379,7 @@ page("r2","R²: how much better than guessing the average?","Actual scores: `60,
 page("car-fit","End-to-end: clean 20 messy rows → LinearRegression","Load `student_performance_messy.csv` (20 rows): drop 1 duplicate, fix `'hrs'`/`'%'`/`'/100'`/`'eighty'`, drop invalid rows → **16 clean rows**.",
   table("Model (80/20 split: 12 train / 4 test)|Test MAE|Test RMSE|Test R²",
     "DummyRegressor (median)|18.00 marks|18.45 marks|0.00",
-    "LinearRegression (3 features)|0.51 marks|0.58 marks|1.00"),
+    "LinearRegression (3 features)|0.51 marks|0.58 marks|0.999 (rounds to 1.00)"),
   "Zero leakage: split **80/20 first**, then fill the 2 missing inputs using **training medians only** (`X_train.median()`).",
   "Highlight the direct Week 2 -> Week 3 bridge: cleaning messy strings/ranges happens BEFORE modeling, while imputation happens AFTER splitting.");
 
@@ -451,7 +458,7 @@ print("actual:", y_val.tolist())`,"0.50 -> [0, 1, 0, 1]\n0.20 -> [0, 1, 1, 1]\na
   "Same fitted model, different bar: lowering the cutoff from `0.50` to `0.20` flips `0.21` from `0` to `1` without retraining.",
   "Emphasize that [0.50, 0.20] is a list of two rules to compare, NOT [Yes, No].");
 
-page("accuracy","The accuracy trap on imbalanced classes","In Demo 2, we have **10 emails**: 8 normal (`0`) and 2 spam (`1`). A lazy model that predicts **Normal (`0`)** for every email still scores **80% accuracy**.",
+page("accuracy","The accuracy trap on imbalanced classes","Our student dataset is balanced, so accuracy looks fine. Now switch to **10 emails** (8 normal, 2 spam) to see how accuracy fools us: always predicting **Normal (`0`)** still scores **80%**!",
   formula("8 ÷ 10 = 80% accuracy","Normal: 8/8 right  ·  Spam caught: 0 out of 2 (Recall = 0.00)!"),
   "High accuracy hides total failure on the rare class. We need a **confusion matrix**, **Precision**, **Recall** and **F1**.",
   "Matches Demo 2 of 01_logistic_and_metrics.py. Ask if anyone would install an 80% accurate spam filter that catches zero spam.");
@@ -508,7 +515,7 @@ page("hyper","Hyperparameters vs learned parameters","Keep three kinds of ML set
   "Ask which value changes if you re-run .fit() on new data: only the learned parameters.");
 
 const depthBars=`<div class="bars">${["Training","Validation"].map((label,i)=>`<div><b style="width:120px">${label}</b><span style="background:var(--panel)"><i style="width:${i?46:65}%"></i></span><strong>${i?"0.46":"0.65"}</strong></div>`).join("")}</div>`;
-page("depth","Interactive: depth experiment (underfit vs overfit)","Click `max_depth = 1`, `3`, and `None` (unlimited). Always record **both Training F1 and Validation F1** on the same rows.",
+page("depth","Interactive: depth experiment (illustrative noisy data)","On a larger, noisy dataset (unlike our clean 16-row loan table), click `max_depth = 1`, `3`, and `None` to see **Train vs Validation F1** diverge.",
   depthBars+'<div class="controls"><output>Selected depth · 3</output><div><button data-depth="0,0">1</button> <button data-depth="0.65,0.46">3</button> <button data-depth="1,0.42">None</button></div></div>',
   "**Depth 1** (`0.00 / 0.00`) = underfitting. **Depth 3** (`0.65 / 0.46`) = best val F1. **Depth None** (`1.00 / 0.42`) = overfitting!",
   "Have students predict what happens at None before clicking. Perfect training score (1.00) with lower validation score is classic overfitting.");
@@ -579,7 +586,7 @@ part="start";
 page("chapters","Module 3  /  Day 1","",
   '<div class="plan-menu"><div class="plan-links"><button data-go="module-outline">Module outline</button><button data-go="saturday-plan">Saturday timetable</button><button data-go="sunday-plan">Sunday timetable</button></div>'+
   '<div class="menu chapter-list">'+chapters.map(([id,title],i)=>`<button data-go="${id}">${String(i).padStart(2,"0")}　${title}</button>`).join("")+repoLinks+'</div></div>',
-  "Saturday code: **week3/day1/** (bootcamp repo)  ·  Notebook: **decks/day1/lab/saturday.ipynb**",
+  "Saturday code: **week3/day1/** (bootcamp repo)",
   "Use the repository links to locate the examples. Press A for the bootcamp outline.");
 
 slides.push(...bootcampOutlineSlides);
