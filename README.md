@@ -29,6 +29,10 @@ open dist/index.html
 - **O:** Slide overview
 - **H:** Hide or show the presenter bar
 
+## Module 3 Saturday
+
+After `bun run build:all`, open `dist/module-03-day-1/index.html`. Press O for chapters and repository links, N for teaching notes and A for the course outline. See the [instructor guide](decks/day1/README.md) for timing, answers and offline setup.
+
 ## Adding a New Module Deck
 1. Add a typed deck file under `decks/` (for example, `decks/module-02-day-1.ts`).
 2. Register its slug and metadata in `DECKS` inside `scripts/build-all.ts`.

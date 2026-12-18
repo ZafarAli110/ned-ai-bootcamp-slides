@@ -129,6 +129,9 @@ function codeLines(slide: Extract<Slide, { layout: "code" }>): string {
 
 function renderBody(slide: Slide): string {
   switch (slide.layout) {
+    case "workshop":
+      // panelHtml comes from trusted deck authors, like an inline SVG.
+      return `<div class="workshop"><p class="eyebrow">${inline(slide.eyebrow)}</p><h2>${inline(slide.title)}</h2><div class="ws-intro">${inline(slide.question)}</div><div class="ws-panel">${slide.panelHtml}</div><div class="ws-answer">${inline(slide.conclusion)}</div></div>`;
     // The title slide.
     case "cover":
       return `<div class="cover-copy"><p class="eyebrow">${inline(slide.eyebrow)}</p><h1>${inline(slide.title)}</h1><p class="subtitle">${inline(slide.subtitle)}</p>${slide.kicker ? `<p class="kicker">${inline(slide.kicker)}</p>` : ""}</div><div class="tech-art" aria-hidden="true"><div class="orbit o1"></div><div class="orbit o2"></div><div class="orbit o3"></div><div class="signal"><i></i><i></i><i></i><i></i><i></i></div>${slide.motto ? `<code>${esc(slide.motto)}</code>` : ""}</div>`;
@@ -231,6 +234,7 @@ ${sections}
 <div class="help" id="helpPanel"><h2>Presentation controls</h2><dl><dt>→ / Space</dt><dd>Next step, or next slide</dd><dt>←</dt><dd>Previous step, or previous slide</dd><dt>Home / End</dt><dd>First or last slide</dd><dt>O</dt><dd>Overview slide</dd>${outlineHelp}<dt>N</dt><dd>Speaker notes</dd><dt>T</dt><dd>Toggle light / dark theme (projector mode)</dd><dt>H</dt><dd>Show or hide the shortcuts and buttons</dd><dt>Esc</dt><dd>Close this panel</dd></dl></div>
 <script type="module">
 ${runtime}
+${deck.interactions ? new Bun.Transpiler({loader:"ts"}).transformSync(await Bun.file(resolve(dirname(slidesFile), deck.interactions)).text()) : ""}
 </script>
 </body>
 </html>`;

@@ -45,6 +45,14 @@ export const DECKS: DeckEntry[] = [
     summary: "Classes 4 & 5: Parameterized SQLite, WHERE vs HAVING, INNER vs LEFT JOIN, repeatable Python ETL, Store SQL Explorer, and the NextWatch capstone sprint.",
     slidesCount: 23,
   },
+  {
+    slug: "module-03-day-1",
+    module: "Module 3",
+    day: "Day 1 · Saturday",
+    title: "Machine learning from first principles",
+    summary: "Predict delivery times, price used cars and decide when to warn customers. Includes interactive graphs, a notebook and four practical labs.",
+    slidesCount: 127,
+  },
 ];
 
 const root = resolve(import.meta.dir, "..");

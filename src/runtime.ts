@@ -164,6 +164,11 @@ function goTo(target: string): void {
 }
 
 addEventListener("keydown", (event: KeyboardEvent) => {
+  if (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement) {
+    if (event.key === "Escape") event.target.blur();
+    return;
+  }
+  if (event.key === " " && event.target instanceof HTMLButtonElement) return;
   if (event.metaKey || event.ctrlKey || event.altKey) {
     return;
   }

@@ -43,3 +43,108 @@ html{scroll-behavior:auto}body{background:radial-gradient(circle at 20% 0,var(--
 .terminal .kw{color:var(--cyan);font-weight:600}.terminal .str{color:var(--warm)}.terminal .dec{color:var(--coral);font-weight:600}
 .callout{align-self:start;margin:0;padding:20px 22px;background:var(--panel);border-top:0;border-left:4px solid var(--coral);border-radius:3px;font-size:19px;line-height:1.45;font-weight:400;letter-spacing:0;color:var(--ink)}
 @media print{.rv-hidden{opacity:1}}
+
+/* Workshops keep the same reading order for a demonstration and its debrief. */
+.workshop{display:flex;flex-direction:column;height:100%;gap:12px;color:var(--ink)}
+.workshop .eyebrow,.workshop h2{margin:0}
+.ws-intro,.ws-answer{font-size:25px;line-height:1.32}
+.ws-answer{border-left:6px solid var(--coral);padding:10px 18px;background:var(--panel)}
+.ws-panel{flex:1;display:flex;align-items:center;justify-content:center;gap:28px;font-size:23px;line-height:1.35}
+.ws-panel table{font-size:22px;line-height:1.24;margin:0}
+.ws-panel :is(th,td){font-size:inherit;letter-spacing:normal;text-transform:none;padding:10px 16px;text-align:left}
+.ws-panel th{background:var(--panel);color:var(--ink)}
+.ws-panel td:first-child,.ws-panel b,.ws-panel strong{color:var(--cyan2);font-weight:700}
+.ws-panel .formula{font:700 45px/1.3 var(--display);color:var(--cyan2);text-align:center}
+.ws-panel .formula small{display:block;font:400 24px/1.45 var(--sans);color:var(--ink);margin-top:14px}
+.ws-panel pre{color:var(--ink);overflow:visible;flex:1;margin:0;font:20px/1.45 var(--mono);padding:20px;background:var(--panel);border-left:5px solid var(--cyan);white-space:pre}
+.ws-panel .result{max-width:340px;white-space:pre-line;font-size:23px;overflow-wrap:anywhere}
+.ws-panel .result b{display:block;font:700 17px var(--mono);letter-spacing:.1em;margin-bottom:12px}
+.ws-panel :is(button,a){cursor:pointer;font:600 21px/1.3 var(--sans);border:1px solid var(--cyan);color:var(--cyan2);background:var(--paper);padding:10px 14px;text-decoration:none;border-radius:9px}
+.ws-panel :is(button,a):hover{background:var(--panel)}
+.ws-panel .menu{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
+.ws-panel .menu button{text-align:left}
+.ws-panel .flow{display:flex;align-items:stretch;gap:36px}
+.ws-panel .flow>div{flex:1;background:var(--panel);padding:20px;border-top:5px solid var(--cyan);position:relative}
+.ws-panel .flow div+div:before{content:"→";position:absolute;left:-31px;top:40%;color:var(--cyan2)}
+.ws-panel .flow b{display:block;margin-bottom:10px}
+.ws-panel .bars{width:92%}
+.ws-panel .bars>div{display:flex;align-items:center;gap:16px;margin:14px 0}
+.ws-panel .bars span{display:flex;width:75%;height:41px}
+.ws-panel .bars i{background:var(--cyan2);color:var(--paper);text-align:center;line-height:41px;font-style:normal}
+.ws-panel .bars i+i{background:var(--panel);color:var(--ink)}
+.ws-panel .controls{display:grid;gap:10px;width:410px;font-size:21px}
+.ws-panel input[type=range]{width:100%;accent-color:var(--cyan2)}
+.ws-panel svg{width:620px;height:300px;color:var(--ink);font:19px var(--sans)}
+.ws-panel svg text{fill:currentColor}
+.ws-panel .nest{border:2px solid var(--cyan);padding:12px 26px;background:var(--paper);border-radius:16px}
+.ws-panel .nest .nest{margin:10px 0 0 50px;background:var(--panel)}
+.ws-panel .nest .nest .nest{background:var(--paper)}
+.ws-panel .matrix{width:590px}
+.ws-panel .matrix td{font-size:24px}
+.ws-panel .matrix td:nth-child(3){background:var(--panel)}
+
+.ws-panel .chapter-list{gap:5px 15px}
+.ws-panel .chapter-list :is(button,a){padding:5px 14px}
+.ws-panel .chapter-list a{background:var(--panel)}
+.everyday,.vision{display:flex;width:100%;justify-content:space-between}
+.everyday>div,.vision>div{display:grid;justify-items:center;gap:9px;width:24%;padding:14px 0;background:var(--panel);border-radius:15px}
+.everyday b,.vision b{font-size:28px}
+.everyday span{color:var(--muted);font-size:21px}
+.ws-panel .everyday svg,.ws-panel .vision svg{width:96px;height:96px;stroke:var(--cyan);stroke-width:4;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.ws-panel :is(.everyday,.vision) div:nth-child(even) svg{stroke:var(--coral)}
+.ws-panel .paired{display:grid;gap:16px;width:100%}
+.ws-panel .paired .flow>div{padding:13px 18px}
+.ws-panel .paired .flow:first-child>div{border-color:var(--coral)}
+.token-demo{display:grid;text-align:center;gap:20px}
+.token-demo button[aria-pressed=true]{background:var(--cyan2);color:var(--paper)}
+.token-demo span{color:var(--coral)}
+.ws-panel .ai-tree svg{width:1100px;height:276px;font:600 23px var(--sans)}
+.ai-tree path{fill:none;stroke:var(--cyan);stroke-width:3}
+.ai-tree rect{fill:var(--panel);stroke:var(--rule)}
+.ai-tree :is(.node-0,.node-2,.node-4,.node-6) rect{stroke:var(--coral);stroke-width:3}
+@media(prefers-reduced-motion:no-preference){
+  .ai-tree.visible rect{animation:trace .6s ease-in-out}
+  .ai-tree.visible .node-2 rect{animation-delay:.4s}
+  .ai-tree.visible .node-4 rect{animation-delay:.8s}
+  .ai-tree.visible .node-6 rect{animation-delay:1.2s}
+  .ai-tree.visible :is(.node-1,.node-3,.node-5) rect{animation:none}
+}
+@keyframes trace{50%{fill:color-mix(in srgb,var(--coral) 28%,var(--panel))}}
+.day-plan{display:grid;width:100%;grid-template-columns:1fr 1fr;gap:28px}
+.day-plan>div>b{display:block;padding:7px 12px;background:var(--panel)}
+.day-plan>div>div{display:grid;grid-template-columns:212px 1fr;align-items:center;padding:8px 4px;border-bottom:1px solid var(--border-subtle);font-size:20px}
+.day-plan span{font-variant-numeric:tabular-nums;color:var(--cyan2);font-weight:600}
+.plan-menu{width:100%}
+.plan-links{display:flex;gap:14px;margin-bottom:9px}
+.plan-links button{flex:1;background:var(--panel)}
+#chapters .ws-intro:empty{display:none}
+
+#module-intro .kicker{max-width:710px;font-size:23px;line-height:1.35;letter-spacing:normal;text-transform:none;color:var(--hero-muted);margin-top:24px}
+#module-intro .kicker strong{display:block;color:var(--hero-ink);margin-bottom:5px}
+
+.prediction-records{flex:1}
+.prediction-records tr:last-child td{color:var(--coral);font-weight:700}
+.prediction-form{width:384px;display:grid;gap:12px}
+.prediction-form label{font-weight:600}
+.prediction-form>div{display:flex;gap:12px}
+.prediction-form input{width:120px;padding:8px 12px;border:2px solid var(--cyan);border-radius:9px;background:var(--paper);color:var(--ink);font:inherit}
+.prediction-form button[type=submit]{flex:1;background:var(--cyan2);color:var(--paper)}
+.prediction-form output{min-height:86px;color:var(--muted);font-size:21px}
+.ws-panel svg[data-plot]{flex:none}
+.ws-panel .controls button:disabled{opacity:.65;cursor:default}
+
+/* Put a decision beside its evidence, with room for feedback at projector size. */
+.ws-panel .decision{display:grid;width:100%;gap:16px}
+.decision .answers{display:flex;gap:14px;justify-content:center}
+.decision .answers button[aria-pressed=true]{background:var(--cyan2);color:var(--paper)}
+.decision output{display:block;color:var(--cyan2);min-height:56px;text-align:center;font-weight:600}
+.decision .evidence{display:flex;align-items:center;justify-content:center}
+.ws-panel .decision :is(th,td){padding:6px 14px}
+#precision .matrix tr td:last-child,#recall .matrix tr:last-child td{background:color-mix(in srgb,var(--cyan) 18%,var(--paper));font-weight:700}
+#precision .matrix tr td:last-child{border-inline:3px solid var(--cyan)}
+#recall .matrix tr:last-child td{border-block:3px solid var(--cyan)}
+.ws-panel .meter-row{display:grid;grid-template-columns:155px 1fr 90px;align-items:center;gap:14px;margin:12px 0}
+.meter-row .rail{background:var(--panel);height:32px}
+.meter-row .rail i{display:block;height:100%;background:var(--cyan)}
+.meter-row:nth-child(even) .rail i{background:var(--coral)}
+.ws-panel .meter-group{width:100%}

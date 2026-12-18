@@ -9,6 +9,8 @@ export interface Part {
 }
 
 export interface Deck {
+  /** Optional browser-only TypeScript beside the authored deck. */
+  interactions?: string;
   title: string;
   /** The brand mark in each slide's corner: the first word is bold, the rest italic. Defaults to the title. */
   brand?: string;
@@ -60,6 +62,7 @@ export interface Point {
 export type ListItem = Text | { text: Text; example: Text };
 
 export type Slide = Base & (
+  | { layout: "workshop"; title: Text; question: Text; panelHtml: string; conclusion: Text }
   | { layout: "cover"; title: Text; subtitle: Text; kicker?: Text; motto?: string }
   | { layout: "section"; title: Text; subtitle: Text }
   | { layout: "big"; title: Text; subtitle?: Text; accent?: Text }
