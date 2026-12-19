@@ -522,6 +522,14 @@ page("hyper","Hyperparameters vs learned parameters","Keep three kinds of ML set
   "Tomorrow (Sunday) we also add **fitted preprocessing statistics** (`scaler.mean_`, `imputer.statistics_`), learned on training rows only.",
   "Ask which value changes if you re-run .fit() on new data: only the learned parameters.");
 
+page("underfit-overfit","Underfitting vs Overfitting (and what is a good F1?)","F1 runs from **0.00** (worst) to **1.00** (perfect). A **good** model beats the Dummy baseline AND keeps **Validation F1** close to **Training F1**.",
+  table("Problem|Why it happens (exam analogy)|Train vs Val F1|What to do",
+    "Underfitting (depth=1)|Too few questions: like barely studying|Both low (0.00 / 0.00)|Allow more depth or better features",
+    "Good fit (depth=3)|Learns the real pattern, ignores noise|Highest Val F1 (0.65 / 0.46)|Keep this! Best on unseen rows",
+    "Overfitting (None)|Memorizes every training row + noise|Train 1.00, Val drops (0.42)|Cap max_depth or use RandomForest"),
+  "There is no single magic F1 for every task, but **Training F1 = 1.00** with a **dropping Validation F1** is always an overfitting red flag.",
+  "Teach the exam analogy before clicking the interactive depth slider on the next slide: memorizing past exam answers gets 100% on practice but fails new questions.");
+
 const depthBars=`<div class="bars">${["Training","Validation"].map((label,i)=>`<div><b style="width:120px">${label}</b><span style="background:var(--panel)"><i style="width:${i?46:65}%"></i></span><strong>${i?"0.46":"0.65"}</strong></div>`).join("")}</div>`;
 page("depth","Interactive: depth experiment (illustrative noisy data)","On a larger, noisy dataset (unlike our clean 16-row loan table), click `max_depth = 1`, `3`, and `None` to see **Train vs Validation F1** diverge.",
   depthBars+'<div class="controls"><output>Selected depth · 3</output><div><button data-depth="0,0">1</button> <button data-depth="0.65,0.46">3</button> <button data-depth="1,0.42">None</button></div></div>',

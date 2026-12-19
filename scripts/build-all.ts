@@ -43,7 +43,7 @@ export const DECKS: DeckEntry[] = [
     day: "Day 2 · Sunday",
     title: "SQL Joins, ETL Pipelines & NextWatch Sprint",
     summary: "Classes 4 & 5: Parameterized SQLite, WHERE vs HAVING, INNER vs LEFT JOIN, repeatable Python ETL, Store SQL Explorer, and the NextWatch capstone sprint.",
-    slidesCount: 23,
+    slidesCount: 51,
   },
   {
     slug: "module-03-day-1",
@@ -51,7 +51,7 @@ export const DECKS: DeckEntry[] = [
     day: "Day 1 · Saturday",
     title: "Machine learning from first principles",
     summary: "Classes 1 & 2: AI/Classical ML map, 2-parameter pizza model, 80/20 & 60/20/20 splits, leakage, Linear & Logistic Regression, Trees and Forests.",
-    slidesCount: 63,
+    slidesCount: 64,
   },
   {
     slug: "module-03-day-2",
@@ -59,7 +59,7 @@ export const DECKS: DeckEntry[] = [
     day: "Day 2 · Sunday",
     title: "Pipelines, K-Means, Responsible ML & DeliveryIQ",
     summary: "Classes 3 to 5: ColumnTransformer + Pipeline, GridSearchCV, K-Means clustering, joblib + Pydantic validation, fairness/drift, and the DeliveryIQ sprint.",
-    slidesCount: 23,
+    slidesCount: 51,
   },
 ];
 
