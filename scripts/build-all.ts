@@ -51,7 +51,7 @@ export const DECKS: DeckEntry[] = [
     day: "Day 1 · Saturday",
     title: "Machine learning from first principles",
     summary: "Classes 1 & 2: AI/Classical ML map, 2-parameter pizza model, 80/20 & 60/20/20 splits, leakage, Linear & Logistic Regression, Trees and Forests.",
-    slidesCount: 62,
+    slidesCount: 63,
   },
   {
     slug: "module-03-day-2",

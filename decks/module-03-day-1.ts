@@ -496,6 +496,14 @@ lab("practice-five","2:40 PM to 3:00 PM","Practice 3: Logistic Regression & Metr
 // ============================================================================
 section(4,"Chapter 4 · Decision Trees & Random Forests","Can a computer write its own if/else loan flowchart, and what happens when 50 trees vote together?","Resume at 3:15 PM. Keep the exact same stratified split so every model is compared fairly.");
 
+page("logistic-limit","Where Logistic Regression breaks (why we need trees)","Logistic Regression only draws **one straight dividing line** (higher = more Yes, or lower = more Yes). Now try a **server room temperature alert**:",
+  table("Room temp|Status|Can ONE straight line separate Alert from Normal?",
+    "10°C (too cold)|Alert (1)|One straight line can only cut above OR below a single number",
+    "22°C (safe zone)|Normal (0)|Normal sits in the MIDDLE between two Alert zones!",
+    "38°C (too hot)|Alert (1)|Logistic Regression fails (~50%); 2 if/else rules get 100%"),
+  "When the real pattern has **middle bands or sharp if/else corners**, we switch from one straight line to a **Decision Tree**.",
+  "Mirror the Chapter 3 '135% impossible probability' hook: give students a concrete reason to learn Decision Trees before naming how they work.");
+
 page("decision","How a Decision Tree learns if/else rules","Unlike Linear/Logistic Regression (weights + bias), a **Decision Tree** learns an automatic **if/else flowchart** from training rows.",
   code(`from sklearn.tree import DecisionTreeClassifier, export_text
 
@@ -520,7 +528,7 @@ page("depth","Interactive: depth experiment (illustrative noisy data)","On a lar
   "**Depth 1** (`0.00 / 0.00`) = underfitting. **Depth 3** (`0.65 / 0.46`) = best val F1. **Depth None** (`1.00 / 0.42`) = overfitting!",
   "Have students predict what happens at None before clicking. Perfect training score (1.00) with lower validation score is classic overfitting.");
 
-page("forest","Random Forests: a committee of 50 trees voting","One tree is like **1 bank officer**: one weird customer can skew its rule. A **Random Forest** trains many diverse trees and averages their votes.",
+page("forest","Where 1 tree breaks: why we need a Random Forest","One Decision Tree is fragile: it **overfits** noisy outliers (previous slide) and **flips rules** if 1 or 2 training rows change (like trusting 1 bank officer).",
   table("How RandomForestClassifier works|Why it helps",
     "Bootstrap sampling (bagging)|Each tree trains on a different random sample of training rows",
     "Random feature subset at each split|Prevents all 50 trees from asking the exact same first question",
