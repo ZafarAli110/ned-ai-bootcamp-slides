@@ -43,7 +43,7 @@ export const DECKS: DeckEntry[] = [
     day: "Day 2 · Sunday",
     title: "SQL Joins, ETL Pipelines & NextWatch Sprint",
     summary: "Classes 4 & 5: Parameterized SQLite, WHERE vs HAVING, INNER vs LEFT JOIN, repeatable Python ETL, Store SQL Explorer, and the NextWatch capstone sprint.",
-    slidesCount: 51,
+    slidesCount: 23,
   },
   {
     slug: "module-03-day-1",
