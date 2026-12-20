@@ -215,6 +215,24 @@ export const slides: Slide[] = [
     takeaway: "Complete **Lab 7** (`07_inference_and_responsible_ml/lab7_inference_and_card.md`) before lunch (1:00 PM to 2:00 PM).",
     notes: "Run Demo 2 in `02_responsible_ml_audit.py`. Lunch and prayer break: 1:00 PM to 2:00 PM.",
   },
+  {
+    id: "algo-pros-cons",
+    part: "class-4",
+    layout: "table",
+    eyebrow: "Module 3 Recap · Algorithm Trade-Offs",
+    title: "Pros & cons of every algorithm we covered",
+    definition: "Every algorithm trades off simplicity, speed, accuracy, and explainability.",
+    columns: ["Algorithm", "Pros", "Cons"],
+    rows: [
+      ["**Linear Regression**", "Fast, readable weights & bias", "Straight lines only; sensitive to outliers"],
+      ["**Logistic Regression**", "Fast, 0%–100% probabilities, easy cutoff tuning", "One straight boundary (fails on middle bands)"],
+      ["**Decision Tree**", "Readable if/else rules; no scaling needed", "Overfits without `max_depth`; unstable"],
+      ["**Random Forest**", "Strong accuracy; lowers single-tree overfitting", "Harder to explain (50+ trees); larger file"],
+      ["**K-Means**", "Finds groups with no target `y`", "Must pick `k`; MUST scale features first"],
+    ],
+    takeaway: "No single algorithm wins everywhere: compare a simple baseline against a stronger model on the **same validation split**.",
+    notes: "Recap all 5 Module 3 algorithms before students choose models in the Class 5 DeliveryIQ sprint.",
+  },
   // ---------------- CLASS 5 ----------------
   {
     id: "sec-5",
