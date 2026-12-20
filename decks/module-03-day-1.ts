@@ -563,6 +563,16 @@ page("algo-guide","Cheat sheet: when to use which algorithm?","Once you know `.f
   "Rule of thumb: always start with a **Dummy baseline** and a simple linear/logistic model before trying complex ensembles.",
   "Use this slide as a quick decision guide students can reference on Monday morning.");
 
+page("algo-pros-cons","Pros & cons of each algorithm","Every algorithm trades off **simplicity, speed, accuracy and explainability**.",
+  table("Algorithm|Pros|Cons",
+    "Linear Regression|Fast, readable weights & bias|Straight lines only; sensitive to outliers",
+    "Logistic Regression|Fast, 0%–100% probabilities, cutoff tuning|One straight boundary (fails on middle bands)",
+    "Decision Tree|Readable if/else rules; no scaling needed|Overfits without max_depth; unstable",
+    "Random Forest|Strong accuracy; lowers overfitting|Harder to explain (50+ trees); larger file",
+    "K-Means (Sunday)|Finds groups with no target y|Must pick k; MUST scale features first"),
+  "No single algorithm wins everywhere: compare simple vs complex on the **same validation split**.",
+  "Wrap up the algorithms tour by highlighting the recurring trade-off: simpler models are easier to explain, while ensembles trade readability for accuracy.");
+
 lab("practice-six","4:05 PM to 4:25 PM","Practice 4: Decision Trees & Random Forests","Run `week3/day1/04_trees_and_random_forest/` to inspect the loan flowchart, compare all 4 models, and test the web app.",
   ["Run `01_trees_and_forests.py` Demo 1 (loan flowchart + `max_depth`) and Demo 2 (4-model loop + 50-tree vote).","Launch `streamlit run week3/day1/04_trees_and_random_forest/web/app.py` and upload `loan_applicants.csv`.","Test a borderline applicant (`income=60k, credit=640`) to compare 1 tree vs 50 voting trees."],
   "Submit your depth takeaway and explain one difference between DecisionTree and RandomForest.",
