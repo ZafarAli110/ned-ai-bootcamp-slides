@@ -175,8 +175,8 @@ export const slides: Slide[] = [
       'if row["income_k"] > 0 and 300 <= row["credit_score"] <= 850:',
       '    prob = reloaded.predict_proba(pd.DataFrame([row]))[0][1]',
     ],
-    callout: "Why? You cannot retrain on every user click, and ML models silently score garbage like income = -20 unless you check inputs first! (Optional: Pydantic automates these checks in larger APIs.)",
-    notes: "Run `01_train_save_and_predict.py`. Remind students to keep `artifacts/` out of Git.",
+    callout: "Saving to `.joblib` stores a read-only snapshot for predictions (retrain for v2). In Deep Learning (Module 4+), you can freeze early layers (`requires_grad=False`) and retrain only the last layers.",
+    notes: "Run `01_train_save_and_predict.py`. Emphasize: never retrain on a user click, validate inputs before `.predict_proba()`, and keep `artifacts/` out of Git.",
   },
   {
     id: "importance-drift",
