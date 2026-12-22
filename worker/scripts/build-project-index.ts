@@ -127,6 +127,8 @@ for (const [title, path] of miniProjects) {
   });
   if (file.exitCode !== 0) throw new Error("Missing public starter " + path);
   const lines = file.stdout.toString().trimEnd().split("\n");
+  if (lines.some((line) => /instructor reference solution/i.test(line)))
+    throw new Error("Remove instructor answers before indexing " + path);
   let start = 0;
   while (start < lines.length) {
     let end = start + 1;

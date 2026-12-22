@@ -1,3 +1,4 @@
+import { wantsSubmission } from "./mini-coach.policy";
 import { miniName, miniPassages } from "./mini.policy";
 import { projects as p } from "../../project-index";
 import type { RepoMatch } from "#business-logic-abstractions/rest-clients/repo-retriever.interface";
@@ -38,9 +39,10 @@ export function projectContext(question: string, anchor: string, deck: string) {
   if (
     prior &&
     miniName(prior) &&
-    /\b(line|function|output|column|explain more|change|result|code|example|data|fit|filter|similarity|normalize|median|predict|break|input|cutoff|walk|demo)\b|\w+_\w+/i.test(
-      question,
-    )
+    (wantsSubmission(question) ||
+      /\b(saved|stuck|check|compare|line|function|output|column|explain more|change|result|code|example|data|fit|filter|similarity|normalize|median|predict|break|input|cutoff|walk|demo)\b|\w+_\w+/i.test(
+        question,
+      ))
   )
     return prior;
   if (/\bmini[ -]?projects?\b/i.test(question)) return;

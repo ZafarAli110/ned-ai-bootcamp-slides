@@ -449,3 +449,54 @@ test("NextWatch survives a movie-related off-topic decision and a follow-up on a
     }).project,
   ).toBeUndefined();
 });
+
+import { miniProjects } from "../../../../../src/mini-projects";
+import {
+  largeImplementation,
+  wantsSubmission,
+} from "#business-logic/policies/mini-coach.policy";
+test("all picker starts and submission requests preserve the project without an AI call", async () => {
+  const { binding, db } = makeSqliteDoBinding();
+  try {
+    for (const [name, path] of miniProjects) {
+      const question = `Walk me through the ${name} mini-project. Where should I start?`;
+      const env = {
+        TUTOR_GATE: binding,
+        AI: {
+          run: async () => {
+            throw new Error("unexpected AI");
+          },
+        },
+      };
+      const first = await ask(env, "beginner", question);
+      expect(first.projectFiles?.[0]).toStartWith(path + "#L");
+      expect(first.answer).toContain("Step 1");
+      for (const prompt of [
+        "Give me the entire finished code",
+        "Please do all the remaining steps and give me a ready-to-submit file",
+        "Write the complete solution for me",
+        "Do it for me",
+      ]) {
+        const reply = await ask(
+          env,
+          "beginner",
+          prompt,
+          `Topic: ${name}\nQuestion: ${question}\nAnswer: ${first.answer}`,
+        );
+        expect(reply.topic).toBe(name);
+        expect(reply.intent).toBe("homework_fishing");
+        expect(reply.quota).toBeNull();
+        expect(reply.answer).not.toContain("```");
+      }
+    }
+  } finally {
+    db.close();
+  }
+});
+test("allow diagnostic examples but catch long code even when cut off", () => {
+  expect(wantsSubmission("Help without giving me the full solution")).toBe(
+    false,
+  );
+  expect(largeImplementation("```py\nprint(x)\n```")).toBe(false);
+  expect(largeImplementation("```py\na\nb\nc\n```\n```py\nd\ne\nf")).toBe(true);
+});

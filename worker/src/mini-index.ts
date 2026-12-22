@@ -19,16 +19,10 @@ export const miniEntries = [
       "## Expected Output\n\n```text\nTicket title: Build FastAPI health endpoint\nEstimated hours: 3\nHourly rate (PKR): 4000\nPriority (low/medium/high): high\n\n=== Estimate Summary ===\nTicket:   Build FastAPI health endpoint [HIGH]\nHours:    3.0 hrs\nSubtotal: PKR 12,000.00\nBuffer:   PKR 1,800.00 (15%)\nTotal:    PKR 13,800.00\n```\n\n---",
   },
   {
-    path: "week1/day1/lab1_estimator.md#L45-L53",
+    path: "week1/day1/lab1_estimator.md#L45-L48",
     title: "Ticket Effort Estimator",
     snippet:
-      '## Check Your Work\n- Does entering `"abc"` for hours print a friendly error instead of a crash?\n- Does `title.strip()` default to `"Untitled ticket"` if the user presses Enter with no text?\n- Does every line use f-strings instead of `+` between strings and numbers?\n\n<details>\n<summary>Instructor Reference Solution</summary>\n\n```python',
-  },
-  {
-    path: "week1/day1/lab1_estimator.md#L54-L82",
-    title: "Ticket Effort Estimator",
-    snippet:
-      'def main():\n    title = input("Ticket title: ").strip() or "Untitled ticket"\n    raw_hours = input("Estimated hours: ").strip()\n    raw_rate = input("Hourly rate (PKR): ").strip()\n    priority = input("Priority (low/medium/high): ").strip().upper() or "MEDIUM"\n\n    try:\n        hours = float(raw_hours)\n        rate = float(raw_rate)\n    except ValueError:\n        print("Error: hours and rate must be valid numbers.")\n        return\n\n    subtotal = hours * rate\n    buffer_amount = subtotal * 0.15\n    total = subtotal + buffer_amount\n\n    print("\\n=== Estimate Summary ===")\n    print(f"Ticket:   {title} [{priority}]")\n    print(f"Hours:    {hours:.1f} hrs")\n    print(f"Subtotal: PKR {subtotal:,.2f}")\n    print(f"Buffer:   PKR {buffer_amount:,.2f} (15%)")\n    print(f"Total:    PKR {total:,.2f}")\n\n\nmain()\n```\n\n</details>',
+      '## Check Your Work\n- Does entering `"abc"` for hours print a friendly error instead of a crash?\n- Does `title.strip()` default to `"Untitled ticket"` if the user presses Enter with no text?\n- Does every line use f-strings instead of `+` between strings and numbers?',
   },
   {
     path: "week1/day1/lab2_cli_tracker.md#L1-L8",
@@ -49,22 +43,10 @@ export const miniEntries = [
       "## Expected Output\n\n```text\n[1] Add ticket  [2] List tickets  [3] Search  [4] Summary  [5] Filter  [6] Mark done  [7] Quit\nChoose an option: 5\nPriority (low/medium/high): high\n#1 [HIGH] (open) Install Python 3.12 and VS Code\n\nChoose an option: 6\nTicket ID to mark done: 1\nUpdated: #1 [HIGH] (done) Install Python 3.12 and VS Code\n```\n\n---",
   },
   {
-    path: "week1/day1/lab2_cli_tracker.md#L40-L48",
+    path: "week1/day1/lab2_cli_tracker.md#L40-L43",
     title: "CLI Ticket Tracker",
     snippet:
-      '## Check Your Work\n- Does entering an invalid priority (e.g., `"urgent"`) print a clean validation error without crashing?\n- Does entering `ticket_id = 999` print `"Ticket #999 not found."`?\n- Did you avoid mutable default arguments (`items=[]`) in every function signature?\n\n<details>\n<summary>Instructor Reference Solution (New Helpers + Menu Branches)</summary>\n\n```python',
-  },
-  {
-    path: "week1/day1/lab2_cli_tracker.md#L49-L78",
-    title: "CLI Ticket Tracker",
-    snippet:
-      'def filter_by_priority(tickets, priority):\n    normalized = priority.strip().lower()\n    if normalized not in VALID_PRIORITIES:\n        raise ValueError(f"Priority must be one of {sorted(VALID_PRIORITIES)}.")\n    return [t for t in tickets if t["priority"] == normalized]\n\n\ndef mark_done(tickets, ticket_id):\n    for ticket in tickets:\n        if ticket["id"] == ticket_id:\n            ticket["status"] = "done"\n            return ticket\n    return None\n```\n\nMenu branches inside `run_interactive()`:\n```python\n        elif choice == "5":\n            priority = input("Priority (low/medium/high): ")\n            try:\n                matches = filter_by_priority(tickets, priority)\n                for ticket in matches:\n                    print(format_ticket(ticket))\n            except ValueError as exc:\n                print(f"Error: {exc}")\n        elif choice == "6":\n            raw_id = input("Ticket ID to mark done: ").strip()\n            try:\n                ticket_id = int(raw_id)\n            except ValueError:',
-  },
-  {
-    path: "week1/day1/lab2_cli_tracker.md#L79-L88",
-    title: "CLI Ticket Tracker",
-    snippet:
-      'print("Error: ticket ID must be an integer.")\n                continue\n            updated = mark_done(tickets, ticket_id)\n            if updated is None:\n                print(f"Ticket #{ticket_id} not found.")\n            else:\n                print(f"Updated: {format_ticket(updated)}")\n```\n\n</details>',
+      '## Check Your Work\n- Does entering an invalid priority (e.g., `"urgent"`) print a clean validation error without crashing?\n- Does entering `ticket_id = 999` print `"Ticket #999 not found."`?\n- Did you avoid mutable default arguments (`items=[]`) in every function signature?',
   },
   {
     path: "week1/day1/lab3_persistent_store.md#L1-L8",
@@ -85,16 +67,16 @@ export const miniEntries = [
       "5. **Corrupt file recovery drill:** Manually edit `my_labs/data/tickets.json` to `{broken json`, run `load()`, and confirm the `except json.JSONDecodeError` handler recovers cleanly instead of crashing.\n\n---\n\n## Expected Output\n\n```text\nReloaded 2 ticket(s) from tickets.json:\n  - #1 [high] Configure .venv and .gitignore (done)\n  - #2 [medium] Refactor tracker into @dataclass (open)\nExported 2 row(s) to tickets.csv\n```\n\n---",
   },
   {
-    path: "week1/day1/lab3_persistent_store.md#L41-L62",
+    path: "week1/day1/lab3_persistent_store.md#L41-L45",
     title: "Persistent Ticket Store",
     snippet:
-      '## Check Your Work\n- Does `TicketStore` use `pathlib.Path` instead of string concatenation for file paths?\n- Does `Ticket` use `@dataclass` with type hints and docstrings?\n- Does `load()` recover cleanly when `tickets.json` is missing OR contains invalid JSON?\n- Remember to remove `my_labs/data/` (or keep `my_labs/` ignored) before committing to Git.\n\n<details>\n<summary>Instructor Reference Solution (`update_status` method)</summary>\n\n```python\n    def update_status(self, ticket_id: int, new_status: Status) -> Ticket | None:\n        """Update a ticket\'s status on disk and return it, or None if missing."""\n        tickets = self.load()\n        for ticket in tickets:\n            if ticket.id == ticket_id:\n                ticket.status = new_status\n                self.save(tickets)\n                return ticket\n        return None\n```\n\n</details>',
+      "## Check Your Work\n- Does `TicketStore` use `pathlib.Path` instead of string concatenation for file paths?\n- Does `Ticket` use `@dataclass` with type hints and docstrings?\n- Does `load()` recover cleanly when `tickets.json` is missing OR contains invalid JSON?\n- Remember to remove `my_labs/data/` (or keep `my_labs/` ignored) before committing to Git.",
   },
   {
     path: "week1/day2/lab4_fastapi_sqlite_pytest.md#L1-L8",
     title: "FastAPI Ticket Lab",
     snippet:
-      "# Lab 4: FastAPI Endpoint, Parameterized SQLite & `pytest` (Class 4)\n\n**Goal:** Practice Git branching, FastAPI + Pydantic schemas, parameterized SQLite queries, and `pytest` tests using `tmp_path`.\n**Time Box:** 30 minutes.\n**Starting Point:** Work in a copy of `day2/class4_ticket_api/` (or directly in a new branch after Class 4 live coding).\n\n---",
+      "# Lab 4: FastAPI Endpoint, Parameterized SQLite & `pytest` (Class 4)\n\n**Goal:** Practice Git branching, FastAPI + Pydantic schemas, parameterized SQLite queries, and `pytest` tests using `tmp_path`.\n**Time Box:** 30 minutes.\n**Starting Point:** From the repository root, run `cd week1/day2/07_ticket_tracker_reference`. With the Day 2 environment active, run `python -m pytest -q test_api.py`. Check that all six existing tests pass before editing.\n\n---",
   },
   {
     path: "week1/day2/lab4_fastapi_sqlite_pytest.md#L9-L27",
@@ -109,22 +91,10 @@ export const miniEntries = [
       '- **Act:** Call `client.get("/tickets/stats")`.\n   - **Assert:** Status code is `200`, `total == 2`, `open == 1`, `in_progress == 0`, `done == 1`.\n6. Run `pytest -v` and inspect `http://127.0.0.1:8000/docs` to verify `/tickets/stats` appears in OpenAPI docs.\n\n---\n\n## Expected Output\n\n```json\n{\n  "total": 2,\n  "open": 1,\n  "in_progress": 0,\n  "done": 1\n}\n```\n\n---',
   },
   {
-    path: "week1/day2/lab4_fastapi_sqlite_pytest.md#L47-L67",
+    path: "week1/day2/lab4_fastapi_sqlite_pytest.md#L47-L50",
     title: "FastAPI Ticket Lab",
     snippet:
-      '## Check Your Work\n- Why must `/tickets/stats` be registered above `/tickets/{ticket_id}` in `main.py`?\n- Does `pytest -v` pass with zero writes to the real database file (using `tmp_path`)?\n- Does `git status` show only code/test changes (no `.db`, `.env`, or `.venv/`)?\n\n<details>\n<summary>Instructor Reference Solution</summary>\n\nIn `schemas.py`:\n```python\nclass TicketStats(BaseModel):\n    """Aggregate ticket counts by status."""\n\n    total: int\n    open: int\n    in_progress: int\n    done: int\n```\n\nIn `db.py`:\n```python',
-  },
-  {
-    path: "week1/day2/lab4_fastapi_sqlite_pytest.md#L68-L92",
-    title: "FastAPI Ticket Lab",
-    snippet:
-      'def get_ticket_stats(db_path: Path) -> dict[str, int]:\n    """Return total and per-status ticket counts using SQL GROUP BY."""\n    counts = {"total": 0, "open": 0, "in_progress": 0, "done": 0}\n    with _connect(db_path) as conn:\n        rows = conn.execute(\n            "SELECT status, COUNT(*) AS count FROM tickets GROUP BY status"\n        ).fetchall()\n    for row in rows:\n        status_name = str(row["status"])\n        count = int(row["count"])\n        counts["total"] += count\n        if status_name in counts:\n            counts[status_name] = count\n    return counts\n```\n\nIn `main.py` (above `/tickets/{ticket_id}`):\n```python\n    @application.get("/tickets/stats", response_model=TicketStats)\n    def get_stats() -> dict[str, int]:\n        return db.get_ticket_stats(application.state.db_path)\n```\n\nIn `test_api.py`:\n```python',
-  },
-  {
-    path: "week1/day2/lab4_fastapi_sqlite_pytest.md#L93-L105",
-    title: "FastAPI Ticket Lab",
-    snippet:
-      'def test_ticket_stats(tmp_path: Path) -> None:\n    client = _make_client(tmp_path)\n    t1 = client.post("/tickets", json={"title": "Open task"}).json()\n    t2 = client.post("/tickets", json={"title": "Finished task"}).json()\n    client.patch(f"/tickets/{t2[\'id\']}", json={"status": "done"})\n    _ = t1\n\n    resp = client.get("/tickets/stats")\n    assert resp.status_code == 200\n    assert resp.json() == {"total": 2, "open": 1, "in_progress": 0, "done": 1}\n```\n\n</details>',
+      "## Check Your Work\n- Why must `/tickets/stats` be registered above `/tickets/{ticket_id}` in `main.py`?\n- Does `pytest -v` pass with zero writes to the real database file (using `tmp_path`)?\n- Does `git status` show only code/test changes (no `.db`, `.env`, or `.venv/`)?",
   },
   {
     path: "week1/day2/lab_streamlit_todo.md#L1-L8",

@@ -1,4 +1,8 @@
 import {
+  miniCoach,
+  largeImplementation,
+} from "#business-logic/policies/mini-coach.policy";
+import {
   resolveConversation,
   packPrompt,
   assessAnswer,
@@ -113,6 +117,9 @@ export class AskTutorCommandHandler implements IAskTutorCommandHandler {
       );
     }
 
+    const resolved = resolveConversation(request);
+    const guidance = miniCoach(resolved.project, request.question);
+    if (guidance) return guidance;
     const effectiveStudentKey = access.effectiveStudentKey;
     const wantsWeb = request.webSearch && this._config.webSearchEnabled;
     const studentIdLog = effectiveStudentKey.slice(0, 12);
@@ -227,7 +234,6 @@ export class AskTutorCommandHandler implements IAskTutorCommandHandler {
       let sawEmptyAnswer = false;
 
       try {
-        const resolved = resolveConversation(request);
         const route = await this._router.classifyAsync(
           request.question,
           resolved.topic ?? resolved.request.slideTitle,
@@ -383,6 +389,14 @@ export class AskTutorCommandHandler implements IAskTutorCommandHandler {
 
         const result = await runWaveAsync(orderedProviders);
         if (result) {
+          if (largeImplementation(result.evidence.answer)) {
+            const hint = miniCoach(
+              resolved.project,
+              request.question,
+              "oversized",
+            );
+            if (hint) return hint;
+          }
           outputTokens = result.outputTokens;
           charged = true;
           await releaseOnceAsync();
@@ -434,6 +448,8 @@ export class AskTutorCommandHandler implements IAskTutorCommandHandler {
             quota: latestQuota,
           };
         }
+        const hint = miniCoach(resolved.project, request.question, "offline");
+        if (hint) return hint;
         // Recovery is an extract, never a generated solution or a cached failure.
         // Prefer a complete worked example only if its relevance is close
         // to the highest-ranked passage. Do not repeat the same guide page.

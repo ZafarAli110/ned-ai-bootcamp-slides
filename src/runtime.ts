@@ -1702,7 +1702,7 @@ async function askSlideAi(question: string, isRetry = false,ctx=getActiveSlideCo
     }
     const summaryHtmlParts: string[] = [];
     if(data.provider==="course"){
-      summaryHtmlParts.push("Course excerpt · no question charged",...(data.sources??[]).map(formatRepoSourceLink));
+      summaryHtmlParts.push(data.model==="Project coach" ? "Project hint · no question charged" : "Course excerpt · no question charged",...(data.sources??[]).map(formatRepoSourceLink));
     } else if (data.intent === "off_topic") {
       summaryHtmlParts.push(formatInlineAi(escapeAiHtml("Course reminder · no question charged")));
     } else if (data.cached) {
