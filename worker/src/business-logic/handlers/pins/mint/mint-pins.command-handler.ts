@@ -53,7 +53,7 @@ export class MintPinsCommandHandler implements IMintPinsCommandHandler {
       crypto: this._crypto,
     });
 
-    const ttlHours = clampInt(request.ttlHours, 24, 1, 168);
+    const ttlHours = clampInt(request.ttlHours, 12, 1, 12);
     const oneTime = request.oneTime;
     const customPin =
       request.pin !== null && request.pin.length > 0 ? request.pin : null;

@@ -40,6 +40,7 @@ export interface TutorAskResponseDto {
   excerpts?: { path: string; quote: string }[];
   historyChars?: number;
   projectFiles?: string[];
+  studyDays?: number[];
   sources: string[];
   usedWebSearch: boolean;
   outputTokens?: number;

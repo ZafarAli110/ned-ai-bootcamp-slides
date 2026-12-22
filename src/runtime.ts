@@ -63,6 +63,36 @@ let lastAskAt = 0;
 let authGateMode: "roster" | "pin" = "roster";
 let authEnforcedByServer = false;
 let lastPinExpiresAt: string | null = null;
+let guestPin = "";
+let expiryTimer: number | undefined;
+const guestKey = "ned-guest-session-v1";
+function clearGuest() {
+  guestPin = "";
+  clearTimeout(expiryTimer);
+  lastPinExpiresAt = null;
+  try { sessionStorage.removeItem(guestKey); } catch {}
+}
+function acceptGuest(pin:string, expires:string) {
+  const remaining = Date.parse(expires) - Date.now();
+  if (!pin || !Number.isFinite(remaining) || remaining <= 0) return false;
+  guestPin = pin;
+  lastPinExpiresAt = expires;
+  try { sessionStorage.setItem(guestKey,JSON.stringify({pin,expires})); } catch {}
+  clearTimeout(expiryTimer);
+  expiryTimer = window.setTimeout(() => {
+    clearGuest();
+    if (getStudentToken()) return;
+    newConversation();
+    authEnforcedByServer = true;
+    showAuthGate(true,"pin");
+    setAuthFeedback("Your guest PIN expired. Ask your instructor for a new one.","error");
+  },Math.min(remaining,43200000));
+  return true;
+}
+try {
+ const saved=JSON.parse(sessionStorage.getItem(guestKey) ?? "null");
+ if (saved && !acceptGuest(saved.pin,saved.expires)) clearGuest();
+} catch { clearGuest(); }
 let lastResetIso: string | undefined;
 let resetMetaTimer: ReturnType<typeof setInterval> | undefined;
 let currentDrawerWidth = AI_DRAWER_DEFAULT_W;
@@ -567,7 +597,7 @@ function getConfiguredAiUrl(): string {
 }
 
 function getConfiguredAiPin(): string {
-  if (!localConnectionControls) return "";
+  if (!localConnectionControls) return guestPin;
   try {
     return (localStorage.getItem(AI_PIN_KEY) ?? "").trim();
   } catch {
@@ -838,7 +868,7 @@ function clearAuthFeedback(): void {
 }
 
 function showAuthGate(show: boolean, mode?: "roster" | "pin"): void {
-  if (mode) authGateMode = localConnectionControls ? mode : "roster";
+  if (mode) authGateMode = mode;
   if (aiAuthGate) aiAuthGate.hidden = !show;
   aiPanel?.classList.toggle("auth-locked", show && authEnforcedByServer);
   if (!show) clearAuthFeedback();
@@ -869,7 +899,7 @@ function clearInvalidAuthState(reason?: string): void {
   }
 }
 
-async function syncAiQuota(): Promise<boolean> {
+async function syncAiQuota(candidate?:string): Promise<boolean> {
   updateSessionStatus();
   const baseUrl = getConfiguredAiUrl();
   if (!baseUrl) {
@@ -881,7 +911,7 @@ async function syncAiQuota(): Promise<boolean> {
     const headers: Record<string, string> = {};
     const token = getStudentToken();
     if (token) headers["X-Student-Token"] = token;
-    const pin = getConfiguredAiPin();
+    const pin = candidate ?? getConfiguredAiPin();
     if (pin) headers["X-Class-Pin"] = pin;
     const studentId = getStudentId();
     if (studentId) headers["X-Student-Id"] = studentId;
@@ -906,6 +936,7 @@ async function syncAiQuota(): Promise<boolean> {
     if (res.status === 401 && (data.authRequired || data.rosterRequired || data.pinRequired)) {
       authEnforcedByServer = true;
       lastPinExpiresAt = null;
+      if (pin) clearGuest();
       const wasStale =
         data.reason === "expired" ||
         data.reason === "already_claimed" ||
@@ -926,6 +957,8 @@ async function syncAiQuota(): Promise<boolean> {
       return false;
     }
     if (res.ok && typeof data.limit === "number" && typeof data.remaining === "number") {
+      if (!localConnectionControls && pin && !token &&
+          (data.authMethod !== "pin" || !data.pinExpiresAt || !acceptGuest(pin,data.pinExpiresAt))) return false;
       showDailyTokens(data);
       const limits=document.getElementById("aiReplyCap");
       if(limits && data.outputLimit)limits.textContent="Reply cap "+data.outputLimit+" tokens"+(data.complexLimit && data.complexLimit!==data.outputLimit?" · Detailed "+data.complexLimit:"");
@@ -952,7 +985,7 @@ async function syncAiQuota(): Promise<boolean> {
     updateQuotaBadge(Math.max(0, AI_DAILY_LIMIT - fallbackUsed), AI_DAILY_LIMIT);
     updateResetMeta(lastResetIso);
   }
-  return true;
+  return false;
 }
 
 function toggleAiPanel(force?: boolean): void {
@@ -973,7 +1006,7 @@ function toggleAiPanel(force?: boolean): void {
     resetMetaTimer = setInterval(() => updateResetMeta(lastResetIso), 60_000);
     if (aiUrlInput && !aiUrlInput.value) aiUrlInput.value = getConfiguredAiUrl();
     if (aiPinInput && !aiPinInput.value) aiPinInput.value = getConfiguredAiPin();
-    if (!localConnectionControls && !getStudentToken()) {
+    if (!localConnectionControls && !getStudentToken() && !guestPin) {
       authEnforcedByServer = true;
       showAuthGate(true, "roster");
       aiTraineeInput?.focus();
@@ -1658,6 +1691,7 @@ async function askSlideAi(question: string, isRetry = false,ctx=getActiveSlideCo
       quota?: DailyUsage & { used: number; limit: number; remaining: number; resetsAt?: string };
       resetsAt?: string;
       projectFiles?: string[];
+      studyDays?: number[];
       sources?: string[];
       confidence?: string;
       historyChars?: number;
@@ -1669,6 +1703,7 @@ async function askSlideAi(question: string, isRetry = false,ctx=getActiveSlideCo
     if (res.status === 401 && (data.authRequired || data.rosterRequired || data.pinRequired)) {
       stopThinking();
       authEnforcedByServer = true;
+      if (pin) clearGuest();
       clearInvalidAuthState(data.reason);
       const nextMode: "roster" | "pin" =
         (pin && data.pinRequired) || (data.rosterRequired === false && data.pinRequired)
@@ -1718,13 +1753,19 @@ async function askSlideAi(question: string, isRetry = false,ctx=getActiveSlideCo
     }
     const summaryHtmlParts: string[] = [];
     if(data.provider==="course"){
-      summaryHtmlParts.push(data.model==="Project coach" ? "Project hint · no question charged" : "Course excerpt · no question charged",...(data.sources??[]).map(formatRepoSourceLink));
+      summaryHtmlParts.push(data.model==="Project coach" ? "Project hint · no question charged" : "Course guide · no question charged",...(data.sources??[]).map(formatRepoSourceLink));
     } else if (data.intent === "off_topic") {
       summaryHtmlParts.push(formatInlineAi(escapeAiHtml("Course reminder · no question charged")));
     } else if (data.cached) {
       summaryHtmlParts.push(formatInlineAi(escapeAiHtml("Cache hit · no question charged")));
     } else if (data.outputLimit) {
       summaryHtmlParts.push(formatInlineAi(escapeAiHtml(`${data.outputTokens ?? "Unreported"} / ${data.outputLimit} tokens`)));
+    }
+    for (const day of data.studyDays ?? []) {
+      if (!Number.isInteger(day) || day < 1 || day > 6) continue;
+      const module = Math.ceil(day/2);
+      const session = day % 2 || 2;
+      summaryHtmlParts.push(`<a class="ai-source-link ai-study-day" href="../module-0${module}-day-${session}/" target="_blank" rel="noopener noreferrer">Module ${module} · Day ${session} ↗</a>`);
     }
     for (const path of data.projectFiles ?? []) {
       const file = path.split("/").pop();
@@ -1970,6 +2011,7 @@ aiModePinBtn?.addEventListener("click", () => {
   aiPinGateInput?.focus();
 });
 aiSignOutBtn?.addEventListener("click", () => {
+  clearGuest();
   clearStudentSession();
   aiMessages?.replaceChildren();
   showDailyTokens({});
@@ -1982,7 +2024,11 @@ aiSignOutBtn?.addEventListener("click", () => {
   if (aiPinInput) aiPinInput.value = "";
   updateSessionStatus();
   appendAiMessage("bot", "Signed out from this browser.");
-  void syncAiQuota();
+  if (!localConnectionControls) {
+    if (aiSettings) aiSettings.hidden = true;
+    authEnforcedByServer = true;
+    showAuthGate(true,"roster");
+  } else void syncAiQuota();
 });
 aiAuthGate?.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -2025,6 +2071,7 @@ aiAuthGate?.addEventListener("submit", async (event) => {
         return;
       }
       try {
+        clearGuest();
         localStorage.setItem(AI_TOKEN_KEY, data.token);
         localStorage.setItem(AI_TRN_KEY, traineeId.toUpperCase());
         if (data.cohort) localStorage.setItem(AI_COHORT_KEY, data.cohort);
@@ -2055,7 +2102,6 @@ aiAuthGate?.addEventListener("submit", async (event) => {
     return;
   }
 
-  if (!localConnectionControls) return;
   const pin = (aiPinGateInput?.value ?? "").trim();
   if (!pin) {
     setAuthFeedback("Enter the temporary Guest or Instructor PIN first.", "error", aiPinGateInput);
@@ -2071,20 +2117,19 @@ aiAuthGate?.addEventListener("submit", async (event) => {
   }
   setAuthFeedback("Checking PIN...", "info");
   try {
-    try {
-      localStorage.setItem(AI_PIN_KEY, pin);
-    } catch {
-      // Ignore storage errors in restricted browsers.
+    const unlocked = await syncAiQuota(pin);
+    if (unlocked && localConnectionControls) {
+      try { localStorage.setItem(AI_PIN_KEY,pin); } catch {}
+      if (aiPinInput) aiPinInput.value = pin;
+      updateSessionStatus();
     }
-    if (aiPinInput) aiPinInput.value = pin;
-    const unlocked = await syncAiQuota();
     if (unlocked) {
       clearAuthFeedback();
       if (aiPinGateInput) aiPinGateInput.value = "";
       appendAiMessage("bot", "Unlocked! Ask anything about this slide.");
       aiInput?.focus();
     } else {
-      const msg = "That Class PIN was not accepted. Check with your instructor and try again.";
+      const msg = "Could not verify that guest PIN. Check your connection or ask your instructor for a current PIN.";
       setAuthFeedback(msg, "error", aiPinGateInput);
       appendAiMessage("error", msg);
     }

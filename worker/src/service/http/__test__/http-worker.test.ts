@@ -284,3 +284,51 @@ describe("HTTP worker integration", () => {
     );
   });
 });
+
+test("guest PIN expires exactly 12 hours after issuance, even if used just before expiry", async () => {
+  const { binding, db } = makeSqliteDoBinding();
+  const env = baseEnv({ ADMIN_TOKEN: "test-only", TUTOR_GATE: binding });
+  const now = Date.now;
+  const issued = now();
+  try {
+    Date.now = () => issued;
+    const mint = (body: object) =>
+      worker.fetch(
+        new Request("https://tutor.example.com/admin/pin", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Admin-Token": "test-only",
+          },
+          body: JSON.stringify(body),
+        }),
+        env,
+        makeCtx(),
+      );
+    expect((await mint({ ttlHours: 13 })).status).toBe(400);
+    const data = (await (await mint({})).json()) as {
+      pins: string[];
+      expiresAtIso: string;
+    };
+    const end = issued + 12 * 3600000;
+    expect(Date.parse(data.expiresAtIso)).toBe(end);
+    const quota = () =>
+      worker.fetch(
+        new Request("https://tutor.example.com/quota", {
+          headers: {
+            "X-Class-Pin": data.pins[0]!,
+            "X-Student-Id": "guest-test",
+          },
+        }),
+        env,
+        makeCtx(),
+      );
+    Date.now = () => end - 1;
+    expect((await quota()).status).toBe(200);
+    Date.now = () => end;
+    expect((await quota()).status).toBe(401);
+  } finally {
+    Date.now = now;
+    db.close();
+  }
+});

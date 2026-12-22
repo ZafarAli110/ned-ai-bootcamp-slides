@@ -25,7 +25,7 @@ interface ParsedArgs {
 function parseArgs(argv: string[]): ParsedArgs {
   let url = DEFAULT_TUTOR_URL;
   let mode: "mint" | "list" | "prune" = "mint";
-  let ttlHours = 8;
+  let ttlHours = 12;
   let count = 1;
   let oneTime = false;
   let label: string | null = null;
@@ -59,8 +59,8 @@ function parseArgs(argv: string[]): ParsedArgs {
     }
   }
 
-  if (!Number.isFinite(ttlHours) || ttlHours < 1 || ttlHours > 168) {
-    console.error("Error: --hours must be a number between 1 and 168.");
+  if (!Number.isInteger(ttlHours) || ttlHours < 1 || ttlHours > 12) {
+    console.error("Error: --hours must be a number between 1 and 12.");
     process.exit(1);
   }
   if (!Number.isFinite(count) || count < 1 || count > 60) {
@@ -84,7 +84,7 @@ function printUsageAndExit(code: number): never {
     [
       "Usage: ADMIN_TOKEN=... bun run scripts/mint-pin.ts [options]",
       "Options:",
-      "  --hours <1..168>   Expiry duration in hours (default: 8)",
+      "  --hours <1..12>   Expiry duration in hours (default: 12)",
       "  --one-time         Bind each PIN to a single browser device",
       "  --count <1..60>    Number of PINs to generate (default: 1)",
       "  --label <text>     Optional label shown in --list output",

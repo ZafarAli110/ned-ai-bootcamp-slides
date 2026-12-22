@@ -1,3 +1,4 @@
+import { catchUp } from "#business-logic/policies/catch-up.policy";
 import {
   miniCoach,
   largeImplementation,
@@ -117,6 +118,8 @@ export class AskTutorCommandHandler implements IAskTutorCommandHandler {
       );
     }
 
+    const plan = catchUp(request.question, request.context);
+    if (plan) return plan;
     const resolved = resolveConversation(request);
     const guidance = miniCoach(resolved.project, request.question);
     if (guidance) return guidance;

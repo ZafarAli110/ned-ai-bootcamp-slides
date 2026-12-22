@@ -557,7 +557,7 @@ export class TutorGate {
       if (!row) {
         return json({ ok: false, reason: "invalid", enforced: true }, 401);
       }
-      if (Date.now() > row.expires_at) {
+      if (Date.now() >= row.expires_at) {
         return json(
           {
             ok: false,

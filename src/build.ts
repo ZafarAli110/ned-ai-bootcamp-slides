@@ -286,13 +286,13 @@ ${localControls ? `    <label>Worker URL <input id="aiUrlInput" type="url" place
     <div class="ai-auth-hero">
       <span class="ai-auth-kicker">PSEB · NED AI Engineering Bootcamp</span>
       <h3>Sign in to Slide AI Tutor</h3>
-      <p>Use your LMS Trainee ID. Chat history saves in this browser by default. You can turn it off in History.</p>
+      <p>Students sign in with their LMS Trainee ID. Visitors can use a PIN from the instructor.</p>
     </div>
     <div class="ai-auth-card">
-${localControls ? `      <div class="ai-auth-tabs" role="tablist" aria-label="Sign-in method">
+      <div class="ai-auth-tabs" role="tablist" aria-label="Sign-in method">
         <button id="aiModeRosterBtn" type="button" aria-pressed="true">Student ID</button>
         <button id="aiModePinBtn" type="button" aria-pressed="false">Guest PIN</button>
-      </div>` : ""}
+      </div>
       <div id="aiRosterMode">
         <label class="ai-auth-label" for="aiTraineeInput">LMS Trainee ID</label>
         <div class="ai-pin-row">
@@ -300,14 +300,15 @@ ${localControls ? `      <div class="ai-auth-tabs" role="tablist" aria-label="Si
           <button id="aiSignInBtn" type="submit" class="ai-primary">Sign in</button>
         </div>
       </div>
-${localControls ? `      <div id="aiPinMode" hidden>
-        <label class="ai-auth-label" for="aiPinGateInput">Temporary Class PIN</label>
+      <div id="aiPinMode" hidden>
+        <p>PINs expire 12 hours after issue. Guest chats are not saved in History.</p>
+        <label class="ai-auth-label" for="aiPinGateInput">Guest PIN</label>
         <div class="ai-pin-row">
-          <input id="aiPinGateInput" type="password" placeholder="Enter Class PIN" autocomplete="off" />
+          <input id="aiPinGateInput" type="password" placeholder="Enter guest PIN" autocomplete="off" />
           <button id="aiUnlockBtn" type="submit" class="ai-primary">Unlock</button>
         </div>
       </div>
-` : ""}      <div id="aiAuthFeedback" class="ai-auth-feedback" role="alert" aria-live="polite" hidden></div>
+      <div id="aiAuthFeedback" class="ai-auth-feedback" role="alert" aria-live="polite" hidden></div>
     </div>
     <div class="ai-auth-highlights">
       <div><strong>Slide-aware</strong><span>Explains the exact slide on screen</span></div>

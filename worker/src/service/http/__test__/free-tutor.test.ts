@@ -500,3 +500,33 @@ test("allow diagnostic examples but catch long code even when cut off", () => {
   expect(largeImplementation("```py\nprint(x)\n```")).toBe(false);
   expect(largeImplementation("```py\na\nb\nc\n```\n```py\nd\ne\nf")).toBe(true);
 });
+test("late joiners get only the missed lessons and a manageable next step", async () => {
+  const { binding, db } = makeSqliteDoBinding();
+  const env = {
+    TUTOR_GATE: binding,
+    AI: {
+      run: async () => {
+        throw new Error("No model required");
+      },
+    },
+  };
+  try {
+    const q =
+      "I have started the bootcamp and missed the first two module, what would you recommend?";
+    const plan = await ask(env, "late-joiner", q);
+    expect(plan.studyDays).toEqual([1, 2, 3, 4]);
+    const next = await ask(
+      env,
+      "late-joiner",
+      "I already know Python and have 30 minutes.",
+      `Topic: ${plan.topic}\nQuestion: ${q}\nAnswer: ${plan.answer}`,
+    );
+    expect(next.studyDays).toEqual([2]);
+    expect(
+      (await ask(env, "late-joiner", "I missed module 2. Help me catch up."))
+        .studyDays,
+    ).toEqual([3, 4]);
+  } finally {
+    db.close();
+  }
+});

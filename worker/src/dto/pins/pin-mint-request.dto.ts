@@ -1,7 +1,10 @@
 import * as v from "valibot";
 
 export const PinMintRequestSchema = v.strictObject({
-  ttlHours: v.optional(v.number(), 24),
+  ttlHours: v.optional(
+    v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(12)),
+    12,
+  ),
   pin: v.optional(
     v.nullable(v.pipe(v.string(), v.trim(), v.maxLength(64))),
     null,
