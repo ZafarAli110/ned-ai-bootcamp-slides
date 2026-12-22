@@ -14,6 +14,8 @@ const makeSlot = (
 
 const allSlots = [
   makeSlot("cloudflare", "@cf/google/gemma-4-26b-a4b-it"),
+  makeSlot("google", "gemini-3.5-flash-lite"),
+  makeSlot("google", "gemini-3.1-flash-lite"),
   makeSlot("google", "gemma-4-31b-it"),
   makeSlot("google", "gemma-4-26b-a4b-it"),
   makeSlot("groq", "qwen/qwen3.8-27b"),
@@ -24,7 +26,7 @@ const allSlots = [
 ];
 
 describe("providerCascadePolicy", () => {
-  test("Qwen precedes all Groq alternatives, including heavy traffic and code", () => {
+  test("Gemini Flash Lite leads, Google Gemma precedes Groq Qwen, and Qwen precedes other Groq models", () => {
     for (const tier of ["easy", "medium", "complex"] as const) {
       for (const overflow of [false, true]) {
         const ordered = selectProviderOrder(
@@ -32,11 +34,22 @@ describe("providerCascadePolicy", () => {
           overflow,
           allSlots,
         );
+        expect(ordered[0]?.model).toBe("gemini-3.5-flash-lite");
+        expect(ordered[1]?.model).toBe("gemini-3.1-flash-lite");
+        const expectedGemma =
+          tier === "complex" || !overflow
+            ? "gemma-4-31b-it"
+            : "gemma-4-26b-a4b-it";
+        const gemmaIndex = ordered.findIndex((m) => m.model === expectedGemma);
+        const qwenIndex = ordered.findIndex(
+          (m) => m.model === "qwen/qwen3.8-27b",
+        );
+        expect(gemmaIndex).toBeGreaterThan(-1);
+        expect(gemmaIndex).toBeLessThan(qwenIndex);
         expect(ordered.filter((m) => m.provider === "groq")[0]?.model).toBe(
           "qwen/qwen3.8-27b",
         );
         expect(ordered.some((m) => m.provider === "github")).toBe(false);
-        expect(ordered[0]?.model).toBe("qwen/qwen3.8-27b");
         expect(ordered.at(-1)?.model).toBe("openrouter/free");
       }
     }
@@ -46,7 +59,7 @@ describe("providerCascadePolicy", () => {
       selectProviderOrder(
         { tier: "easy", intent: "concept", source: "fast_path" },
         false,
-        [...allSlots, makeSlot("google", "gemini-3.1-flash-lite")],
+        allSlots.filter((s) => s.model !== "gemini-3.5-flash-lite"),
         true,
       )[0]?.model,
     ).toBe("gemini-3.1-flash-lite");

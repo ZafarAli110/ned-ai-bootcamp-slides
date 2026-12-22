@@ -238,6 +238,13 @@ export function createServiceContainer(
         ),
     };
   });
+  const primaryModel = env.AI.localModel
+    ? settings.primaryModel
+    : settings.geminiApiKey
+      ? "gemini-3.5-flash-lite"
+      : settings.groqApiKey
+        ? "qwen/qwen3.8-27b"
+        : settings.primaryModel;
   const askTutorHandler = new AskTutorCommandHandler(
     accessControl,
     quotaGate,
@@ -273,10 +280,7 @@ export function createServiceContainer(
             .catch(() => undefined),
         );
       },
-      primaryModel:
-        !env.AI.localModel && settings.groqApiKey
-          ? "qwen/qwen3.8-27b"
-          : settings.primaryModel,
+      primaryModel,
       routerModel: env.AI.localModel ?? SEMANTIC_ROUTER_MODEL,
       maxTokens: settings.maxTokens,
       studentLimit: settings.dailyStudentLimit,
@@ -340,10 +344,7 @@ export function createServiceContainer(
     settings.durableObjectBound,
   );
   const getHealthHandler = new GetHealthQueryHandler(pinStore, rosterStore, {
-    primaryModel:
-      !env.AI.localModel && settings.groqApiKey
-        ? "qwen/qwen3.8-27b"
-        : settings.primaryModel,
+    primaryModel,
     semanticRouter: SEMANTIC_ROUTER_MODEL,
     repoReranker: REPO_RERANKER_MODEL,
     retrieval: env.COURSE_VECTORS ? "hybrid-vectorize" : "lexical",

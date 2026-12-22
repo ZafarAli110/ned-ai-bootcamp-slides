@@ -24,10 +24,10 @@ export function selectProviderOrder(
     decision.tier === "complex" ||
     ["math", "code_debug"].includes(decision.intent);
   const priority = complex
-    ? [qwen, large, reasoning, flash, alternate, small, cloud, fast, backup]
+    ? [flash, alternate, large, qwen, reasoning, small, cloud, fast, backup]
     : overflow
-      ? [qwen, small, flash, alternate, large, cloud, fast, reasoning, backup]
-      : [qwen, large, small, flash, alternate, cloud, fast, reasoning, backup];
+      ? [flash, alternate, small, qwen, large, cloud, fast, reasoning, backup]
+      : [flash, alternate, large, small, qwen, cloud, fast, reasoning, backup];
   const slots = new Map(
     available.map((slot) => [slot.provider + ":" + slot.model, slot]),
   );
