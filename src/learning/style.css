@@ -323,7 +323,7 @@
 }
 
 /* Small quick actions keep the worked example visible. */
-.ai-panel .ai-presets{padding:0;border:0;gap:4px;flex-wrap:nowrap}
+.ai-panel .ai-presets{padding:0;border:0;gap:4px;flex-wrap:wrap;max-width:100%}
 .ai-panel .ai-presets button,.ai-panel .revisionLinks button{
   font:600 11.5px/1.25 var(--sans);
   padding:4px 7px;min-height:24px;border-radius:6px;
