@@ -103,6 +103,7 @@ export class AskTutorCommandHandler implements IAskTutorCommandHandler {
     caller: AskTutorCallerContext,
     request: TutorAskRequestDto,
   ): Promise<TutorAskResponseDto> {
+    const startedAt = Date.now();
     const access = await this._accessControl.authorizeAsync({
       studentToken: caller.studentToken,
       providedPin: caller.providedPin,
@@ -336,8 +337,10 @@ export class AskTutorCommandHandler implements IAskTutorCommandHandler {
           historyChars: number;
           provider: ProviderName;
           model: string;
+          providerMs: number;
         } | null> => {
           for (const slot of slots) {
+            const providerStart = Date.now();
             try {
               const { messages, selected, historyChars } = packPrompt(
                 resolved,
@@ -358,6 +361,7 @@ export class AskTutorCommandHandler implements IAskTutorCommandHandler {
                 messages,
                 Math.min(replyMaxTokens, cap),
               );
+              const providerMs = Date.now() - providerStart;
               const evidence = assessAnswer(out.answer, selected);
               if (!evidence.answer) {
                 sawEmptyAnswer = true;
@@ -368,6 +372,8 @@ export class AskTutorCommandHandler implements IAskTutorCommandHandler {
                   routeTier: decision.tier,
                   intent: decision.intent,
                   reason: "empty_response",
+                  errorType: "empty",
+                  providerMs,
                   studentId: studentIdLog,
                 });
                 continue;
@@ -379,9 +385,19 @@ export class AskTutorCommandHandler implements IAskTutorCommandHandler {
                 historyChars,
                 provider: slot.provider,
                 model: out.model.length > 0 ? out.model : slot.model,
+                providerMs,
               };
             } catch (err) {
+              const providerMs = Date.now() - providerStart;
+              const errMsg = String(err);
               const quotaHit = isQuotaError(err);
+              const errorType = quotaHit
+                ? "quota_429"
+                : /timeout|aborted/i.test(errMsg)
+                  ? "timeout"
+                  : /HTTP 50[0-9]/i.test(errMsg)
+                    ? "upstream_5xx"
+                    : "error";
               if (quotaHit) {
                 sawQuotaError = true;
               }
@@ -392,6 +408,8 @@ export class AskTutorCommandHandler implements IAskTutorCommandHandler {
                 routeTier: decision.tier,
                 intent: decision.intent,
                 quotaHit,
+                errorType,
+                providerMs,
                 studentId: studentIdLog,
                 reason: quotaHit ? "provider_quota" : "provider_error",
               });
@@ -442,6 +460,10 @@ export class AskTutorCommandHandler implements IAskTutorCommandHandler {
             routerSource: decision.source,
             softOverflow,
             queuedMs,
+            providerMs: result.providerMs,
+            durationMs: Date.now() - startedAt,
+            outputTokens: outputTokens ?? 0,
+            cacheStatus,
             studentId: studentIdLog,
             authMethod: access.authMethod,
             qLen: request.question.length,
@@ -505,6 +527,15 @@ export class AskTutorCommandHandler implements IAskTutorCommandHandler {
             quota: latestQuota,
           };
         }
+        this._logger.error("ask_all_providers_failed", {
+          slideId: request.slideId,
+          routeTier: decision.tier,
+          intent: decision.intent,
+          sawQuotaError,
+          sawEmptyAnswer,
+          durationMs: Date.now() - startedAt,
+          studentId: studentIdLog,
+        });
       } finally {
         await releaseOnceAsync();
       }
