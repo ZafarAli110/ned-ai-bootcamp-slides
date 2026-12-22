@@ -39,6 +39,7 @@ export interface TutorAskResponseDto {
   confidence?: "general" | "excerpt" | "uncertain";
   excerpts?: { path: string; quote: string }[];
   historyChars?: number;
+  projectFiles?: string[];
   sources: string[];
   usedWebSearch: boolean;
   outputTokens?: number;

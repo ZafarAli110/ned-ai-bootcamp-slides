@@ -408,3 +408,44 @@ test("OpenRouter backs off across students and resumes on the next eligible ques
     db.close();
   }
 });
+
+test("NextWatch survives a movie-related off-topic decision and a follow-up on a different slide", async () => {
+  const prompts: string[] = [];
+  const env: Env = {
+    TUTOR_GATE: makeSqliteDoBinding().binding,
+    AI: {
+      run: async (model, input) => {
+        if (model.includes("granite"))
+          return { response: '{"tier":"easy","intent":"off_topic"}' };
+        if (model.includes("reranker")) return { response: [] };
+        prompts.push(JSON.stringify(input.messages));
+        return { response: "Start with the public project checklist." };
+      },
+    },
+  };
+  const first = await ask(env, "project-user", "Walk me through NextWatch");
+  expect(first.topic).toBe("NextWatch");
+  expect(first.projectFiles?.[0]).toBe(
+    "week2/day2/03_nextwatch_starter/README.md#L19-L23",
+  );
+  expect(prompts[0]).toContain("run_etl()");
+  expect(prompts[0]).toContain("README.md#L19-L23");
+  const context =
+    "Topic: NextWatch\nQuestion: Walk me through NextWatch\nAnswer: Start with etl.py";
+  const followup = await ask(
+    env,
+    "project-user",
+    "I finished cleaning the data. What next?",
+    context,
+  );
+  expect(followup.topic).toBe("NextWatch");
+  expect(prompts[1]).toContain("get_unwatched_movies");
+  expect(prompts[1]).not.toContain("actual_prep_mins");
+  expect(
+    resolveConversation({
+      ...slide,
+      question: "Explain neural networks",
+      context,
+    }).project,
+  ).toBeUndefined();
+});

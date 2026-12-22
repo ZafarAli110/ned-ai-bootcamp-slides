@@ -7,6 +7,7 @@
 // Each slide names a `layout`; renderBody() below turns it into HTML, and src/theme.css styles it.
 // Add a layout: a `case` in renderBody() plus its CSS in src/theme.css, using the theme's variables.
 
+import {miniProjects} from "./mini-projects.ts";
 import {validateLearning} from "./learning/validate.ts";
 import { basename, dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -212,6 +213,12 @@ const runtime = new Bun.Transpiler({ loader: "ts" }).transformSync(await Bun.fil
 const outlineButton = deck.outline ? `<button id="outlineBtn" data-go="${esc(deck.outline)}">Outline</button>` : "";
 const outlineHint = deck.outline ? `<span><b>A</b> outline</span>` : "";
 const outlineHelp = deck.outline ? `<dt>A</dt><dd>Bootcamp outline (agenda)</dd>` : "";
+const projectPrompt: Record<string,string> = {
+ "01":"Walk me through the Ticket Tracker project. What do I build and which file do I edit first?",
+ "02":"Walk me through the NextWatch project as a beginner. What do I build and which file do I edit first?",
+ "03":"Walk me through the Week 3 assignment. Explain both tracks and how to start DeliveryIQ."
+};
+const projectQuestion = projectPrompt[basename(slidesFile).match(/^module-(\d+)-day-/)?.[1] ?? ""];
 const learningEnabled=process.env.SLIDES_REVISION !== "0" && /^module-\d+-day-\d+$/.test(basename(slidesFile,".ts"));
 let learningScript="", learningStyles="";
 if(learningEnabled){
@@ -357,8 +364,10 @@ ${sections}
           <button type="button" data-ai-preset="Explain this slide simply for a complete beginner." aria-label="Explain simply" title="Explain this slide simply">Explain</button>
           <button type="button" data-ai-preset="Walk through the math or code on this slide step by step." aria-label="Step-by-step" title="Walk through the steps">Steps</button>
           <button type="button" data-ai-preset="What is one common beginner mistake on this slide?" aria-label="Common mistake" title="Show a common beginner mistake">Pitfalls</button>
+          ${projectQuestion ? `<button type="button" data-ai-preset="${projectQuestion}" title="Walk through this module's project">Project</button>` : ""}
         </div>
         <div class="ai-chat-toolbar-actions">
+          ${projectQuestion ? `<select id="miniProjectPicker" aria-label="Choose a mini-project or lab"><option value="">Mini-projects</option>${[1,2,3].map(week=>`<optgroup label="Week ${week}">${miniProjects.filter(([,path])=>path.startsWith("week"+week+"/")).map(([name])=>`<option>${esc(name)}</option>`).join("")}</optgroup>`).join("")}</select>` : ""}
           <button type="button" id="compactChat" hidden title="Summarize earlier turns locally (0 AI tokens) to free context">Compact</button>
           <button type="button" id="clearChat">New chat</button>
         </div>

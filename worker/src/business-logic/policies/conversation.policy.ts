@@ -1,3 +1,4 @@
+import { projectContext } from "./project.policy";
 import type { TutorAskRequestDto } from "#dto/tutor/tutor-ask-request.dto";
 import type { RepoMatch } from "#business-logic-abstractions/rest-clients/repo-retriever.interface";
 import type { IAiProviderSlot } from "#business-logic-abstractions/rest-clients/ai-provider.interface";
@@ -51,7 +52,10 @@ export function resolveConversation(input: TutorAskRequestDto) {
     ?.slice(7)
     .split("\n")[0];
   const anchor = previousTopic || (last && (corrected(last) ?? last));
-  const topic = correction || (followup ? anchor : undefined);
+  const project = slide
+    ? undefined
+    : projectContext(correction || q, anchor ?? "", input.deckTitle);
+  const topic = project || correction || (followup ? anchor : undefined);
   const related =
     slide ||
     (!topic &&
@@ -68,8 +72,12 @@ export function resolveConversation(input: TutorAskRequestDto) {
     slideTitle: related ? input.slideTitle : "",
     context: correction ? undefined : input.context,
   };
-  const lookup = slide ? input.slideTitle : topic || q;
-  return { request, lookup, topic, followup, correction, related };
+  const lookup = slide
+    ? input.slideTitle
+    : project
+      ? project + " " + q
+      : topic || q;
+  return { request, lookup, topic, project, followup, correction, related };
 }
 
 export function packPrompt(
@@ -86,10 +94,21 @@ export function packPrompt(
     decision.tier !== "complex" &&
     !["math", "code_debug"].includes(decision.intent);
   const history = request.context ?? "";
-  const selected = matches.slice(0, long ? 4 : routine ? 2 : 3);
+  const selected = matches.slice(
+    0,
+    resolved.project || long ? 4 : routine ? 2 : 3,
+  );
   // Keep the full current question and instructions. Shorten optional material
   // first, always rebuilding from the original context when a provider fails.
-  const budget = long ? 24000 : compact ? 8000 : routine ? 3400 : 6200;
+  const budget = long
+    ? 24000
+    : resolved.project
+      ? 7000
+      : compact
+        ? 8000
+        : routine
+          ? 3400
+          : 6200;
   const make = (context: string, slideText: string) => {
     const messages = buildTutorMessages(
       { ...request, context, slideText },

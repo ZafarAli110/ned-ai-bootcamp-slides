@@ -40,7 +40,7 @@ worker/src/
 
 The Worker resolves follow-ups against the conversation topic before searching. It combines weighted keyword matches and nearest neighbors from Cloudflare Vectorize using reciprocal rank fusion. Workers AI embeds the question with BGE Small English v1.5. The BGE reranker selects up to four passages before the prompt is resized for the selected model. A quotation must match a selected snippet to appear as evidence.
 
-The release contains 117 published repository entries, 237 slide entries, 13 curriculum summaries and 75 guide passages. The curriculum includes later module descriptions. Draft decks, instructor solutions, rosters and chat histories stay out of the database. Vectorize receives 384-dimensional embeddings and content-dependent IDs. The Worker resolves each ID to its own bundled text. It ignores stale IDs and can still search by keyword if embeddings or Vectorize fail.
+The release contains 109 mini-project and lab excerpts, 22 project and assignment passages, 117 published repository entries, 237 slide entries, 13 curriculum summaries and 75 guide passages. The curriculum includes later module descriptions. Draft decks, instructor solutions, rosters and chat histories stay out of the database. Vectorize receives 384-dimensional embeddings and content-dependent IDs. The Worker resolves each ID to its own bundled text. It ignores stale IDs and can still search by keyword if embeddings or Vectorize fail.
 
 ### Refreshing published course data
 
@@ -49,8 +49,9 @@ Use clean checkouts of both public main branches in sibling directories. Update 
 ```bash
 bun install --frozen-lockfile
 bun scripts/build-repo-index.ts
+bun scripts/build-project-index.ts
 bun scripts/build-slides-index.ts
-bun fmt src/repo-index.ts src/slides-index.ts
+bun fmt src/repo-index.ts src/slides-index.ts src/project-index.ts src/mini-index.ts
 bun run gate
 # Create once per index. Use a fresh name for a replacement corpus.
 bunx --bun wrangler vectorize create ned-slides-course-v1 --dimensions 384 --metric cosine

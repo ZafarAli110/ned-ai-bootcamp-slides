@@ -1,6 +1,6 @@
 // Build only from reviewed, published course material. No student queries.
 import {
-  courseEntries,
+  courseEntries as allEntries,
   embeddingModel,
   passageId,
   passageText,
@@ -10,6 +10,9 @@ import { mkdirSync } from "node:fs";
 const account = process.env.CLOUDFLARE_ACCOUNT_ID;
 const token = process.env.CLOUDFLARE_API_TOKEN;
 if (!token || !account) throw new Error("Missing Cloudflare credentials");
+const courseEntries = process.argv.includes("--projects")
+  ? allEntries.filter((entry) => entry.path.includes("#L"))
+  : allEntries;
 const ids = new Set(courseEntries.map(passageId));
 if (ids.size !== courseEntries.length || ids.size > 1000)
   throw new Error("Duplicate passages or indexing budget exceeded");

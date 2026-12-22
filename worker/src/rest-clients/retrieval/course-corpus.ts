@@ -1,3 +1,5 @@
+import { miniEntries } from "../../mini-index";
+import { projects } from "../../project-index";
 import { concepts, labEntries } from "../../../../src/guide/knowledge";
 import { REPO_INDEX, type RepoEntry } from "../../repo-index";
 import { SLIDES_INDEX } from "../../slides-index";
@@ -14,7 +16,13 @@ const guide = [...concepts, ...labEntries]
 
 // The vector database stores numbers and IDs only. The bundled course is the
 // sole source of passages, so a stale database cannot supply arbitrary text.
-export const courseEntries = [...guide, ...SLIDES_INDEX, ...REPO_INDEX].filter(
+export const courseEntries = [
+  ...Object.values(projects),
+  ...miniEntries,
+  ...guide,
+  ...SLIDES_INDEX,
+  ...REPO_INDEX,
+].filter(
   (e) =>
     !e.path.includes("instructor-solutions") &&
     !/\bTRN-\d{4}-\d+|[\w.+-]+@[\w.-]+\.[a-z]+/i.test(e.snippet),

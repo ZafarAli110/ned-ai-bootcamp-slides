@@ -6,7 +6,7 @@ Each deck compiles to a single self-contained HTML file, passes Playwright layou
 
 ## Slide tutor
 
-Press **Q** on a published slide. Try the [Python walkthrough](https://github.com/ZafarAli110/ned-ai-bootcamp/blob/main/SLIDE_TUTOR.md) and see [how course retrieval works](worker/README.md#hybrid-course-retrieval). Check the linked evidence and run the examples before relying on a generated answer.
+Press **Q** on a published slide. Choose **Project** for the module walkthrough, or select a lab from **Mini-projects** and press **Ask**. Try asking about a function or line number next. Try the [Python walkthrough](https://github.com/ZafarAli110/ned-ai-bootcamp/blob/main/SLIDE_TUTOR.md) and see [how course retrieval works](worker/README.md#hybrid-course-retrieval). Check the linked evidence and run the examples before relying on a generated answer.
 
 ## Local Commands
 

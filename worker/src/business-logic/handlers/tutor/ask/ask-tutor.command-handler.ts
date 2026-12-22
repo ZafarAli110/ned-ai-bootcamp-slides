@@ -36,6 +36,7 @@ import {
   buildOffTopicReply,
   isQuotaError,
 } from "#business-logic/policies/prompt.policy";
+import { projectPassages } from "#business-logic/policies/project.policy";
 import { selectProviderOrder } from "#business-logic/policies/provider-cascade.policy";
 
 export interface AskTutorConfig {
@@ -117,7 +118,7 @@ export class AskTutorCommandHandler implements IAskTutorCommandHandler {
     const studentIdLog = effectiveStudentKey.slice(0, 12);
     const cacheKey = await this._crypto.sha256HexAsync(
       JSON.stringify([
-        "course-hybrid-v1",
+        "course-projects-v2",
         request.googleTraining === true,
         this._config.primaryModel,
         request.deckTitle,
@@ -233,7 +234,7 @@ export class AskTutorCommandHandler implements IAskTutorCommandHandler {
         );
         const decision =
           route.intent === "off_topic" &&
-          (resolved.followup || resolved.correction) &&
+          (resolved.followup || resolved.correction || resolved.project) &&
           resolved.topic
             ? {
                 tier: "medium" as const,
@@ -265,13 +266,28 @@ export class AskTutorCommandHandler implements IAskTutorCommandHandler {
         }
 
         const lookup = resolved.lookup;
-        const [repoMatches, webNotes] = await Promise.all([
+        const [retrieved, webNotes] = await Promise.all([
           this._retriever.retrieveAsync(lookup, 4),
           wantsWeb
             ? this._webSearch.searchAsync(request.question)
             : Promise.resolve(""),
         ]);
 
+        const specs = resolved.project
+          ? projectPassages(resolved.project, request.question, retrieved)
+          : [];
+        const repoMatches = specs.length
+          ? [
+              ...specs,
+              ...retrieved.filter(
+                (m) =>
+                  !specs.some((s) => s.path === m.path) &&
+                  m.path.startsWith(
+                    specs[0]!.path.split("/").slice(0, -1).join("/") + "/",
+                  ),
+              ),
+            ]
+          : retrieved;
         const softOverflow =
           request.softOverflow ||
           acquiredUsed >= Math.floor(this._config.studentLimit * 0.8);
@@ -372,9 +388,12 @@ export class AskTutorCommandHandler implements IAskTutorCommandHandler {
           await releaseOnceAsync();
           const shared = {
             ...result.evidence,
+            projectFiles: specs.length
+              ? specs.slice(0, 2).map((m) => m.path)
+              : undefined,
             historyChars: result.historyChars,
             slideRelevant: resolved.related,
-            topic: resolved.lookup.slice(0, 200),
+            topic: (resolved.project || resolved.lookup).slice(0, 200),
             model: result.model,
             provider: result.provider,
             routeTier: decision.tier,
@@ -443,7 +462,7 @@ export class AskTutorCommandHandler implements IAskTutorCommandHandler {
               source.snippet,
             sources: [source.path],
             slideRelevant: resolved.related,
-            topic: resolved.lookup.slice(0, 200),
+            topic: (resolved.project || resolved.lookup).slice(0, 200),
             routeTier: decision.tier,
             intent: decision.intent,
             routerSource: decision.source,

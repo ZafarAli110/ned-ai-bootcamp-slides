@@ -193,6 +193,12 @@ function makeSearch(entries: readonly (typeof REPO_INDEX)[number][]) {
         [...original].every((word) => title.has(word))
       )
         score *= 1.4;
+      // Prefer concept slides over incidental terms in a code excerpt.
+      if (
+        entry.path.includes("#L") &&
+        !/project|lab|assignment|\.py|\w+_\w+|starter/i.test(query)
+      )
+        score *= 0.55;
       if (entry.path.endsWith("#cover") && !targeted) score *= 0.65;
       if (/next weekend|next week we/i.test(entry.snippet)) score *= 0.2;
       results.push({ ...entry, score });

@@ -1642,6 +1642,7 @@ async function askSlideAi(question: string, isRetry = false,ctx=getActiveSlideCo
       outputTokens?:number;outputLimit?:number;
       quota?: DailyUsage & { used: number; limit: number; remaining: number; resetsAt?: string };
       resetsAt?: string;
+      projectFiles?: string[];
       sources?: string[];
       confidence?: string;
       historyChars?: number;
@@ -1708,6 +1709,12 @@ async function askSlideAi(question: string, isRetry = false,ctx=getActiveSlideCo
       summaryHtmlParts.push(formatInlineAi(escapeAiHtml("Cache hit · no question charged")));
     } else if (data.outputLimit) {
       summaryHtmlParts.push(formatInlineAi(escapeAiHtml(`${data.outputTokens ?? "Unreported"} / ${data.outputLimit} tokens`)));
+    }
+    for (const path of data.projectFiles ?? []) {
+      const file = path.split("/").pop();
+      if (file && /^week[123]\/[a-zA-Z0-9_./-]+#L\d+-L\d+$/.test(path) && !path.includes("..")) {
+        summaryHtmlParts.push(`<a class="ai-source-link ai-project-file" href="${AI_REPO_BLOB_BASE}${encodeURI(path)}" target="_blank" rel="noopener noreferrer">Open ${escapeAiHtml(file)} ↗</a>`);
+      }
     }
     const evidence = data.intent === "off_topic" || data.provider==="course" ? "" : renderEvidence(data);
 
@@ -2076,6 +2083,15 @@ document.querySelectorAll<HTMLButtonElement>("[data-ai-preset]").forEach((btn) =
 aiForm?.addEventListener("submit", (event) => {
   event.preventDefault();
   void askSlideAi(aiInput?.value ?? "");
+});
+const miniProjectPicker = document.querySelector<HTMLSelectElement>("#miniProjectPicker");
+miniProjectPicker?.addEventListener("change", () => {
+  const name = miniProjectPicker.value;
+  if (!name || !aiInput) return;
+  miniProjectPicker.value = "";
+  const prompt = "Walk me through the " + name + " mini-project. Where should I start?";
+  aiInput.value = aiInput.value.trim() ? name + ": " + aiInput.value : prompt;
+  aiInput.focus();
 });
 aiInput?.addEventListener("keydown", (event) => {
   if (event.key === "Enter" && !event.shiftKey) {

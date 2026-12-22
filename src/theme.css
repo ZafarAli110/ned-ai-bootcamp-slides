@@ -305,7 +305,8 @@ body.ai-resizing{user-select:none;cursor:ew-resize}
 #chatNotice:empty,#aiReplyCap:empty,#aiTokens:empty{display:none}
 .ai-chat-toolbar{display:flex;flex-direction:column;gap:4px;padding:6px 14px;border-bottom:1px solid var(--border-subtle);background:var(--paper);flex-shrink:0}
 .ai-chat-toolbar-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.ai-chat-toolbar-actions{display:flex;align-items:center;gap:4px}
+#miniProjectPicker{width:8.5rem;min-width:0;max-width:42vw;border:1px solid var(--border-subtle);border-radius:6px;background:var(--paper);color:var(--cyan2);font:600 12px var(--sans);padding:4px;cursor:pointer}
+.ai-chat-toolbar-actions{flex:1 1 auto;min-width:0;justify-content:space-between;display:flex;align-items:center;gap:4px}
 .ai-chat-toolbar #compactChat,.ai-chat-toolbar #clearChat{background:transparent;border:0;color:var(--cyan2);font:600 12px/1.2 var(--sans);padding:4px 6px;cursor:pointer}
 .ai-chat-toolbar #compactChat:hover:not(:disabled),.ai-chat-toolbar #clearChat:hover:not(:disabled){color:var(--btn-hover-ink);background:var(--btn-hover-bg);text-decoration:none;border-radius:6px}
 .ai-done-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}

@@ -178,8 +178,10 @@ export function buildTutorMessages(
   repoMatches: RepoMatch[],
   webNotes: string,
 ): ChatMessage[] {
+  const project = repoMatches[0]?.path.includes("#L");
   const passages = repoMatches.map(
-    (match, index) => `[${index + 1}] ${match.title}: ${match.snippet}`,
+    (match, index) =>
+      `[${index + 1}] ${match.title}${project ? " (" + match.path + ")" : ""}: ${match.snippet}`,
   );
   const relatedToSlide = isQuestionRelatedToCurrentSlide(request);
   const userParts: string[] = [];
@@ -206,7 +208,14 @@ export function buildTutorMessages(
   }
 
   return [
-    { role: "system", content: buildSystemPrompt(decision) },
+    {
+      role: "system",
+      content:
+        buildSystemPrompt(decision) +
+        (project
+          ? " Coach the student through the published project or lab. For a mini-project, name the file and how to run it, trace one input through a real function, and ask for a prediction before moving on. Explain code without copying the full file. Use only the provided files for requirements, commands and grading. For a walkthrough, explain the goal and build order briefly, then give one achievable next action in the exact file, a small example, and a check for success. Use their reported progress. Treat TODO and NotImplementedError as starter scaffolding. Do not write a finished submission, invent dates, claim to see their work or disclose instructor solutions. Ask what they observed."
+          : ""),
+    },
     { role: "user", content: userParts.join("\n\n") },
   ];
 }
