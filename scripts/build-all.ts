@@ -61,22 +61,6 @@ export const DECKS: DeckEntry[] = [
     summary: "Classes 3 to 5: ColumnTransformer + Pipeline, GridSearchCV, K-Means clustering, joblib + Pydantic validation, fairness/drift, and the DeliveryIQ sprint.",
     slidesCount: 52,
   },
-  {
-    slug: "module-04-day-1",
-    module: "Module 4",
-    day: "Day 1 · Saturday",
-    title: "Neural Networks, PyTorch & Generalization",
-    summary: "Classes 1 & 2: Chai Temperature ReLU tent, tensors, 2-Station backprop relay, DeliveryMLP, SGD vs AdamW, Dropout, checkpoints & TrainLab Inspector.",
-    slidesCount: 29,
-  },
-  {
-    slug: "module-04-day-2",
-    module: "Module 4",
-    day: "Day 2 · Sunday",
-    title: "CNNs, Transfer Learning, Transformers & LeafLens",
-    summary: "Classes 3 to 5: 3x3 Flashlight convolution, Colab ResNet18 transfer learning, Q/K/V attention, failure cases, FastAPI/Streamlit serving & LeafLens sprint.",
-    slidesCount: 22,
-  },
 ];
 
 const root = resolve(import.meta.dir, "..");
@@ -199,6 +183,9 @@ const indexHtml = `<!doctype html>
       gap: 14px;
     }
     .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
       border: 1px solid var(--border);
       background: light-dark(#FFFFFFDD, #0F2E34CC);
       color: var(--ink);
@@ -206,6 +193,7 @@ const indexHtml = `<!doctype html>
       font: 600 14px var(--mono);
       border-radius: 3px;
       cursor: pointer;
+      text-decoration: none;
     }
     .theme-btn:hover {
       border-color: var(--cyan);
@@ -533,6 +521,7 @@ const indexHtml = `<!doctype html>
         <span class="brand-mark"><i></i><i></i><i></i><b>NED</b><em>AI BOOTCAMP</em></span>
         <div class="chrome-right">
           <span class="track-label">AI-103 TRACK · 13 MODULES</span>
+          <a class="theme-btn" href="./${firstSlug}/#ask" title="Open AI Tutor"><span aria-hidden="true">✦</span> Ask AI</a>
           <button class="theme-btn" id="themeToggle" type="button" title="Toggle light or dark theme (T)"><span class="theme-to-light"><span aria-hidden="true">☀</span> Light</span><span class="theme-to-dark"><span aria-hidden="true">☾</span> Dark</span></button>
         </div>
       </header>
@@ -540,9 +529,10 @@ const indexHtml = `<!doctype html>
         <p class="eyebrow">PSEB / NED University · Weekend AI Engineering</p>
         <h1>AI Engineering Bootcamp</h1>
         <p class="subtitle">Interactive weekend decks aligned with the 13-module AI Engineering curriculum and Microsoft Certified: Azure AI Apps and Agents Developer Associate (AI-103).</p>
-        <p class="kicker">Saturday &amp; Sunday, 9:00 AM to 5:00 PM · Inside any deck: arrows navigate · O overview · A outline · N notes · T theme</p>
+        <p class="kicker">Saturday &amp; Sunday, 9:00 AM to 5:00 PM · Inside any deck: arrows navigate · O overview · A outline · Q ask AI · N notes · T theme</p>
         <div class="hero-actions">
           <a class="primary-btn" href="./${firstSlug}/">Start Module 1 · Day 1 &rarr;</a>
+          <a class="secondary-btn" href="./${firstSlug}/#ask"><span aria-hidden="true">✦</span> Ask AI</a>
           <a class="secondary-btn" href="./module-01-day-1/#guide">Bootcamp Guide</a>
           <a class="secondary-btn" href="./ai-engineering-curriculum-outline.pdf" target="_blank" rel="noopener">Curriculum Outline (PDF) &rarr;</a>
         </div>

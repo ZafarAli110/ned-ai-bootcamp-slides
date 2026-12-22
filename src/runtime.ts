@@ -2278,4 +2278,8 @@ window.agentSlides = {
   },
 };
 
+if (location.hash === "#ask") {
+  toggleAiPanel(true);
+}
+
 export {};
