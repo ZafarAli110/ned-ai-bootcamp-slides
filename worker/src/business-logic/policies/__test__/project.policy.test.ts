@@ -57,3 +57,27 @@ test("a specific function or line selects the source chunk inside the phone find
     ),
   ).toBe(true);
 });
+
+import { miniCoach } from "../mini-coach.policy";
+test("forest example checks the probability average without replacing custom inputs", () => {
+  const name = "Loan Approval Predictor";
+  const reply = miniCoach(
+    name,
+    "Why can votes disagree? Show me with three trees.",
+  );
+  expect(reply?.answer).toContain("(90 + 45 + 30) ÷ 3 = 55%");
+  expect(reply?.intent).toBe("concept");
+  expect(
+    miniCoach(name, "Explain three trees with 40%, 30%, 65%"),
+  ).toBeUndefined();
+  expect(
+    miniCoach(name, "Show three trees and give me the full code")?.intent,
+  ).toBe("homework_fishing");
+});
+test("zone recall uses actual late orders as the denominator", () => {
+  const name = "Saved Pipeline and Fairness Audit";
+  expect(
+    miniCoach(name, "Why compare overall recall by zone?")?.answer,
+  ).toContain("9 of 10");
+  expect(miniCoach(name, "Why is recall 67% in North?")).toBeUndefined();
+});

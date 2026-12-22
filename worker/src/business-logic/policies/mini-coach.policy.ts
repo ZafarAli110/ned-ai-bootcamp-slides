@@ -90,7 +90,8 @@ export function miniCoach(
   if (!name) return;
   const start =
     q === `Walk me through the ${name} mini-project. Where should I start?`;
-  if (!reason && !start && !wantsSubmission(q)) return;
+  const example = wantsSubmission(q) ? undefined : workedExample(name, q);
+  if (!reason && !start && !example && !wantsSubmission(q)) return;
   const file = miniEntries.find((m) => m.title === name)!.path;
   const lead =
     reason === "offline"
@@ -101,12 +102,13 @@ export function miniCoach(
           ? "Step 1"
           : "I can help you build your own submission. Try this small check and send me your attempt.";
   return {
-    answer: `**${name}**\n\n${lead}\n\n${steps[name][start ? 0 : 1]}`,
+    answer:
+      example ?? `**${name}**\n\n${lead}\n\n${steps[name][start ? 0 : 1]}`,
     topic: name,
     projectFiles: [file],
     model: "Project coach",
     provider: "course",
-    intent: start || reason ? "concept" : "homework_fishing",
+    intent: start || example || reason ? "concept" : "homework_fishing",
     slideRelevant: false,
     routeTier: "easy",
     routerSource: "fast_path",
@@ -164,4 +166,24 @@ export function coachingNote(path: string) {
     path.startsWith(file + "#L"),
   )?.[0];
   return name ? (coachingNotes[name] ?? "") : undefined;
+}
+
+// Use checked arithmetic for common comparisons, leaving students' own
+// numbers and debugging questions for the live tutor.
+function workedExample(name: Mini, q: string) {
+  if (/\d[.%]|[0-9]{2}|error|debug|traceback/i.test(q)) return;
+  if (
+    name === "Loan Approval Predictor" &&
+    /\b(?:three|3) trees\b/i.test(q) &&
+    /\b(?:show|example|explain|why)\b/i.test(q)
+  )
+    return "Trees can disagree because they learn from different samples and can use different features. Imagine three trees estimating approval for the **same applicant**.\n\n1. Their estimates are 90%, 45% and 30%.\n2. The forest averages those chances. (90 + 45 + 30) ÷ 3 = 55%.\n3. At a 50% cutoff, the app predicts approval even though only one tree reaches 50%. This is why counting yes votes gives a different result.\n\nKeep the applicant fixed. What would happen at a 60% cutoff?";
+  if (
+    name === "Saved Pipeline and Fairness Audit" &&
+    /\brecall\b/i.test(q) &&
+    /\b(?:overall|north|south|zones?)\b/i.test(q) &&
+    /\b(?:why|compare|example)\b/i.test(q) &&
+    !/\d/.test(q)
+  )
+    return "A large zone can hide missed deliveries in a smaller one. **Recall** asks what fraction of truly late orders we caught.\n\nImagine these counts.\n\n1. North caught 9 of 9 late orders.\n2. South caught 0 of 1.\n3. Together that is 9 of 10, or 90%, even though South missed its only late order.\n\nIn the starter, Orders counts every order. For each zone, first count rows where actual_late is 1. How many of those also have pred_late equal to 1? One late order is too little evidence to judge a whole zone.";
 }
