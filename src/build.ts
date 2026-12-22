@@ -296,7 +296,6 @@ ${sections}
       <button id="aiSignOutBtn" type="button">Sign out</button>
     </div>
     ${aboutTutor}
-    <label class="ai-google-training"><input type="checkbox" id="googleTraining" autocomplete="off"><span>I’m 18+ and using this for professional training in Pakistan. Allow Google AI as a free backup for this chat. Google may review prompts and replies to improve its products. Leave out personal and confidential information.</span></label>
 ${localControls ? `    <label>Worker URL <input id="aiUrlInput" type="url" placeholder="https://ned-ai-slides-tutor...workers.dev" /></label>
     <label>Guest / Instructor PIN (optional) <input id="aiPinInput" type="password" placeholder="Leave blank if using Trainee ID" /></label>
     <button id="aiSaveSettings" type="button">Save in browser</button>` : ""}

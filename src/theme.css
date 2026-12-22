@@ -180,8 +180,6 @@ body.ai-resizing{user-select:none;cursor:ew-resize}
 .ai-session-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ai-settings label{display:grid;gap:4px;min-width:0}
 .ai-settings input,.ai-pin-gate input{width:100%;min-width:0;padding:9px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--paper);color:var(--ink);font:13.5px/1.4 var(--sans);transition:border-color 140ms ease,box-shadow 140ms ease}
-.ai-settings label.ai-google-training{display:flex;gap:8px;align-items:flex-start;line-height:1.4;color:var(--ink)}
-.ai-settings .ai-google-training input{width:16px;height:16px;flex-shrink:0;margin:1px 0}
 .ai-settings{max-height:50vh;overflow-y:auto}
 .ai-settings input:focus-visible,.ai-pin-gate input:focus-visible,.ai-form textarea:focus-visible{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px color-mix(in oklab,var(--cyan) 20%,transparent)}
 .ai-pin-gate{display:grid;gap:14px;padding:14px 16px;background:var(--paper);border-bottom:1px solid var(--border-subtle);color:var(--ink);font-size:13px;line-height:1.45;min-width:0;overflow-x:hidden}

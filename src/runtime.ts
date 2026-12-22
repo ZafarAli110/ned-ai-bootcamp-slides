@@ -655,11 +655,6 @@ function updateSessionStatus(): void {
   const cohort = getStudentCohort();
   const trn = getStudentTrn();
   const pin = getConfiguredAiPin();
-  const training = document.querySelector<HTMLInputElement>("#googleTraining");
-  if (training && !localConnectionControls) {
-    training.disabled = !token;
-    if (!token) training.checked = false;
-  }
   const pinExpiry = lastPinExpiresAt ? formatShortLocalTime(lastPinExpiresAt) : "";
 
   if (aiSessionRow && aiSessionStatus) {
@@ -1403,9 +1398,7 @@ function showContext() {
     .querySelectorAll<HTMLButtonElement>("#aiMessages .explainAgain")
     .forEach((p) => (p.disabled = pendingTurn));
 }
-const googleTraining = document.querySelector<HTMLInputElement>("#googleTraining");
 function newConversation() {
-  if (googleTraining) googleTraining.checked=false;
   conversation++;
   historyTurns.length = 0;
   compacted = undefined;
@@ -1665,7 +1658,6 @@ async function askSlideAi(question: string, isRetry = false,ctx=getActiveSlideCo
         slideTitle: ctx.title,
         slideText: ctx.text,
         question: q,
-        ...(googleTraining?.checked ? {googleTraining:true} : {}),
         ...(context?{context}:{}),
         softOverflow,
       }),

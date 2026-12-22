@@ -5,6 +5,7 @@ export interface AskTutorCallerContext {
   studentKey: string;
   studentToken: string;
   providedPin: string;
+  googleRequestEligible?: boolean;
 }
 
 export interface IAskTutorCommandHandler {

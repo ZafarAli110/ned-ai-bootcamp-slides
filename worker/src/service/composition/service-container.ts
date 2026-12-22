@@ -249,6 +249,12 @@ export function createServiceContainer(
     crypto,
     logger,
     {
+      googleTrainingKeys: new Set(
+        (env.GOOGLE_TRAINING_STUDENT_KEYS ?? "")
+          .split(",")
+          .map((key) => key.trim())
+          .filter((key) => /^trn_[a-f0-9]{24}$/.test(key)),
+      ),
       presets: gateStub ? new PresetCoordinator(gateStub) : undefined,
       recordLookup: (cohort, hit) => {
         const rooms = env.LEARNING_ROOM;

@@ -175,13 +175,20 @@ describe("AskTutorCommandHandler", () => {
     const { binding } = makeSqliteDoBinding();
     await new Promise((resolve) => setTimeout(resolve, 0));
     const stub = binding.get(binding.idFromName("class-2026-12-21"));
-    const authStub = binding.get(binding.idFromName("auth-pins"));
-    const accessControl = new AccessControlService(
-      new DoRosterStoreAdapter(authStub),
-      new DoPinStoreAdapter(authStub, fakeCrypto, null),
-      fakeCrypto,
-      null,
-    );
+    const accessControl = {
+      authorizeAsync: async () => ({
+        ok: true,
+        authMethod: "student_token" as const,
+        effectiveStudentKey: "verified",
+        authRequired: true,
+        rosterRequired: true,
+        pinRequired: false,
+        cohort: "test",
+        reason: null,
+        error: null,
+        expiresAtIso: null,
+      }),
+    };
     const quotaGate = new DoQuotaGateAdapter(stub);
 
     const handler = new AskTutorCommandHandler(
@@ -229,13 +236,13 @@ describe("AskTutorCommandHandler", () => {
       ],
       fakeCrypto,
       fakeLogger,
-      baseConfig,
+      { ...baseConfig, googleTrainingKeys: new Set(["verified"]) },
     );
 
-    const reply = await handler.executeAsync(makeCaller(), {
-      ...makeRequest("Debug my PyTorch loop"),
-      googleTraining: true,
-    });
+    const reply = await handler.executeAsync(
+      { ...makeCaller(), googleRequestEligible: true },
+      makeRequest("Debug my PyTorch loop"),
+    );
     expect(attempts).toBe(2);
     expect(reply.answer).toBe("Recovered on fallback.");
     expect(reply.quota?.used).toBe(1);

@@ -59,6 +59,7 @@ export interface AskTutorConfig {
   readonly cacheTtlSeconds: number;
   recordLookup?: (cohort: string, hit: boolean) => void;
   readonly webSearchEnabled: boolean;
+  readonly googleTrainingKeys?: ReadonlySet<string>;
 }
 
 export class AskTutorCommandHandler implements IAskTutorCommandHandler {
@@ -124,12 +125,16 @@ export class AskTutorCommandHandler implements IAskTutorCommandHandler {
     const guidance = miniCoach(resolved.project, request.question);
     if (guidance) return guidance;
     const effectiveStudentKey = access.effectiveStudentKey;
+    const allowGoogle =
+      caller.googleRequestEligible === true &&
+      access.authMethod === "student_token" &&
+      this._config.googleTrainingKeys?.has(effectiveStudentKey) === true;
     const wantsWeb = request.webSearch && this._config.webSearchEnabled;
     const studentIdLog = effectiveStudentKey.slice(0, 12);
     const cacheKey = await this._crypto.sha256HexAsync(
       JSON.stringify([
-        "course-projects-v2",
-        request.googleTraining === true,
+        "course-projects-v3",
+        allowGoogle,
         this._config.primaryModel,
         request.deckTitle,
         request.slideId,
@@ -304,8 +309,7 @@ export class AskTutorCommandHandler implements IAskTutorCommandHandler {
           decision,
           softOverflow,
           this._providers.filter(
-            (slot) =>
-              slot.provider !== "google" || request.googleTraining === true,
+            (slot) => slot.provider !== "google" || allowGoogle,
           ),
           (resolved.request.context?.length ?? 0) > 5600,
         );

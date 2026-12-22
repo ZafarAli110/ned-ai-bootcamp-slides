@@ -307,7 +307,7 @@ test("a named new subject and an explicit slide request override the last topic"
   ).not.toContain("leakage");
 });
 
-test("Google requires a Pakistan edge location, explicit adult training choice and no apparent personal data", async () => {
+test("The legacy Google checkbox cannot grant access, even from Pakistan", async () => {
   const saved = globalThis.fetch;
   const env: Env = {
     TUTOR_GATE: makeSqliteDoBinding().binding,
@@ -354,8 +354,8 @@ test("Google requires a Pakistan edge location, explicit adult training choice a
     expect(await send("PK", true, "Contact me at test@example.org")).toBe(
       "cloudflare",
     );
-    expect(await send("PK", true)).toBe("google");
-    expect(calls).toBe(1);
+    expect(await send("PK", true)).toBe("cloudflare");
+    expect(calls).toBe(0);
   } finally {
     globalThis.fetch = saved;
   }

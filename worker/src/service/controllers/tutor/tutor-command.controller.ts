@@ -25,12 +25,21 @@ export class TutorCommandController {
       ?.country;
     const sensitive =
       /\bTRN-\d|[\w.+-]+@[\w.-]+\.[a-z]+|\b\d{5}-?\d{7}-?\d\b|\b(?:03|923)\d{9}\b|\b(?:gsk_|AIza|sk-)[\w-]{12,}/i;
-    dto.googleTraining =
-      dto.googleTraining === true &&
+    // Legacy clients may still send the old checkbox. It cannot grant permission.
+    delete dto.googleTraining;
+    const googleRequestEligible =
       country === "PK" &&
-      ![dto.question, dto.context, dto.slideText, dto.slideTitle].some((text) =>
-        sensitive.test(text ?? ""),
-      );
-    return this._askTutorCommandHandler.executeAsync(caller, dto);
+      ![
+        dto.question,
+        dto.context,
+        dto.slideText,
+        dto.slideTitle,
+        dto.deckTitle,
+        dto.slideId,
+      ].some((text) => sensitive.test(text ?? ""));
+    return this._askTutorCommandHandler.executeAsync(
+      { ...caller, googleRequestEligible },
+      dto,
+    );
   }
 }

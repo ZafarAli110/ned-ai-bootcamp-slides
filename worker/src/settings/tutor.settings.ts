@@ -42,6 +42,8 @@ export interface Env {
   ROSTER_SECRET?: string;
   TAVILY_API_KEY?: string;
   GOOGLE_FREE_PROJECT_CONFIRMED?: string;
+  // Private Worker secret. Only include verified adult training opt-ins.
+  GOOGLE_TRAINING_STUDENT_KEYS?: string;
   GOOGLE_GEMMA_ENABLED?: string;
   OPENROUTER_FREE_ENABLED?: string;
   GOOGLE_VERIFIED_SUFFIXES?: string;
