@@ -234,6 +234,24 @@ const aiUrl = process.env.SLIDES_AI_URL ?? "";
 const localControls = !process.env.GITHUB_ACTIONS &&
   (!aiUrl || /^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(aiUrl));
 
+const aboutTutor = `<details class="ai-about">
+  <summary>About AI Tutor</summary>
+  <div>
+    <p>AI Tutor helps you understand bootcamp lessons, practise Python and work through projects at your own pace. You can ask about any course topic, even when a different slide is open.</p>
+    <h4>Try a question</h4>
+    <ul>
+      <li><strong>Understand a slide.</strong> Choose Explain or ask “Can you show me this calculation with smaller numbers?”</li>
+      <li><strong>Practise a project.</strong> Choose Mini-projects or ask “Walk me through NextWatch. Give me one hint at a time.”</li>
+      <li><strong>Catch up.</strong> Ask “I missed Modules 1 and 2. I know Python and have 30 minutes. Where should I start?”</li>
+    </ul>
+    <p>Tell the tutor what you tried and ask a follow-up in the same chat. Choose <strong>New chat</strong> to change topics. Check answers against the linked course files and run code yourself. AI can make mistakes.</p>
+    <h4>Access and privacy</h4>
+    <p>Use your LMS Trainee ID or ask your instructor for a guest PIN. A PIN expires 12 hours after issue. Each day you can get up to 200 fresh AI answers, subject to shared capacity. Course hints and guide answers are free.</p>
+    <p>We count usage and log technical details such as the model used. Our server does not keep a personal chat history. AI providers process your messages, so leave out personal or confidential information.</p>
+    <p>Student chat history saves only in this browser by default. On a shared computer, open <strong>History</strong> and turn off <strong>Save on this device</strong> before chatting. Delete any saved chats and sign out in <strong>Settings</strong> when you finish. Guest chats are not saved in History.</p>
+  </div>
+</details>`;
+
 const html = `<!doctype html>
 <html lang="${esc(deck.lang ?? "en")}">
 <head>
@@ -255,11 +273,11 @@ ${sections}
 <div class="navhint" id="navhint"><span><b>&rarr;</b> or <b>space</b> next</span><span><b>&larr;</b> back</span><span><b>O</b> overview</span>${outlineHint}<span><b>Q</b> ask AI</span><span><b>N</b> notes</span><span><b>T</b> theme</span><button id="hintclose" aria-label="Hide the shortcuts and buttons; H shows or hides them"><b>H</b> show / hide</button></div>
 <div class="hud"><button id="themeToggle" type="button" title="Toggle light or dark theme (T)"><span class="theme-to-light"><span aria-hidden="true">☀</span> Light</span><span class="theme-to-dark"><span aria-hidden="true">☾</span> Dark</span></button><button id="aiToggle" type="button" aria-controls="aiPanel" aria-expanded="false" title="Ask AI about this slide (Q)">✦ Ask AI</button><button data-go="${esc(deck.overview ?? slides[0]?.id ?? "")}">Overview</button>${outlineButton}<button id="help">? · keys</button></div>
 <div class="notes-panel" id="notesPanel" aria-live="polite"></div>
-<aside class="ai-panel" id="aiPanel" data-ai-url="${esc(aiUrl)}" aria-label="Slide AI Tutor">
+<aside class="ai-panel" id="aiPanel" data-ai-url="${esc(aiUrl)}" aria-label="AI Tutor">
   <div id="aiResizeHandle" class="ai-resize-handle" role="separator" aria-orientation="vertical" aria-label="Resize AI tutor drawer" aria-valuemin="340" aria-valuemax="860" aria-valuenow="540" tabindex="0" title="Drag edge to resize (double-click to reset)"></div>
   <div class="ai-head">
     <div class="ai-head-top">
-      <strong>Slide AI Tutor</strong>
+      <strong>AI Tutor</strong>
       <div class="ai-head-actions">
         <button id="aiExpand" type="button" aria-pressed="false"><svg class="ai-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg><span>Full screen</span></button>
         <button id="aiSettingsBtn" type="button" title="Account and privacy settings"><svg class="ai-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></button>
@@ -277,16 +295,18 @@ ${sections}
       <span id="aiSessionStatus">Signed in</span>
       <button id="aiSignOutBtn" type="button">Sign out</button>
     </div>
+    ${aboutTutor}
     <label class="ai-google-training"><input type="checkbox" id="googleTraining" autocomplete="off"><span>I’m 18+ and using this for professional training in Pakistan. Allow Google AI as a free backup for this chat. Google may review prompts and replies to improve its products. Leave out personal and confidential information.</span></label>
 ${localControls ? `    <label>Worker URL <input id="aiUrlInput" type="url" placeholder="https://ned-ai-slides-tutor...workers.dev" /></label>
     <label>Guest / Instructor PIN (optional) <input id="aiPinInput" type="password" placeholder="Leave blank if using Trainee ID" /></label>
     <button id="aiSaveSettings" type="button">Save in browser</button>` : ""}
   </div>
-  <form id="aiAuthGate" class="ai-pin-gate ai-auth-gate" hidden>
+  <form id="aiAuthGate" class="ai-pin-gate ai-auth-gate" aria-labelledby="aiSignInTitle" hidden>
     <div class="ai-auth-hero">
       <span class="ai-auth-kicker">PSEB · NED AI Engineering Bootcamp</span>
-      <h3>Sign in to Slide AI Tutor</h3>
-      <p>Students sign in with their LMS Trainee ID. Visitors can use a PIN from the instructor.</p>
+      <h3 id="aiSignInTitle">Sign in to AI Tutor</h3>
+      <p>Ask about a slide, get a project hint or make a catch-up plan.</p>
+      <p>We use your LMS Trainee ID or guest PIN to check access and apply your daily limit.</p>
     </div>
     <div class="ai-auth-card">
       <div class="ai-auth-tabs" role="tablist" aria-label="Sign-in method">
@@ -301,7 +321,7 @@ ${localControls ? `    <label>Worker URL <input id="aiUrlInput" type="url" place
         </div>
       </div>
       <div id="aiPinMode" hidden>
-        <p>PINs expire 12 hours after issue. Guest chats are not saved in History.</p>
+        <p>Ask your instructor for a PIN. It expires 12 hours after issue. Guest chats are not saved in History.</p>
         <label class="ai-auth-label" for="aiPinGateInput">Guest PIN</label>
         <div class="ai-pin-row">
           <input id="aiPinGateInput" type="password" placeholder="Enter guest PIN" autocomplete="off" />
@@ -310,11 +330,11 @@ ${localControls ? `    <label>Worker URL <input id="aiUrlInput" type="url" place
       </div>
       <div id="aiAuthFeedback" class="ai-auth-feedback" role="alert" aria-live="polite" hidden></div>
     </div>
-    <div class="ai-auth-highlights">
-      <div><strong>Slide-aware</strong><span>Explains the exact slide on screen</span></div>
-      <div><strong>Private</strong><span>No chat history stored on server</span></div>
-      <div><strong>200 / day</strong><span>Fresh AI answers + free course lookup</span></div>
+    <div class="ai-auth-privacy">
+      <p><strong>Keep personal details out of chat.</strong> AI providers process messages. Never include your ID, PIN, phone number or other private information.</p>
+      <p>Student chat history saves only in this browser by default. Turn off <strong>Save on this device</strong> in <strong>History</strong> on shared computers.</p>
     </div>
+    ${aboutTutor}
   </form>
   <div class="ai-status-strip">
     <button id="aiIdentityChip" type="button" class="ai-identity" title="Sign in with your LMS Trainee ID">Not signed in</button>
