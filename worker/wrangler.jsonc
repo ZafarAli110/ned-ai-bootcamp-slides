@@ -1,0 +1,54 @@
+{
+  "name": "ned-ai-slides-tutor",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-21",
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "vectorize":[{"binding":"COURSE_VECTORS","index_name":"ned-slides-course-v1"}],
+  "ai": {
+    "binding": "AI"
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name":"LEARNING_ROOM","class_name":"LearningRoom"
+      },
+      {
+        "name":"POLL_ROOM","class_name":"PollRoom"
+      },
+      {
+        "name": "TUTOR_GATE",
+        "class_name": "TutorGate"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "TutorGate"
+      ]
+    },
+    {"tag":"revision-v1","new_sqlite_classes":["LearningRoom","PollRoom"]}
+  ],
+  "vars": {
+    "TUTOR_FEEDBACK":"0",
+    "CACHE_METRICS":"0",
+    "LEARNING_SYNC":"0",
+    "LEARNING_ANALYTICS":"0",
+    "LIVE_POLLS":"0",
+    // Enable only after verifying an eligible, unbilled Google project.
+    "GOOGLE_FREE_PROJECT_CONFIRMED": "0",
+    "MODEL": "@cf/google/gemma-4-26b-a4b-it",
+    "ALLOWED_ORIGINS": "https://zafarali110.github.io,http://127.0.0.1:4173,http://localhost:4173",
+    "MAX_TOKENS": "1024",
+    "DAILY_STUDENT_LIMIT": "200",
+    "GLOBAL_DAILY_LIMIT": "15000",
+    "AI_GATEWAY_ID": "ned-ai-slides-gateway",
+    "CF_ACCOUNT_ID": ""
+  }
+}

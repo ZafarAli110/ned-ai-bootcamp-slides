@@ -1,0 +1,127 @@
+{
+  "plugins": ["typescript", "unicorn", "oxc", "node"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn"
+  },
+  "ignorePatterns": ["node_modules/**", "src/repo-index.ts"],
+  "rules": {
+    "no-console": "off",
+    "no-underscore-dangle": "off",
+    "typescript/no-extraneous-class": "warn"
+  },
+  "overrides": [
+    {
+      "files": ["src/settings/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              { "group": ["#dto/**"], "message": "Settings read environment bindings and depend on nothing." },
+              { "group": ["#business-logic-abstractions/**"], "message": "Settings read environment bindings and depend on nothing." },
+              { "group": ["#business-logic/**"], "message": "Settings read environment bindings and depend on nothing." },
+              { "group": ["#persistence/**"], "message": "Settings read environment bindings and depend on nothing." },
+              { "group": ["#rest-clients/**"], "message": "Settings read environment bindings and depend on nothing." },
+              { "group": ["#service/**"], "message": "Settings read environment bindings and depend on nothing." }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/dto/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              { "group": ["#settings/**"], "message": "DTOs are plain contracts and depend on nothing." },
+              { "group": ["#business-logic-abstractions/**"], "message": "DTOs are plain contracts and depend on nothing." },
+              { "group": ["#business-logic/**"], "message": "DTOs are plain contracts and depend on nothing." },
+              { "group": ["#persistence/**"], "message": "DTOs are plain contracts and depend on nothing." },
+              { "group": ["#rest-clients/**"], "message": "DTOs are plain contracts and depend on nothing." },
+              { "group": ["#service/**"], "message": "DTOs are plain contracts and depend on nothing." }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/business-logic-abstractions/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              { "group": ["#settings/**"], "message": "Abstractions may only depend on DTOs." },
+              { "group": ["#business-logic/**"], "message": "Abstractions may only depend on DTOs." },
+              { "group": ["#persistence/**"], "message": "Abstractions may only depend on DTOs." },
+              { "group": ["#rest-clients/**"], "message": "Abstractions may only depend on DTOs." },
+              { "group": ["#service/**"], "message": "Abstractions may only depend on DTOs." }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/business-logic/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              { "group": ["#service/**"], "message": "Business logic depends on abstractions and persistence, never HTTP or service layer." },
+              { "group": ["#rest-clients/**"], "message": "Business logic depends on abstractions, never rest-clients directly." }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/persistence/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              { "group": ["#service/**"], "message": "Persistence must not depend on service, business logic, or rest-clients." },
+              { "group": ["#business-logic/**"], "message": "Persistence must not depend on service, business logic, or rest-clients." },
+              { "group": ["#rest-clients/**"], "message": "Persistence must not depend on service, business logic, or rest-clients." }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/rest-clients/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              { "group": ["#service/**"], "message": "REST clients must not depend on service, business logic, or persistence." },
+              { "group": ["#business-logic/**"], "message": "REST clients must not depend on service, business logic, or persistence." },
+              { "group": ["#persistence/**"], "message": "REST clients must not depend on service, business logic, or persistence." }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/service/controllers/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              { "group": ["#persistence/**"], "message": "Controllers delegate to handler abstractions, never persistence." },
+              { "group": ["#rest-clients/**"], "message": "Controllers delegate to handler abstractions, never rest-clients." },
+              { "group": ["#business-logic/handlers/**"], "message": "Inject handler abstraction interfaces, not concrete handler classes." }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

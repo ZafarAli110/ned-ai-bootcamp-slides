@@ -4,6 +4,10 @@ Public slide portal for the PSEB / NED University AI Engineering Bootcamp, built
 
 Each deck compiles to a single self-contained HTML file, passes Playwright layout/overflow verification (`src/check.ts`), and deploys to GitHub Pages via `.github/workflows/pages.yml`.
 
+## Slide tutor
+
+Press **Q** on a published slide. Try the [Python walkthrough](https://github.com/ZafarAli110/ned-ai-bootcamp/blob/main/SLIDE_TUTOR.md) and see [how course retrieval works](worker/README.md#hybrid-course-retrieval). Check the linked evidence and run the examples before relying on a generated answer.
+
 ## Local Commands
 
 ```bash

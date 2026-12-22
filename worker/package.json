@@ -1,0 +1,30 @@
+{
+  "name": "@ned-bootcamp/slides-tutor-worker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#dto/*": "./src/dto/*.ts",
+    "#business-logic-abstractions/*": "./src/business-logic-abstractions/*.ts",
+    "#business-logic/*": "./src/business-logic/*.ts",
+    "#persistence/*": "./src/persistence/*.ts",
+    "#rest-clients/*": "./src/rest-clients/*.ts",
+    "#settings/*": "./src/settings/*.ts",
+    "#service/*": "./src/service/*.ts",
+    "#test-setup/*": "./src/test-setup/*.ts"
+  },
+  "scripts": {
+    "typecheck": "bun check --no-script -p tsconfig.json",
+    "lint": "bun lint --no-script src scripts",
+    "format": "bun fmt --check src scripts",
+    "test": "bun test src scripts",
+    "gate": "bun run format && bun run lint && bun run typecheck && bun run test",
+    "deploy": "bunx --bun wrangler deploy"
+  },
+  "dependencies": {
+    "valibot": "1.5.0"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.5"
+  }
+}
