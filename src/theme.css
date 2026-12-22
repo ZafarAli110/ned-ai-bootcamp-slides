@@ -221,6 +221,11 @@ body.ai-resizing{user-select:none;cursor:ew-resize}
 .ai-msg{padding:11px 13px;border-radius:12px;font-size:13.5px;line-height:1.5;overflow-wrap:anywhere;word-break:break-word;min-width:0}
 .ai-bot{background:var(--panel);border:1px solid var(--border-subtle);color:var(--ink);align-self:flex-start;max-width:100%}
 .ai-bot code{background:var(--paper);border:1px solid var(--border-subtle);border-radius:4px;padding:1px 5px;font-size:.86em;color:var(--cyan2)}
+.ai-equation{font-size:1.1em;word-break:normal;overflow-wrap:normal}
+.ai-equation annotation{display:none}
+.ai-display{display:block;max-width:100%;overflow-x:auto;padding:6px 0;margin:4px 0}
+.ai-display math{width:max-content;min-width:0;margin:0;text-align:left}
+.ai-md-list li{min-width:0}
 .ai-md-p{margin:0 0 8px}
 .ai-md-p:last-child{margin-bottom:0}
 .ai-md-h{margin:10px 0 4px;font:700 13.5px/1.3 var(--sans);color:var(--ink)}
@@ -349,7 +354,7 @@ body.ai-resizing{user-select:none;cursor:ew-resize}
 @media(max-width:480px){#aiContext{padding:7px 10px}.contextReadout{font-size:11px}.ai-panel .ai-head-actions button{padding:6px}}
 #historyView .savedHead,#historyTools:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0}
 #historyView .savedHead h2{margin:0}
-#historyView :is(p,summary){font:13px/1.5 var(--sans);color:var(--muted)}
+#historyView :is(p,summary):not(.ai-md-p){font:13px/1.5 var(--sans);color:var(--muted)}
 #historyView summary{cursor:pointer;color:var(--cyan2)}
 #chatList{display:grid;gap:6px}
 #chatList button{display:grid;gap:3px;text-align:left;padding:11px 13px;white-space:normal;overflow-wrap:anywhere}

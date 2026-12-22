@@ -21,6 +21,7 @@
   },
   "devDependencies": {
     "@types/bun": "^1.2.0",
+    "katex": "^0.19.1",
     "playwright": "^1.62.1",
     "pptxgenjs": "^4.0.1",
     "typescript": "^7.0.2"

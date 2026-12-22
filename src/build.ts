@@ -208,8 +208,10 @@ const sections = slides.map((slide, index) => {
 // deck.theme: { cyan: "#…", coral: "#…" } overrides the CSS variables of the same names (see src/theme.css).
 const themeVars = Object.entries(deck.theme ?? {}).map(([name, value]) => `--${name}:${value}`).join(";");
 const css = await Bun.file(resolve(here, "theme.css")).text();
-// The browser runtime is TypeScript too; its types are stripped here, so the deck ships plain JavaScript.
-const runtime = new Bun.Transpiler({ loader: "ts" }).transformSync(await Bun.file(resolve(here, "runtime.ts")).text());
+// Bundle the tutor's math renderer into each deck so saved chats work offline.
+const bundle = await Bun.build({entrypoints:[resolve(here,"runtime.ts")],target:"browser",format:"iife",minify:true});
+if(!bundle.success) throw new AggregateError(bundle.logs,"Runtime build");
+const runtime = (await bundle.outputs[0]!.text()).replaceAll(/<\/script/gi,"<\\/script");
 const outlineButton = deck.outline ? `<button id="outlineBtn" data-go="${esc(deck.outline)}">Outline</button>` : "";
 const outlineHint = deck.outline ? `<span><b>A</b> outline</span>` : "";
 const outlineHelp = deck.outline ? `<dt>A</dt><dd>Bootcamp outline (agenda)</dd>` : "";

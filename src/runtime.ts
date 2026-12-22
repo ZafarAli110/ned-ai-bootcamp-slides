@@ -1,3 +1,4 @@
+import {escapeAiHtml, formatAiReply, formatInlineAi} from "./chat-format";
 // agent-slides runtime: runs in the browser, inlined into the built deck by src/build.ts (its types are stripped).
 // Navigation, reveal steps, speaker notes, the shortcut bar, and shrinking an overfull slide a little to fit.
 
@@ -387,118 +388,6 @@ function renderEvidence(data: AnswerEvidence): string {
   const quotes = excerpts.map(({path, quote}) =>
     `<blockquote>${escapeAiHtml(quote)}<br>${formatRepoSourceLink(path)}</blockquote>`).join("");
   return `<details class="ai-evidence${uncertain ? " uncertain" : ""}"><summary>${label}</summary><div>${hint}${quotes}</div></details>`;
-}
-
-function escapeAiHtml(raw: string): string {
-  return raw.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
-}
-
-function formatInlineAi(escaped: string): string {
-  const codeSpans: string[] = [];
-  const withPlaceholders = escaped.replace(/`([^`]+)`/g, (_match, code: string) => {
-    const token = `\u0000CODE${codeSpans.length}\u0000`;
-    codeSpans.push(`<code>${code}</code>`);
-    return token;
-  });
-  return withPlaceholders
-    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-    .replace(/(?<!\*)\*(?!\s)([^*]+?)(?<!\s)\*(?!\*)/g, "<em>$1</em>")
-    .replace(/\u0000CODE(\d+)\u0000/g, (_match, idx: string) => codeSpans[Number(idx)] ?? "");
-}
-
-function renderMarkdownBlock(segment: string): string {
-  const lines = segment.replace(/\r\n/g, "\n").split("\n");
-  const out: string[] = [];
-  let para: string[] = [];
-  let listType: "ul" | "ol" | null = null;
-  let listItems: string[] = [];
-
-  const flushPara = () => {
-    if (!para.length) return;
-    out.push(`<p class="ai-md-p">${para.map((line) => formatInlineAi(escapeAiHtml(line))).join("<br>")}</p>`);
-    para = [];
-  };
-  const flushList = () => {
-    if (!listType || !listItems.length) return;
-    out.push(`<${listType} class="ai-md-list">${listItems.map((item) => `<li>${formatInlineAi(escapeAiHtml(item))}</li>`).join("")}</${listType}>`);
-    listType = null;
-    listItems = [];
-  };
-
-  for (const rawLine of lines) {
-    const trimmed = rawLine.trim();
-    if (!trimmed) {
-      flushPara();
-      flushList();
-      continue;
-    }
-    const headingMatch = trimmed.match(/^#{1,4}\s+(.+)$/);
-    if (headingMatch?.[1]) {
-      flushPara();
-      flushList();
-      out.push(`<h4 class="ai-md-h">${formatInlineAi(escapeAiHtml(headingMatch[1]))}</h4>`);
-      continue;
-    }
-    const ulMatch = trimmed.match(/^[-*•]\s+(.+)$/);
-    if (ulMatch?.[1]) {
-      flushPara();
-      if (listType !== "ul") {
-        flushList();
-        listType = "ul";
-      }
-      listItems.push(ulMatch[1]);
-      continue;
-    }
-    const olMatch = trimmed.match(/^\d+\.\s+(.+)$/);
-    if (olMatch?.[1]) {
-      flushPara();
-      if (listType !== "ol") {
-        flushList();
-        listType = "ol";
-      }
-      listItems.push(olMatch[1]);
-      continue;
-    }
-    flushList();
-    para.push(rawLine);
-  }
-  flushPara();
-  flushList();
-  return out.join("");
-}
-
-function renderCodeBlock(lang: string, code: string): string {
-  const safeLang = escapeAiHtml(lang.trim().toLowerCase() || "code");
-  const safeCode = escapeAiHtml(code.replace(/^\n+|\n+$/g, ""));
-  return `<div class="ai-code-block"><div class="ai-code-head"><span>${safeLang}</span><button type="button" class="ai-code-copy">Copy</button></div><pre><code>${safeCode}</code></pre></div>`;
-}
-
-function formatAiReply(raw: string): string {
-  const normalized = raw.replace(/\r\n/g, "\n");
-  const out: string[] = [];
-  const fenceRe = /```([A-Za-z0-9_+-]*)[ \t]*\n?([\s\S]*?)```/g;
-  let cursor = 0;
-  let match: RegExpExecArray | null;
-  while ((match = fenceRe.exec(normalized)) !== null) {
-    if (match.index > cursor) {
-      out.push(renderMarkdownBlock(normalized.slice(cursor, match.index)));
-    }
-    out.push(renderCodeBlock(match[1] ?? "", match[2] ?? ""));
-    cursor = fenceRe.lastIndex;
-  }
-  const rest = normalized.slice(cursor);
-  const openIdx = rest.indexOf("```");
-  if (openIdx !== -1) {
-    if (openIdx > 0) out.push(renderMarkdownBlock(rest.slice(0, openIdx)));
-    const tail = rest.slice(openIdx + 3);
-    const nl = tail.indexOf("\n");
-    const lang = nl === -1 ? "" : tail.slice(0, nl);
-    const code = nl === -1 ? tail : tail.slice(nl + 1);
-    out.push(renderCodeBlock(lang, code));
-  } else if (rest) {
-    out.push(renderMarkdownBlock(rest));
-  }
-  return out.join("");
 }
 
 function wireCodeCopy(container: HTMLElement | null): void {
@@ -1207,7 +1096,7 @@ function renderHistory(id = "") {
       content.className = "ai-row-content";
       const el = document.createElement("div");
       el.className = "ai-msg ai-" + role;
-      el.innerHTML = formatAiReply(text);
+      el.innerHTML = role === "user" ? escapeAiHtml(text) : formatAiReply(text);
       if (role === "bot" && t.evidence) el.innerHTML += renderEvidence(t.evidence);
       content.append(el);
       if (role === "user") row.append(content, makeAvatar("user"));
