@@ -248,7 +248,7 @@ const aboutTutor = `<details class="ai-about">
     <h4>Access and privacy</h4>
     <p>Use your LMS Trainee ID or ask your instructor for a guest PIN. A PIN expires 12 hours after issue. Each day you can get up to 200 fresh AI answers, subject to shared capacity. Course hints and guide answers are free.</p>
     <p>We count usage and log technical details such as the model used. Our server does not keep a personal chat history. AI providers process your messages, so leave out personal or confidential information.</p>
-    <p>Student chat history saves only in this browser by default. On a shared computer, open <strong>History</strong> and turn off <strong>Save on this device</strong> before chatting. Delete any saved chats and sign out in <strong>Settings</strong> when you finish. Guest chats are not saved in History.</p>
+    <p>Student chat history is saved only in this browser by default. On a shared computer, open <strong>History</strong> and turn off <strong>Save on this device</strong> before chatting. Delete any saved chats and sign out in <strong>Settings</strong> when you finish. Guest chats are not saved in History.</p>
   </div>
 </details>`;
 
@@ -304,8 +304,8 @@ ${localControls ? `    <label>Worker URL <input id="aiUrlInput" type="url" place
     <div class="ai-auth-hero">
       <span class="ai-auth-kicker">PSEB · NED AI Engineering Bootcamp</span>
       <h3 id="aiSignInTitle">Sign in to AI Tutor</h3>
-      <p>Ask about a slide, get a project hint or make a catch-up plan.</p>
-      <p>We use your LMS Trainee ID or guest PIN to check access and apply your daily limit.</p>
+      <p>Ask any bootcamp question. I can explain a slide, help debug your code or walk you through a project.</p>
+      <p>Enter your LMS Trainee ID or guest PIN only in the form below. We use it to check access and apply your daily limit.</p>
     </div>
     <div class="ai-auth-card">
       <div class="ai-auth-tabs" role="tablist" aria-label="Sign-in method">
@@ -330,8 +330,8 @@ ${localControls ? `    <label>Worker URL <input id="aiUrlInput" type="url" place
       <div id="aiAuthFeedback" class="ai-auth-feedback" role="alert" aria-live="polite" hidden></div>
     </div>
     <div class="ai-auth-privacy">
-      <p><strong>Keep personal details out of chat.</strong> AI providers process messages. Never include your ID, PIN, phone number or other private information.</p>
-      <p>Student chat history saves only in this browser by default. Turn off <strong>Save on this device</strong> in <strong>History</strong> on shared computers.</p>
+      <p><strong>In chat</strong>, start with a question like “I missed two classes. Where should I start?” No need to repeat your sign-in details. Leave personal information out of code and error messages.</p>
+      <p>Student chats are saved in this browser by default. On a shared computer, open <strong>History</strong> and turn off <strong>Save on this device</strong>.</p>
     </div>
     ${aboutTutor}
   </form>
@@ -376,7 +376,7 @@ ${localControls ? `    <label>Worker URL <input id="aiUrlInput" type="url" place
     <div class="ai-row ai-row-bot">
       <span class="ai-avatar ai-avatar-bot" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><path d="M6 8h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"/><path d="M9 13h.01"/><path d="M15 13h.01"/></svg></span>
       <div class="ai-row-content">
-        <div class="ai-msg ai-bot">Ask about any bootcamp topic. Keep personal information out of chat.</div>
+        <div class="ai-msg ai-bot">What are you working on in the bootcamp? Try “Explain this slide with a simple example.”</div>
       </div>
     </div>
   </div>
@@ -404,7 +404,7 @@ ${localControls ? `    <label>Worker URL <input id="aiUrlInput" type="url" place
       </div>
     </div>
     <form id="aiForm" class="ai-form">
-      <textarea id="aiInput" rows="2" placeholder="Ask about this slide, Python, git, or any error..."></textarea>
+      <textarea id="aiInput" rows="2" placeholder="Ask about a bootcamp lesson, lab or project…"></textarea>
       <div class="ai-form-actions">
         <button id="aiCopyBtn" type="button"><svg class="ai-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy slide prompt</span></button>
         <button id="aiSendBtn" type="submit" class="ai-primary"><span>Ask</span><svg class="ai-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>

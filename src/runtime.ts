@@ -2078,7 +2078,7 @@ aiAuthGate?.addEventListener("submit", async (event) => {
       const unlocked = await syncAiQuota();
       if (unlocked) {
         clearAuthFeedback();
-        appendAiMessage("bot", "Signed in! Ask anything about this slide.");
+        appendAiMessage("bot", "Welcome! What bootcamp topic can I help with? Try “Walk me through a project one step at a time.”");
         aiInput?.focus();
       }
     } catch {
@@ -2118,7 +2118,7 @@ aiAuthGate?.addEventListener("submit", async (event) => {
     if (unlocked) {
       clearAuthFeedback();
       if (aiPinGateInput) aiPinGateInput.value = "";
-      appendAiMessage("bot", "Unlocked! Ask anything about this slide.");
+      appendAiMessage("bot", "Welcome! Ask about a bootcamp lesson, lab or project.");
       aiInput?.focus();
     } else {
       const msg = "Could not verify that guest PIN. Check your connection or ask your instructor for a current PIN.";
