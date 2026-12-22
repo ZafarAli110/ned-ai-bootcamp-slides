@@ -34,8 +34,8 @@ describe("providerCascadePolicy", () => {
           overflow,
           allSlots,
         );
-        expect(ordered[0]?.model).toBe("gemini-3.5-flash-lite");
-        expect(ordered[1]?.model).toBe("gemini-3.1-flash-lite");
+        expect(ordered[0]?.model).toBe("gemini-3.1-flash-lite");
+        expect(ordered[1]?.model).toBe("gemini-3.5-flash-lite");
         const expectedGemma =
           tier === "complex" || !overflow
             ? "gemma-4-31b-it"
@@ -59,10 +59,10 @@ describe("providerCascadePolicy", () => {
       selectProviderOrder(
         { tier: "easy", intent: "concept", source: "fast_path" },
         false,
-        allSlots.filter((s) => s.model !== "gemini-3.5-flash-lite"),
+        allSlots.filter((s) => s.model !== "gemini-3.1-flash-lite"),
         true,
       )[0]?.model,
-    ).toBe("gemini-3.1-flash-lite");
+    ).toBe("gemini-3.5-flash-lite");
   });
   test("unknown and paid routes never run", () => {
     expect(

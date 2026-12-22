@@ -1619,7 +1619,7 @@ function waitWithQueueIndicator(
   });
 }
 
-async function askSlideAi(question: string, isRetry = false,ctx=getActiveSlideContext(),context=recent(),force=false,epoch=conversation): Promise<void> {
+async function askSlideAi(question: string, isRetry = false,ctx=getActiveSlideContext(),context=recent(),force=false,epoch=conversation,retryCount=0): Promise<void> {
   if(epoch!==conversation||(!isRetry&&pendingTurn))return;
   const q = question.trim();
   if (!q) return;
@@ -1669,20 +1669,18 @@ async function askSlideAi(question: string, isRetry = false,ctx=getActiveSlideCo
     if (studentId) headers["X-Student-Id"] = studentId;
     const softOverflow = getDailyFreshCount() >= AI_SOFT_DAILY_LIMIT;
 
-    const res = await fetch(`${baseUrl}/ask`, {
-      method: "POST",
-      headers,
-      body: JSON.stringify({
-        deckTitle: document.title,
-        slideId: ctx.id,
-        slideTitle: ctx.title,
-        slideText: ctx.text,
-        question: q,
-        ...(context?{context}:{}),
-        softOverflow,
-      }),
+    const bodyJson = JSON.stringify({
+      deckTitle: document.title,
+      slideId: ctx.id,
+      slideTitle: ctx.title,
+      slideText: ctx.text,
+      question: q,
+      ...(context?{context}:{}),
+      softOverflow,
     });
-    const data = (await res.json()) as {
+    const retryDelaysMs = [800, 1800];
+    let res!: Response;
+    let data!: {
       answer?: string;
       receipt?:string;
       detail?: string;
@@ -1711,6 +1709,45 @@ async function askSlideAi(question: string, isRetry = false,ctx=getActiveSlideCo
       topic?:string;
       excerpts?: { path: string; quote: string }[];
     };
+    for (let attempt = 0; attempt <= retryDelaysMs.length; attempt++) {
+      let transientError: unknown = null;
+      try {
+        res = await fetch(`${baseUrl}/ask`, {
+          method: "POST",
+          headers,
+          body: bodyJson,
+        });
+        if (res.status === 502 || res.status === 503 || res.status === 504) {
+          transientError = new Error(`HTTP ${res.status}`);
+        } else {
+          try {
+            data = await res.json();
+          } catch (parseErr) {
+            if (res.status >= 500) {
+              transientError = parseErr;
+            } else {
+              throw parseErr;
+            }
+          }
+        }
+      } catch (fetchErr) {
+        transientError = fetchErr;
+      }
+      if (!transientError) break;
+      if (attempt === retryDelaysMs.length) throw transientError;
+      stopThinking();
+      const proceed = await waitWithQueueIndicator(
+        pending,
+        retryDelaysMs[attempt]!,
+        `Connection hiccup · retrying (${attempt + 1}/${retryDelaysMs.length})`,
+        epoch,
+      );
+      if (!proceed || epoch !== conversation || token !== getStudentToken()) {
+        stopThinking();
+        return;
+      }
+      stopThinking = startThinkingIndicator(pending, true);
+    }
     if(epoch!==conversation||token!==getStudentToken()){stopThinking();return;}
     if (res.status === 401 && (data.authRequired || data.rosterRequired || data.pinRequired)) {
       stopThinking();
@@ -1732,12 +1769,12 @@ async function askSlideAi(question: string, isRetry = false,ctx=getActiveSlideCo
       else aiTraineeInput?.focus();
       return;
     }
-    if (res.status === 429 && data.retryable && !isRetry) {
+    if (res.status === 429 && data.retryable && retryCount < 2) {
       stopThinking();
       const proceed = await waitWithQueueIndicator(pending, 3000, "Server busy · queued", epoch);
       pending?.remove();
       if (proceed) {
-        await askSlideAi(q, true, ctx, context, force, epoch);
+        await askSlideAi(q, true, ctx, context, force, epoch, retryCount + 1);
       }
       return;
     }
@@ -1836,11 +1873,21 @@ async function askSlideAi(question: string, isRetry = false,ctx=getActiveSlideCo
         pending.dispatchEvent(new CustomEvent("revision-answer",{bubbles:true,detail:{slide:ctx.id,receipt:data.receipt,slideRelevant:data.slideRelevant}}));
       }
     }
-  } catch {
+  } catch (err) {
+    console.warn("[ai-tutor]", err);
     stopThinking();
     if (pending) {
       pending.className = "ai-msg ai-err";
       pending.innerHTML = formatAiError("Could not reach the AI Worker. Check your connection or use **Copy slide prompt**.");
+      const retryBtn = document.createElement("button");
+      retryBtn.type = "button";
+      retryBtn.textContent = "Retry";
+      retryBtn.style.marginTop = "8px";
+      retryBtn.addEventListener("click", () => {
+        pending.remove();
+        void askSlideAi(q, true, ctx, context, true, epoch, 0);
+      });
+      pending.appendChild(retryBtn);
     }
   } finally {
     stopThinking();

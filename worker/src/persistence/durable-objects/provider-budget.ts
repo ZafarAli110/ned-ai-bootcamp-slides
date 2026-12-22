@@ -106,9 +106,14 @@ export async function meteredAsync<T>(
   } catch (error) {
     if (/429|quota|rate.limit|HTTP 50[234]|timeout/i.test(String(error))) {
       const retry = Number((error as { retrySeconds?: number })?.retrySeconds);
+      const isOutage = /HTTP 50[234]|timeout/i.test(String(error));
+      const minCooldownMs = isOutage ? 300_000 : 60_000;
       await reserveAsync(stub, {
         ...request,
-        cooldown: Math.max(60000, Number.isFinite(retry) ? retry * 1000 : 0),
+        cooldown: Math.max(
+          minCooldownMs,
+          Number.isFinite(retry) ? retry * 1000 : 0,
+        ),
       });
     }
     throw error;
