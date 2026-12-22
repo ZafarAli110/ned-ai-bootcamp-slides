@@ -4,8 +4,15 @@
   "compatibility_date": "2026-12-21",
   "observability": {
     "enabled": true,
+    "head_sampling_rate": 1,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "invocation_logs": true
+    },
     "traces": {
-      "enabled": true
+      "enabled": true,
+      "head_sampling_rate": 1
     }
   },
   "vectorize":[{"binding":"COURSE_VECTORS","index_name":"ned-slides-course-v1"}],

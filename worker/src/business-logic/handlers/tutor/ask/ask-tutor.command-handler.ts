@@ -347,9 +347,9 @@ export class AskTutorCommandHandler implements IAskTutorCommandHandler {
               // even when the final answer would be much shorter.
               const cap =
                 slot.provider === "groq"
-                  ? 768
+                  ? 1024
                   : slot.provider === "local"
-                    ? 512
+                    ? 768
                     : replyMaxTokens;
               const out = await slot.runAsync(
                 messages,

@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import {
+  buildSystemPrompt,
   buildTutorMessages,
   isQuestionRelatedToCurrentSlide,
 } from "#business-logic/policies/prompt.policy";
@@ -81,5 +82,14 @@ describe("promptPolicy cross-module slide gating", () => {
     expect(userContent).toContain("neural network");
     expect(userContent.toLowerCase()).not.toContain("data leakage");
     expect(userContent).not.toContain("actual_prep_mins");
+  });
+
+  test("buildSystemPrompt injects zero-forward-jargon, controlled comparisons, and terminology precision", () => {
+    const prompt = buildSystemPrompt(easyDecision);
+    expect(prompt).toContain("Zero-forward-jargon");
+    expect(prompt).toContain("holding all other inputs constant");
+    expect(prompt).toContain("weight vs slope vs coefficient");
+    expect(prompt).toContain("SOURCE 1:");
+    expect(prompt).not.toContain("—");
   });
 });
