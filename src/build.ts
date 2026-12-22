@@ -230,6 +230,9 @@ if(learningEnabled){
   learningStyles=await Bun.file(resolve(here,"learning/style.css")).text();
 }
 const aiUrl = process.env.SLIDES_AI_URL ?? "";
+// Only standalone local builds may expose development connection controls.
+const localControls = !process.env.GITHUB_ACTIONS &&
+  (!aiUrl || /^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(aiUrl));
 
 const html = `<!doctype html>
 <html lang="${esc(deck.lang ?? "en")}">
@@ -259,7 +262,7 @@ ${sections}
       <strong>Slide AI Tutor</strong>
       <div class="ai-head-actions">
         <button id="aiExpand" type="button" aria-pressed="false"><svg class="ai-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg><span>Full screen</span></button>
-        <button id="aiSettingsBtn" type="button" title="Worker URL and optional Class PIN"><svg class="ai-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></button>
+        <button id="aiSettingsBtn" type="button" title="Account and privacy settings"><svg class="ai-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></button>
         <button id="aiClose" type="button" aria-label="Close AI tutor"><svg class="ai-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
       </div>
     </div>
@@ -275,21 +278,21 @@ ${sections}
       <button id="aiSignOutBtn" type="button">Sign out</button>
     </div>
     <label class="ai-google-training"><input type="checkbox" id="googleTraining" autocomplete="off"><span>I’m 18+ and using this for professional training in Pakistan. Allow Google AI as a free backup for this chat. Google may review prompts and replies to improve its products. Leave out personal and confidential information.</span></label>
-    <label>Worker URL <input id="aiUrlInput" type="url" placeholder="https://ned-ai-slides-tutor...workers.dev" /></label>
+${localControls ? `    <label>Worker URL <input id="aiUrlInput" type="url" placeholder="https://ned-ai-slides-tutor...workers.dev" /></label>
     <label>Guest / Instructor PIN (optional) <input id="aiPinInput" type="password" placeholder="Leave blank if using Trainee ID" /></label>
-    <button id="aiSaveSettings" type="button">Save in browser</button>
+    <button id="aiSaveSettings" type="button">Save in browser</button>` : ""}
   </div>
   <form id="aiAuthGate" class="ai-pin-gate ai-auth-gate" hidden>
     <div class="ai-auth-hero">
       <span class="ai-auth-kicker">PSEB · NED AI Engineering Bootcamp</span>
       <h3>Sign in to Slide AI Tutor</h3>
-      <p>Ask slide-aware questions, track your revision, explore the 13-module guide, and join live class polls.</p>
+      <p>Use your LMS Trainee ID. Chat history saves in this browser by default. You can turn it off in History.</p>
     </div>
     <div class="ai-auth-card">
-      <div class="ai-auth-tabs" role="tablist" aria-label="Sign-in method">
+${localControls ? `      <div class="ai-auth-tabs" role="tablist" aria-label="Sign-in method">
         <button id="aiModeRosterBtn" type="button" aria-pressed="true">Student ID</button>
         <button id="aiModePinBtn" type="button" aria-pressed="false">Guest PIN</button>
-      </div>
+      </div>` : ""}
       <div id="aiRosterMode">
         <label class="ai-auth-label" for="aiTraineeInput">LMS Trainee ID</label>
         <div class="ai-pin-row">
@@ -297,14 +300,14 @@ ${sections}
           <button id="aiSignInBtn" type="submit" class="ai-primary">Sign in</button>
         </div>
       </div>
-      <div id="aiPinMode" hidden>
+${localControls ? `      <div id="aiPinMode" hidden>
         <label class="ai-auth-label" for="aiPinGateInput">Temporary Class PIN</label>
         <div class="ai-pin-row">
           <input id="aiPinGateInput" type="password" placeholder="Enter Class PIN" autocomplete="off" />
           <button id="aiUnlockBtn" type="submit" class="ai-primary">Unlock</button>
         </div>
       </div>
-      <div id="aiAuthFeedback" class="ai-auth-feedback" role="alert" aria-live="polite" hidden></div>
+` : ""}      <div id="aiAuthFeedback" class="ai-auth-feedback" role="alert" aria-live="polite" hidden></div>
     </div>
     <div class="ai-auth-highlights">
       <div><strong>Slide-aware</strong><span>Explains the exact slide on screen</span></div>
@@ -313,7 +316,7 @@ ${sections}
     </div>
   </form>
   <div class="ai-status-strip">
-    <button id="aiIdentityChip" type="button" class="ai-identity" title="Click to sign in with Trainee ID or Guest PIN">Not signed in</button>
+    <button id="aiIdentityChip" type="button" class="ai-identity" title="Sign in with your LMS Trainee ID">Not signed in</button>
     <div class="ai-quota-wrap">
       <div class="ai-quota-primary">
         <span id="aiQuotaBadge" class="ai-quota" title="Your remaining daily allowance. Shared free capacity may run out sooner.">200 / 200 left</span>
@@ -353,7 +356,7 @@ ${sections}
     <div class="ai-row ai-row-bot">
       <span class="ai-avatar ai-avatar-bot" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><path d="M6 8h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"/><path d="M9 13h.01"/><path d="M15 13h.01"/></svg></span>
       <div class="ai-row-content">
-        <div class="ai-msg ai-bot">Ask about any bootcamp topic. Keep personal information out of chat. For additional free models, see Settings (18+ in Pakistan).</div>
+        <div class="ai-msg ai-bot">Ask about any bootcamp topic. Keep personal information out of chat.</div>
       </div>
     </div>
   </div>

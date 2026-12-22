@@ -550,7 +550,12 @@ function appendAiMessage(role: "user" | "bot" | "error", text: string): HTMLElem
   return div;
 }
 
+// Production does not ship the local configuration form. Ignore any old
+// browser override before sending chat, session or revision requests.
+const localConnectionControls = !!aiUrlInput && !!aiPinInput &&
+  (location.protocol === "file:" || ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname));
 function getConfiguredAiUrl(): string {
+  if (!localConnectionControls) return (aiPanel?.dataset.aiUrl ?? "").trim().replace(/\/+$/, "");
   let saved = "";
   try {
     saved = localStorage.getItem(AI_URL_KEY) ?? "";
@@ -562,6 +567,7 @@ function getConfiguredAiUrl(): string {
 }
 
 function getConfiguredAiPin(): string {
+  if (!localConnectionControls) return "";
   try {
     return (localStorage.getItem(AI_PIN_KEY) ?? "").trim();
   } catch {
@@ -619,6 +625,11 @@ function updateSessionStatus(): void {
   const cohort = getStudentCohort();
   const trn = getStudentTrn();
   const pin = getConfiguredAiPin();
+  const training = document.querySelector<HTMLInputElement>("#googleTraining");
+  if (training && !localConnectionControls) {
+    training.disabled = !token;
+    if (!token) training.checked = false;
+  }
   const pinExpiry = lastPinExpiresAt ? formatShortLocalTime(lastPinExpiresAt) : "";
 
   if (aiSessionRow && aiSessionStatus) {
@@ -650,12 +661,12 @@ function updateSessionStatus(): void {
       aiIdentityChip.textContent = authEnforcedByServer ? "Not signed in" : "Sign in / PIN";
       aiIdentityChip.classList.remove("signed-in");
       aiIdentityChip.title = authEnforcedByServer
-        ? "Sign in with your LMS Trainee ID or Guest PIN"
+        ? "Sign in with your LMS Trainee ID"
         : "Hide sign-in form";
     } else {
-      aiIdentityChip.textContent = "Open access";
+      aiIdentityChip.textContent = localConnectionControls ? "Open access" : "Not signed in";
       aiIdentityChip.classList.remove("signed-in");
-      aiIdentityChip.title = "Click to sign in with Trainee ID or Guest PIN";
+      aiIdentityChip.title = "Click to sign in with your LMS Trainee ID";
     }
   }
 }
@@ -827,7 +838,7 @@ function clearAuthFeedback(): void {
 }
 
 function showAuthGate(show: boolean, mode?: "roster" | "pin"): void {
-  if (mode) authGateMode = mode;
+  if (mode) authGateMode = localConnectionControls ? mode : "roster";
   if (aiAuthGate) aiAuthGate.hidden = !show;
   aiPanel?.classList.toggle("auth-locked", show && authEnforcedByServer);
   if (!show) clearAuthFeedback();
@@ -962,8 +973,12 @@ function toggleAiPanel(force?: boolean): void {
     resetMetaTimer = setInterval(() => updateResetMeta(lastResetIso), 60_000);
     if (aiUrlInput && !aiUrlInput.value) aiUrlInput.value = getConfiguredAiUrl();
     if (aiPinInput && !aiPinInput.value) aiPinInput.value = getConfiguredAiPin();
-    void syncAiQuota();
-    if (!aiPanel.classList.contains("view-learning") && !aiPanel.classList.contains("view-history")) {
+    if (!localConnectionControls && !getStudentToken()) {
+      authEnforcedByServer = true;
+      showAuthGate(true, "roster");
+      aiTraineeInput?.focus();
+    } else void syncAiQuota();
+    if (!authEnforcedByServer && !aiPanel.classList.contains("view-learning") && !aiPanel.classList.contains("view-history")) {
       aiInput?.focus();
     }
   } else {
@@ -1653,6 +1668,7 @@ async function askSlideAi(question: string, isRetry = false,ctx=getActiveSlideCo
     if(epoch!==conversation||token!==getStudentToken()){stopThinking();return;}
     if (res.status === 401 && (data.authRequired || data.rosterRequired || data.pinRequired)) {
       stopThinking();
+      authEnforcedByServer = true;
       clearInvalidAuthState(data.reason);
       const nextMode: "roster" | "pin" =
         (pin && data.pinRequired) || (data.rosterRequired === false && data.pinRequired)
@@ -1917,7 +1933,7 @@ aiIdentityChip?.addEventListener("click", () => {
     if (aiSettings) aiSettings.hidden = !aiSettings.hidden;
     return;
   }
-  const show = aiAuthGate ? aiAuthGate.hidden === true : true;
+  const show = authEnforcedByServer || (aiAuthGate ? aiAuthGate.hidden === true : true);
   showAuthGate(show, authGateMode);
   if (show) {
     if (authGateMode === "pin") aiPinGateInput?.focus();
@@ -1928,6 +1944,7 @@ document.getElementById("aiSettingsBtn")?.addEventListener("click", () => {
   if (aiSettings) aiSettings.hidden = !aiSettings.hidden;
 });
 document.getElementById("aiSaveSettings")?.addEventListener("click", () => {
+  if (!localConnectionControls) return;
   const previousUrl=getConfiguredAiUrl();
   try {
     localStorage.setItem(AI_URL_KEY, (aiUrlInput?.value ?? "").trim());
@@ -2038,6 +2055,7 @@ aiAuthGate?.addEventListener("submit", async (event) => {
     return;
   }
 
+  if (!localConnectionControls) return;
   const pin = (aiPinGateInput?.value ?? "").trim();
   if (!pin) {
     setAuthFeedback("Enter the temporary Guest or Instructor PIN first.", "error", aiPinGateInput);
