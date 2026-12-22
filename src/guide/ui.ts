@@ -381,7 +381,6 @@ export function installGuide(box: HTMLElement, host: Actions) {
     const topics = fold(box, "Concepts and playgrounds", "guide-accordion");
     for (const c of concepts) btn(topics, c.title, () => detail(c));
     link(topics, "ML playground · 57 lessons", "../playground/ml/index.html");
-    link(topics, "Deep learning playground", "../playground/dl/index.html");
     const about = fold(
       box,
       "About the bootcamp · Teaching team",
