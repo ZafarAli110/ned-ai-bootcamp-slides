@@ -8,6 +8,7 @@
     "bun": ">=1.4.4"
   },
   "scripts": {
+    "guest-pin": "bun run worker/scripts/mint-pin.ts",
     "build": "bun src/build.ts",
     "build:all": "bun scripts/build-all.ts",
     "check": "bun src/build.ts && bun src/check.ts",

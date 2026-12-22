@@ -1,3 +1,4 @@
+import { edaGuide } from "#business-logic/policies/eda.policy";
 import { catchUp } from "#business-logic/policies/catch-up.policy";
 import {
   miniCoach,
@@ -122,7 +123,9 @@ export class AskTutorCommandHandler implements IAskTutorCommandHandler {
     const plan = catchUp(request.question, request.context);
     if (plan) return plan;
     const resolved = resolveConversation(request);
-    const guidance = miniCoach(resolved.project, request.question);
+    const guidance =
+      edaGuide(request.question, resolved.topic) ??
+      miniCoach(resolved.project, request.question);
     if (guidance) return guidance;
     const effectiveStudentKey = access.effectiveStudentKey;
     const allowGoogle =

@@ -1,14 +1,6 @@
 #!/usr/bin/env bun
-/**
- * Local CLI helper to mint, list, or prune short-lived guest/testing PINs
- * against the deployed Tutor Worker without printing ADMIN_TOKEN.
- *
- * Usage:
- *   ADMIN_TOKEN=... bun run worker/scripts/mint-pin.ts --hours 4 --label "Guest test"
- *   ADMIN_TOKEN=... bun run worker/scripts/mint-pin.ts --hours 2 --one-time --count 3
- *   ADMIN_TOKEN=... bun run worker/scripts/mint-pin.ts --list
- *   ADMIN_TOKEN=... bun run worker/scripts/mint-pin.ts --prune
- */
+// Authenticate every request. Never embed an admin key in a deck or the repo.
+import { execFileSync } from "node:child_process";
 
 const DEFAULT_TUTOR_URL = "https://ned-ai-slides-tutor.zafarali110.workers.dev";
 
@@ -82,7 +74,7 @@ function parseArgs(argv: string[]): ParsedArgs {
 function printUsageAndExit(code: number): never {
   console.log(
     [
-      "Usage: ADMIN_TOKEN=... bun run scripts/mint-pin.ts [options]",
+      "Usage: bun run guest-pin [options]",
       "Options:",
       "  --hours <1..12>   Expiry duration in hours (default: 12)",
       "  --one-time         Bind each PIN to a single browser device",
@@ -91,7 +83,7 @@ function printUsageAndExit(code: number): never {
       "  --pin <code>       Optional custom PIN value (forces count=1)",
       "  --url <workerUrl>  Override Worker base URL",
       "  --list             List active and expired PIN hashes",
-      "  --prune            Delete expired PINs from storage",
+      "  --prune            Delete expired PINs (requires full administrator)",
     ].join("\n"),
   );
   process.exit(code);
@@ -99,12 +91,34 @@ function printUsageAndExit(code: number): never {
 
 async function main(): Promise<void> {
   const args = parseArgs(process.argv.slice(2));
-  const adminToken = (process.env.ADMIN_TOKEN ?? "").trim();
-  if (!adminToken) {
-    console.error("Error: Set ADMIN_TOKEN in your environment first.");
-    printUsageAndExit(1);
+  let adminToken = process.env.ADMIN_TOKEN?.trim() || "";
+  if (args.url === DEFAULT_TUTOR_URL && args.mode !== "prune") {
+    adminToken = process.env.PIN_ADMIN_TOKEN?.trim() || adminToken;
+    if (!adminToken && process.platform === "darwin") {
+      try {
+        adminToken = execFileSync(
+          "/usr/bin/security",
+          [
+            "find-generic-password",
+            "-s",
+            "ned-ai-slides.guest-pin",
+            "-a",
+            "issuer",
+            "-w",
+          ],
+          { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] },
+        ).trim();
+      } catch {
+        /* No local credential, or Keychain access denied. */
+      }
+    }
   }
-
+  if (!adminToken) {
+    console.error(
+      "No administrator credential. Use the instructor Mac or set a private PIN_ADMIN_TOKEN for the production issuer.",
+    );
+    process.exit(1);
+  }
   const headers: Record<string, string> = {
     "X-Admin-Token": adminToken,
   };
@@ -112,6 +126,7 @@ async function main(): Promise<void> {
   if (args.mode === "list") {
     const res = await fetch(`${args.url}/admin/pins`, {
       method: "GET",
+      redirect: "error",
       headers,
     });
     const body = await res.text();
@@ -126,6 +141,7 @@ async function main(): Promise<void> {
   if (args.mode === "prune") {
     const res = await fetch(`${args.url}/admin/pins`, {
       method: "DELETE",
+      redirect: "error",
       headers,
     });
     const body = await res.text();
@@ -144,8 +160,9 @@ async function main(): Promise<void> {
     label: args.label,
     pin: args.pin,
   };
-  const res = await fetch(`${args.url}/admin/pins`, {
+  const res = await fetch(`${args.url}/admin/pin`, {
     method: "POST",
+    redirect: "error",
     headers: {
       ...headers,
       "Content-Type": "application/json",
@@ -169,7 +186,7 @@ async function main(): Promise<void> {
   }
 
   console.log(
-    `Minted ${body.pins.length} PIN(s) | ${body.oneTime ? "one-time (single device)" : "shared"} | label: ${body.label ?? ""} | expires: ${body.expiresAtIso ?? ""}`,
+    `Minted ${body.pins.length} PIN(s) | ${body.oneTime ? "one-time (single device)" : "shared"} | label: ${body.label ?? ""} | expires: ${body.expiresAtIso ? new Date(body.expiresAtIso).toLocaleString("en-PK", { timeZone: "Asia/Karachi" }) + " PKT" : ""}`,
   );
   for (const code of body.pins) {
     console.log(`  ${code}`);

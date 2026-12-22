@@ -332,3 +332,34 @@ test("guest PIN expires exactly 12 hours after issuance, even if used just befor
     db.close();
   }
 });
+test("PIN issuer can mint and list but cannot change the roster or open access", async () => {
+  const { binding, db } = makeSqliteDoBinding();
+  const env = baseEnv({
+    PIN_ADMIN_TOKEN: "issuer",
+    ADMIN_TOKEN: "full-admin",
+    TUTOR_GATE: binding,
+  });
+  const call = (path: string, method: string, key = "issuer") =>
+    worker.fetch(
+      new Request("https://tutor.example.com/admin/" + path, {
+        method,
+        headers: { "X-Admin-Token": key, "Content-Type": "application/json" },
+        body:
+          method === "GET"
+            ? undefined
+            : JSON.stringify(method === "DELETE" ? { openAccess: true } : {}),
+      }),
+      env,
+      makeCtx(),
+    );
+  try {
+    expect((await call("pin", "POST", "")).status).toBe(401);
+    expect((await call("pin", "POST", "wrong")).status).toBe(401);
+    expect((await call("pin", "POST")).status).toBe(200);
+    expect((await call("pins", "GET")).status).toBe(200);
+    expect((await call("roster", "GET")).status).toBe(401);
+    expect((await call("pins", "DELETE")).status).toBe(401);
+  } finally {
+    db.close();
+  }
+});

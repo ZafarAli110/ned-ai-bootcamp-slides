@@ -530,3 +530,50 @@ test("late joiners get only the missed lessons and a manageable next step", asyn
     db.close();
   }
 });
+
+import { tutorActions } from "../../../../../src/tutor-actions";
+test("EDA follow-ups keep the delivery example on an unrelated slide until This slide", async () => {
+  const { binding, db } = makeSqliteDoBinding();
+  const env = {
+    TUTOR_GATE: binding,
+    AI: {
+      run: async () => {
+        throw new Error("unnecessary model call");
+      },
+    },
+  };
+  try {
+    const question = "What is EDA?";
+    const first = await ask(env, "eda-user", question);
+    expect(first.answer).toContain("37 minutes");
+    expect(first.answer).toContain("25 minutes");
+    let context = `Topic: ${first.topic}\nQuestion: ${question}\nAnswer: ${first.answer}`;
+    for (const action of Object.values(tutorActions)) {
+      const next = await ask(env, "eda-user", action, context);
+      expect(next.topic).toBe(first.topic);
+      expect(next.answer).toContain("90");
+      expect(next.answer).not.toContain("FastAPI");
+      expect(next.quota).toBeNull();
+      context +=
+        "\n" +
+        `Topic: ${next.topic}\nQuestion: ${action}\nAnswer: ${next.answer}`;
+    }
+    expect(
+      resolveConversation({
+        ...slide,
+        question: "Explain this slide simply for a complete beginner.",
+        context: "",
+      }).related,
+    ).toBe(true);
+    expect(
+      resolveConversation({
+        ...slide,
+        question: tutorActions.Steps,
+        context:
+          "Topic: Neural networks\nQuestion: What are neural networks?\nAnswer: A network learns weights.",
+      }).topic,
+    ).toBe("Neural networks");
+  } finally {
+    db.close();
+  }
+});

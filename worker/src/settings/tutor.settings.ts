@@ -39,6 +39,7 @@ export interface Env {
   CF_AIG_TOKEN?: string;
   CLASS_PIN?: string;
   ADMIN_TOKEN?: string;
+  PIN_ADMIN_TOKEN?: string;
   ROSTER_SECRET?: string;
   TAVILY_API_KEY?: string;
   GOOGLE_FREE_PROJECT_CONFIRMED?: string;

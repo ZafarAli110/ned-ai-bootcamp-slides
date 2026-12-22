@@ -297,17 +297,20 @@ export function createServiceContainer(
     settings.rosterSigningSecret,
     settings.durableObjectBound,
   );
+  // A PIN issuer can mint and inspect PINs. Roster operations, changes
+  // to access policy and signing student sessions use separate credentials.
+  const issuer = env.PIN_ADMIN_TOKEN?.trim() || settings.adminToken;
   const mintPinsHandler = new MintPinsCommandHandler(
     pinStore,
     crypto,
     clock,
-    settings.adminToken,
+    issuer,
     settings.durableObjectBound,
   );
   const listPinsHandler = new ListPinsQueryHandler(
     pinStore,
     crypto,
-    settings.adminToken,
+    issuer,
     settings.durableObjectBound,
   );
   const revokePinsHandler = new RevokePinsCommandHandler(

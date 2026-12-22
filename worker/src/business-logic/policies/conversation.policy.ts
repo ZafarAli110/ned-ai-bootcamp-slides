@@ -1,4 +1,5 @@
-import { projectContext } from "./project.policy";
+import { tutorAction } from "../../../../src/tutor-actions";
+import { projectContext, projectName } from "./project.policy";
 import type { TutorAskRequestDto } from "#dto/tutor/tutor-ask-request.dto";
 import type { RepoMatch } from "#business-logic-abstractions/rest-clients/repo-retriever.interface";
 import type { IAiProviderSlot } from "#business-logic-abstractions/rest-clients/ai-provider.interface";
@@ -45,7 +46,9 @@ export function resolveConversation(input: TutorAskRequestDto) {
     .map((m) => m[1]!.trim())
     .toReversed();
   const last = history.find((line) => !isFollowup(line)) ?? history[0];
-  const followup = !!last && !slide && !correction && isFollowup(q);
+  const action = tutorAction(q);
+  const followup =
+    !!last && !slide && !correction && (!!action || isFollowup(q));
   const latestPair = input.context?.split(/\n(?=Topic:|Question:)/).slice(-2);
   const previousTopic = latestPair
     ?.find((line) => line.startsWith("Topic: "))
@@ -54,7 +57,9 @@ export function resolveConversation(input: TutorAskRequestDto) {
   const anchor = previousTopic || (last && (corrected(last) ?? last));
   const project = slide
     ? undefined
-    : projectContext(correction || q, anchor ?? "", input.deckTitle);
+    : action && anchor
+      ? projectName(anchor)
+      : projectContext(correction || q, anchor ?? "", input.deckTitle);
   const topic = project || correction || (followup ? anchor : undefined);
   const related =
     slide ||

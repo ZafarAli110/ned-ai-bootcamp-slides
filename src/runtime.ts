@@ -1,3 +1,4 @@
+import {tutorActions} from "./tutor-actions";
 import {escapeAiHtml, formatAiReply, formatInlineAi} from "./chat-format";
 // agent-slides runtime: runs in the browser, inlined into the built deck by src/build.ts (its types are stripped).
 // Navigation, reveal steps, speaker notes, the shortcut bar, and shrinking an overfull slide a little to fit.
@@ -2022,7 +2023,13 @@ aiAuthGate?.addEventListener("submit", async (event) => {
   }
 });
 document.querySelectorAll<HTMLButtonElement>("[data-ai-preset]").forEach((btn) => {
-  btn.addEventListener("click", () => void askSlideAi(btn.dataset.aiPreset ?? "",false,getActiveSlideContext(),"",true));
+  btn.addEventListener("click", () => {
+    const action = btn.dataset.follow as keyof typeof tutorActions | undefined;
+    const context = action ? recent() : "";
+    // Only explicit slide or project requests should discard the active topic.
+    const question = action && context ? tutorActions[action] : btn.dataset.aiPreset;
+    if (question) void askSlideAi(question,false,getActiveSlideContext(),context,true);
+  });
 });
 aiForm?.addEventListener("submit", (event) => {
   event.preventDefault();
