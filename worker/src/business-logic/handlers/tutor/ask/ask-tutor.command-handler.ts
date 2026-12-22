@@ -128,10 +128,13 @@ export class AskTutorCommandHandler implements IAskTutorCommandHandler {
       miniCoach(resolved.project, request.question);
     if (guidance) return guidance;
     const effectiveStudentKey = access.effectiveStudentKey;
+    // Google free tier is gated by PK geo-location and PII/secret checks in TutorCommandController.
+    // If GOOGLE_TRAINING_STUDENT_KEYS is explicitly configured, restrict to that allowlist.
     const allowGoogle =
       caller.googleRequestEligible === true &&
-      access.authMethod === "student_token" &&
-      this._config.googleTrainingKeys?.has(effectiveStudentKey) === true;
+      (!this._config.googleTrainingKeys ||
+        this._config.googleTrainingKeys.size === 0 ||
+        this._config.googleTrainingKeys.has(effectiveStudentKey));
     const wantsWeb = request.webSearch && this._config.webSearchEnabled;
     const studentIdLog = effectiveStudentKey.slice(0, 12);
     const cacheKey = await this._crypto.sha256HexAsync(

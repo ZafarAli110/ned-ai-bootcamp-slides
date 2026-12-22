@@ -307,7 +307,7 @@ test("a named new subject and an explicit slide request override the last topic"
   ).not.toContain("leakage");
 });
 
-test("The legacy Google checkbox cannot grant access, even from Pakistan", async () => {
+test("Google free tier requires Pakistan cf.country and no PII, ignoring the legacy checkbox", async () => {
   const saved = globalThis.fetch;
   const env: Env = {
     TUTOR_GATE: makeSqliteDoBinding().binding,
@@ -350,12 +350,12 @@ test("The legacy Google checkbox cannot grant access, even from Pakistan", async
     }) as unknown as typeof fetch;
     expect(await send(undefined, true)).toBe("cloudflare");
     expect(await send("GB", true)).toBe("cloudflare");
-    expect(await send("PK", false)).toBe("cloudflare");
+    expect(await send("PK", false)).toBe("google");
     expect(await send("PK", true, "Contact me at test@example.org")).toBe(
       "cloudflare",
     );
-    expect(await send("PK", true)).toBe("cloudflare");
-    expect(calls).toBe(0);
+    expect(await send("PK", true)).toBe("google");
+    expect(calls).toBe(2);
   } finally {
     globalThis.fetch = saved;
   }
