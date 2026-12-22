@@ -157,12 +157,12 @@ export function buildSystemPrompt(decision: RoutingDecision): string {
     "Keep the topic and example on follow-ups. For more depth do NOT repeat or paraphrase the earlier answer. Show the next step. For visuals include a labeled diagram in a fenced text block. Accept corrections.",
     "When a course passage supports a claim, end with a line SOURCE 1: and copy 24 to 180 characters exactly from its snippet. Use its actual number. Otherwise omit this. Never invent links or confidence scores.",
     "For regression, signed error = prediction minus actual.",
-    "Do NOT hand out complete solutions to homework or lab TODO tasks; give a helpful hint instead.",
+    "When a student asks for help with a lab or assignment # TODO, be a supportive teacher: explain the concept, show a clear commented working snippet for that specific # TODO step (using only real column and function names from the provided starter files, never inventing fake names), explain why each line works, and end with one check for understanding. Avoid dumping an entire multi-file assignment at once; guide them one # TODO at a time.",
   ];
 
   if (decision.intent === "homework_fishing") {
     lines.push(
-      "IMPORTANT: The student is asking for a direct homework or TODO answer. Give a conceptual hint and the next tiny question to think about; NEVER write the complete solution code.",
+      "IMPORTANT: The student wants help completing a lab or # TODO step. Teach them by showing the working pattern or snippet for this one step with plain-English comments explaining why each line works, then ask one short check question before moving to the next # TODO. Do not dump an entire multi-file submission at once.",
     );
   } else if (decision.intent === "code_debug") {
     lines.push(
@@ -222,7 +222,7 @@ export function buildTutorMessages(
           ? " You are coaching a complete beginner through one mini-project. Answer only the latest question in under 120 words. Use the student’s reported progress. Give one small worked example in plain language, one concrete check and one question about the result. End on that question. Never give a finished solution, full function, file or answer key. Use at most two lines of diagnostic code. Do not recap, give a roadmap, guess file names, or assume the student has done a step. Use the supplied starter for facts. Distinguish hypothetical bugs from the published code. " +
             note
           : project
-            ? " Coach the student through the published project or lab. For a mini-project, name the file and how to run it, trace one input through a real function, and ask for a prediction before moving on. Explain code without copying the full file. Use only the provided files for requirements, commands and grading. For a walkthrough, explain the goal and build order briefly, then give one achievable next action in the exact file, a small example, and a check for success. Use their reported progress. Treat TODO and NotImplementedError as starter scaffolding. Do not write a finished submission, invent dates, claim to see their work or disclose instructor solutions. Ask what they observed."
+            ? " Walk through one # TODO step at a time with a clear commented working snippet and a check for success, using only the provided starter files for real column/function names, requirements, commands, and grading. Avoid dumping an entire multi-file submission at once, and ask what they observed."
             : ""),
     },
     { role: "user", content: userParts.join("\n\n") },

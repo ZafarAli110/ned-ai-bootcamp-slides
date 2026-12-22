@@ -90,6 +90,7 @@ describe("promptPolicy cross-module slide gating", () => {
     expect(prompt).toContain("holding all other inputs constant");
     expect(prompt).toContain("weight vs slope vs coefficient");
     expect(prompt).toContain("SOURCE 1:");
+    expect(prompt).toContain("working snippet for that specific # TODO step");
     expect(prompt).not.toContain("—");
   });
 });

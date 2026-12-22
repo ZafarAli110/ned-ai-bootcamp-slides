@@ -365,7 +365,7 @@ ${localControls ? `    <label>Worker URL <input id="aiUrlInput" type="url" place
         <button id="olderNext" type="button">Next</button>
       </nav>
       <p>Saving is on by default in this browser only. Keeps the latest 30 chats. Turn off on shared devices.</p>
-      <details><summary>How chat privacy works</summary><p>Our server does not store your conversation history. The tutor sends your question and recent context for processing. Only standard slide prompts can reuse a shared answer. Anyone using this browser profile may be able to read saved chats, even after sign-out.</p></details>
+      <details><summary>How chat privacy works</summary><p>Our server does not store your conversation history. Saved chats are encrypted in this browser and locked behind your sign-in. The tutor sends your question and recent context for processing, and only standard slide prompts can reuse a shared answer. On shared lab computers, sign out when you finish or turn off Save on this device.</p></details>
     </div>
     <div id="historyDetail" hidden>
       <div class="savedHead"><button id="backToChats" type="button">‹ Saved chats</button><button id="deleteChat" type="button">Delete chat</button></div>

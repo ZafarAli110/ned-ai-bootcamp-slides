@@ -191,14 +191,20 @@ try {
     await page.getByText(/Course guide · 0 AI tokens/).waitFor();
     assert.equal(calls.includes("/ask"), false);
     assert.match(await page.locator("#contextSize").innerText(), /1 turn/);
-    assert.equal(
-      await page.evaluate(() =>
-        Object.keys(localStorage).some((k) =>
-          k.startsWith("ned-tutor-history"),
-        ),
+    await page.waitForFunction(() =>
+      Object.keys(localStorage).some(
+        (k) => k.startsWith("ned-tutor-history-v1:") && !k.endsWith(":opt"),
       ),
-      true,
     );
+    const storedRaw = await page.evaluate(() => {
+      const k = Object.keys(localStorage).find(
+        (name) =>
+          name.startsWith("ned-tutor-history-v1:") && !name.endsWith(":opt"),
+      );
+      return k ? (localStorage.getItem(k) ?? "") : "";
+    });
+    assert.ok(storedRaw.startsWith("enc-v1:"), "saved chat must be encrypted");
+    assert.equal(storedRaw.includes("What is R2?"), false);
     await click("History");
     assert.equal(await page.isChecked("#saveChats"), true);
     await click("Chat");

@@ -970,47 +970,158 @@ function historyKey() {
     JSON.stringify([getConfiguredAiUrl(), getStudentCohort(), getStudentTrn()])
   );
 }
-function readChats(): SavedChat[] {
+const HISTORY_ENC_PREFIX = "enc-v1:";
+const HISTORY_ENC_SALT = new TextEncoder().encode("ned-tutor-history-aes-v1");
+let cachedHistoryKey: CryptoKey | null = null;
+let cachedHistoryKeyId = "";
+let historyQueue: Promise<void> = Promise.resolve();
+
+function bytesToBase64(bytes: Uint8Array): string {
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 1) {
+    binary += String.fromCharCode(bytes[i]!);
+  }
+  return btoa(binary);
+}
+
+function base64ToBytes(b64: string): Uint8Array {
+  const binary = atob(b64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes;
+}
+
+async function getHistoryCryptoKey(keyId: string): Promise<CryptoKey | null> {
+  if (!crypto?.subtle) return null;
+  if (cachedHistoryKey && cachedHistoryKeyId === keyId) {
+    return cachedHistoryKey;
+  }
+  const secretMaterial = `${getStudentTrn()}|${getStudentCohort()}|${getConfiguredAiUrl()}`;
+  const baseKey = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secretMaterial),
+    "PBKDF2",
+    false,
+    ["deriveKey"],
+  );
+  const derived = await crypto.subtle.deriveKey(
+    {
+      name: "PBKDF2",
+      salt: HISTORY_ENC_SALT,
+      iterations: 100_000,
+      hash: "SHA-256",
+    },
+    baseKey,
+    { name: "AES-GCM", length: 256 },
+    false,
+    ["encrypt", "decrypt"],
+  );
+  cachedHistoryKey = derived;
+  cachedHistoryKeyId = keyId;
+  return derived;
+}
+
+function clearHistoryCryptoKey(): void {
+  cachedHistoryKey = null;
+  cachedHistoryKeyId = "";
+}
+
+function filterValidChats(raw: unknown): SavedChat[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter(
+      (c) =>
+        c &&
+        typeof c.id === "string" &&
+        typeof c.deck === "string" &&
+        Number.isFinite(c.at) &&
+        Array.isArray(c.turns) &&
+        c.turns.length > 0 &&
+        c.turns.length <= 500 &&
+        c.turns.every(
+          (t: TutorTurn) =>
+            typeof t?.slide === "string" &&
+            typeof t.question === "string" &&
+            typeof t.answer === "string",
+        ),
+    )
+    .slice(0, 30);
+}
+
+async function encryptChats(
+  chats: SavedChat[],
+  keyId: string,
+): Promise<string> {
+  const payload = JSON.stringify(chats.slice(0, 30));
+  const cryptoKey = await getHistoryCryptoKey(keyId);
+  if (!cryptoKey) return payload;
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ciphertext = await crypto.subtle.encrypt(
+    { name: "AES-GCM", iv },
+    cryptoKey,
+    new TextEncoder().encode(payload),
+  );
+  return `${HISTORY_ENC_PREFIX}${bytesToBase64(iv)}:${bytesToBase64(new Uint8Array(ciphertext))}`;
+}
+
+async function decryptChats(raw: string, keyId: string): Promise<SavedChat[]> {
+  if (!raw) return [];
+  if (raw.startsWith("[")) {
+    return filterValidChats(JSON.parse(raw));
+  }
+  if (!raw.startsWith(HISTORY_ENC_PREFIX)) return [];
+  const rest = raw.slice(HISTORY_ENC_PREFIX.length);
+  const sep = rest.indexOf(":");
+  if (sep <= 0) return [];
+  const cryptoKey = await getHistoryCryptoKey(keyId);
+  if (!cryptoKey) return [];
+  const iv = base64ToBytes(rest.slice(0, sep));
+  const cipher = base64ToBytes(rest.slice(sep + 1));
+  const plainBuf = await crypto.subtle.decrypt(
+    { name: "AES-GCM", iv: iv as BufferSource },
+    cryptoKey,
+    cipher as BufferSource,
+  );
+  const parsed = JSON.parse(new TextDecoder().decode(plainBuf));
+  return filterValidChats(parsed);
+}
+
+async function readChatsAsync(key = historyKey()): Promise<SavedChat[]> {
   try {
-    const key = historyKey();
     if (!key) return [];
-    const data = JSON.parse(localStorage.getItem(key) ?? "[]");
-    if (!Array.isArray(data)) return [];
-    return data
-      .filter(
-        (c) =>
-          c &&
-          typeof c.id === "string" &&
-          typeof c.deck === "string" &&
-          Number.isFinite(c.at) &&
-          Array.isArray(c.turns) &&
-          c.turns.length > 0 &&
-          c.turns.length <= 500 &&
-          c.turns.every(
-            (t: TutorTurn) =>
-              typeof t?.slide === "string" &&
-              typeof t.question === "string" &&
-              typeof t.answer === "string",
-          ),
-      )
-      .slice(0, 30);
+    const raw = localStorage.getItem(key) ?? "";
+    if (!raw) return [];
+    return await decryptChats(raw, key);
   } catch {
     return [];
   }
 }
-function writeChats(chats: SavedChat[]) {
-  const key = historyKey();
+
+async function writeChatsAsync(
+  chats: SavedChat[],
+  key = historyKey(),
+): Promise<void> {
   if (!key) return;
   try {
-    if (chats.length)
-      localStorage.setItem(key, JSON.stringify(chats.slice(0, 30)));
-    else localStorage.removeItem(key);
+    if (chats.length) {
+      const encoded = await encryptChats(chats, key);
+      localStorage.setItem(key, encoded);
+    } else {
+      localStorage.removeItem(key);
+    }
   } catch {
     notice.textContent =
       "Could not update local history. Check this browser’s storage settings.";
   }
 }
-function saveCurrent() {
+
+function enqueueHistoryTask(task: () => Promise<void>): void {
+  historyQueue = historyQueue.then(task, task);
+}
+
+function saveCurrent(): void {
   const key = historyKey();
   if (!saveChats.checked || !key || saveFrom >= historyTurns.length) return;
   try {
@@ -1018,15 +1129,21 @@ function saveCurrent() {
   } catch {
     return;
   }
-  const chat = {
+  const chat: SavedChat = {
     id: chatId,
     title: chatTitle(historyTurns[saveFrom]!),
     deck: document.title,
     at: Date.now(),
     turns: historyTurns.slice(saveFrom).slice(-500),
   };
-  writeChats([chat, ...readChats().filter((c) => c.id !== chatId)]);
-  if (!historyView.hidden) renderHistory(selectedChat);
+  enqueueHistoryTask(async () => {
+    const existing = await readChatsAsync(key);
+    await writeChatsAsync(
+      [chat, ...existing.filter((c) => c.id !== chat.id)],
+      key,
+    );
+    if (!historyView.hidden) await renderHistoryAsync(selectedChat);
+  });
 }
 const previousPage = document.querySelector<HTMLButtonElement>("#olderBack")!;
 const nextPage = document.querySelector<HTMLButtonElement>("#olderNext")!;
@@ -1039,8 +1156,13 @@ nextPage.onclick = () => {
   renderHistory();
 };
 document.getElementById("backToChats")!.onclick = () => renderHistory();
-function renderHistory(id = "") {
-  const chats = readChats();
+function renderHistory(id = ""): void {
+  enqueueHistoryTask(async () => {
+    await renderHistoryAsync(id);
+  });
+}
+async function renderHistoryAsync(id = ""): Promise<void> {
+  const chats = await readChatsAsync();
   const selected = chats.find((c) => c.id === id);
   selectedChat = selected?.id ?? "";
   historyView.scrollTop = 0;
@@ -1185,8 +1307,16 @@ function deleteSaved(all: boolean) {
     saveFrom = historyTurns.length;
     chatId = makeChatId();
   }
-  writeChats(all ? [] : readChats().filter((c) => c.id !== selectedChat));
-  renderHistory();
+  const key = historyKey();
+  const targetId = selectedChat;
+  enqueueHistoryTask(async () => {
+    const existing = await readChatsAsync(key);
+    await writeChatsAsync(
+      all ? [] : existing.filter((c) => c.id !== targetId),
+      key,
+    );
+    await renderHistoryAsync();
+  });
 }
 document.getElementById("showChat")!.onclick = () => switchTutorView(false);
 document.getElementById("showHistory")!.onclick = () => switchTutorView(true);
@@ -1893,6 +2023,7 @@ aiModePinBtn?.addEventListener("click", () => {
   aiPinGateInput?.focus();
 });
 aiSignOutBtn?.addEventListener("click", () => {
+  clearHistoryCryptoKey();
   clearGuest();
   clearStudentSession();
   aiMessages?.replaceChildren();

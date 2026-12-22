@@ -66,12 +66,13 @@ describe("providerCascadePolicy", () => {
       ),
     ).toEqual([]);
   });
-  test("homework_fishing injects strict Socratic hint guardrail", () => {
+  test("homework_fishing injects guided step-by-step TODO teaching prompt", () => {
     const prompt = buildSystemPrompt({
       tier: "medium",
       intent: "homework_fishing",
       source: "granite_micro",
     });
-    expect(prompt).toContain("NEVER write the complete solution code");
+    expect(prompt).toContain("one step with plain-English comments");
+    expect(prompt).toContain("Do not dump an entire multi-file submission");
   });
 });
