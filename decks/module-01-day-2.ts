@@ -420,10 +420,10 @@ export const slides: Slide[] = [
     columns: ["Method", "Endpoint", "Purpose", "Status codes"],
     rows: [
       ["`GET`", "`/todos`", "List todos (optional `?status=open`)", "`200 OK`"],
-      ["`POST`", "`/todos`", "Create a new todo", "`201 Created`, `422`"],
-      ["`PUT`", "`/todos/{id}`", "**Replace** the entire todo (or `/done`)", "`200 OK`, `404`, `422`"],
+      ["`POST`", "`/todos`", "Create a task", "`201 Created`, `422`"],
+      ["`PUT`", "`/todos/{id}`", "**Replace** the entire task (or `/done`)", "`200 OK`, `404`, `422`"],
       ["`PATCH`", "`/todos/{id}`", "**Partial update** (only changed fields)", "`200 OK`, `404`, `422`"],
-      ["`DELETE`", "`/todos/{id}`", "Delete a todo by path ID", "`204 No Content`, `404`"],
+      ["`DELETE`", "`/todos/{id}`", "Delete a task by ID", "`204 No Content`, `404`"],
     ],
     takeaway: "`PUT` = full replacement (idempotent), `PATCH` = partial update. `200/201` = success, `404` = not found, `422` = validation failed.",
     notes: [
@@ -527,7 +527,7 @@ export const slides: Slide[] = [
       "    # find matching item, update fields, or raise 404:",
       '    raise HTTPException(status_code=404, detail="Not found")',
     ],
-    callout: "Inside `week1/day2/`, start with `uvicorn todo_pydantic_api:app --app-dir 03_fastapi --reload` and test `201`, `422`, and `404` right inside `http://127.0.0.1:8000/docs`.",
+    callout: "From `week1/day2/` run `uvicorn todo_pydantic_api:app --app-dir 03_fastapi --reload`. Test the API at `/docs`.",
     notes: [
       "**Say:** Keep storage in a plain Python list for now so we focus 100% on REST routes, status codes, and Pydantic before adding SQL.",
       "**Next:** Exercise: write `pytest` + `TestClient` tests for these endpoints.",

@@ -1,0 +1,1039 @@
+[
+  [
+    {
+      "title": "Python Environment, Syntax, Variables & Data Types",
+      "goal": "Set up a Python workspace. Run a script. Explain variables and common data types. Use input/output and operators.",
+      "topics": [
+        "Python in AI engineering: scripts, APIs, data workflows",
+        "Environment setup: Python, VS Code/Jupyter/Colab. Run a .py file",
+        "Syntax, indentation, comments, naming conventions",
+        "Variables and types: str, int, float, bool, None. type()",
+        "Type conversion and common conversion errors",
+        "Arithmetic, comparison, and logical operators",
+        "input(), print(), f-strings, formatted output",
+        "Syntax errors vs runtime errors. Read a traceback",
+        "Basic project/file organization"
+      ],
+      "practice": "Write a simple profile/registration script, then a unit converter or expense calculator. Predict outputs before running code. Demonstrate at least two common errors and how to fix them.",
+      "evidence": "Python script runs successfully. Student can explain its variables, input, output, and one error they fixed."
+    },
+    {
+      "title": "Control Flow, Collections, Functions & Problem Decomposition",
+      "goal": "Use conditions, loops, lists and dictionaries. Write functions that break a problem into manageable steps.",
+      "topics": [
+        "Boolean expressions. If/elif/else",
+        "for/while loops, range(), break/continue. Avoid infinite loops",
+        "Lists, tuples, dictionaries, sets: use cases and common methods",
+        "Indexing, slicing, membership tests, iteration",
+        "List/dictionary comprehensions",
+        "Functions: parameters, arguments, return values, scope",
+        "Problem decomposition: input → processing → output",
+        "Input validation and edge cases"
+      ],
+      "practice": "Build a menu-driven contact or task tracker in stages: add an item, list items, search, and quit. First implement it in one block, then refactor into functions. Explain why each data structure was selected.",
+      "evidence": "Program supports add/list/search operations. Functions have clear names and return values. Basic invalid inputs are handled."
+    },
+    {
+      "title": "Files, Exceptions, Modules, OOP & Maintainable Code",
+      "goal": "Persist simple data in files. Handle expected failures. Organize code into reusable modules and basic classes.",
+      "topics": [
+        "File paths: relative/absolute. Pathlib",
+        "Read/write text and CSV files. Basic persistence",
+        "Exceptions: try/except/else/finally. Catch specific errors",
+        "Modules, imports, and project folder structure",
+        "OOP: classes, objects, attributes, methods, __init__",
+        "Composition vs inheritance. When a class is useful",
+        "Docstrings, type hints, naming, small functions, separation of concerns",
+        "Virtual environments and dependency installation",
+        "Configuration and secrets: don't hard-code or commit keys/passwords"
+      ],
+      "practice": "Refactor the task tracker into functions or a simple class, save records to CSV/JSON, and handle missing or malformed files. Show a clear separation between data, logic, and user interaction.",
+      "evidence": "Multi-file or clearly modular program. Saved data survives restart. Expected file errors are handled. Code includes basic docstrings/type hints."
+    },
+    {
+      "title": "Git/GitHub, Testing, HTTP/JSON, FastAPI & SQL Foundations",
+      "goal": "Use basic version control and tests. Explain HTTP/JSON. Build a simple API endpoint and persist records in SQLite.",
+      "topics": [
+        "Git: repository, working tree, staging, commit, status/log/diff",
+        "Branches, merge conflicts, .gitignore, README",
+        "GitHub: push, feature branch, pull request, code review",
+        "Testing with pytest: test functions, assertions, arrange-act-assert",
+        "Normal cases, edge cases, invalid input",
+        "Debugging: tracebacks, breakpoints, reproducing bugs",
+        "HTTP client/server. Request/response lifecycle",
+        "HTTP methods, status codes, headers, query/path parameters",
+        "JSON. REST API concepts",
+        "FastAPI routes, Pydantic validation, automatic API docs",
+        "SQL: tables, primary keys, SELECT/INSERT/UPDATE/DELETE, WHERE",
+        "Parameterized queries and SQL injection prevention",
+        "SQLite integration. Environment variables and secret handling",
+        "FastAPI routes and Pydantic request/response models",
+        "Streamlit forms, tables and API calls"
+      ],
+      "practice": "Demonstrate a small Ticket or Knowledge Record API. Create endpoints to list and add records, validate request bodies, store data in SQLite, and write a few pytest tests. Push code to GitHub and show the README and API docs.",
+      "evidence": "Repository has meaningful commits, README/setup steps, at least two endpoints, SQLite persistence, request validation, and a few passing tests."
+    },
+    {
+      "title": "Week 1 Integration Project: Mini Task/Ticket Tracker API",
+      "goal": "Combine Python fundamentals, functions/classes, file or database persistence, Git, API basics, and tests in one small application.",
+      "topics": [],
+      "practice": "",
+      "evidence": "GitHub repo. Working FastAPI API. Streamlit UI for viewing/creating/updating tasks. SQLite persistence. At least three tests. README and demo. Suggested rubric: functionality 30%. Code structure/readability 20%. Tests/validation 20%. Git/README 15%. Explanation/demo 15%."
+    }
+  ],
+  [
+    {
+      "title": "Data Workflow Foundations, NumPy & Pandas",
+      "goal": "Load tabular data. Inspect DataFrames. Select, filter and transform columns. Use NumPy and Pandas for common data tasks.",
+      "topics": [
+        "Data analysis vs data engineering: roles and workflow",
+        "Structured data: rows, columns, schema, data types",
+        "NumPy arrays, shapes, indexing and vectorized operations",
+        "Pandas Series and DataFrames",
+        "Read CSV and JSON. Inspect head(), info(), describe()",
+        "Select columns and rows with loc/iloc",
+        "Filtering, sorting, derived columns",
+        "Data types and type conversion",
+        "Reproducible notebooks and clear code cells"
+      ],
+      "practice": "Load a public or prepared CSV into Pandas. Inspect its shape and schema. Filter records. Create a derived column. Compare a loop-based calculation with a vectorized operation.",
+      "evidence": "Notebook or Python script loads a dataset, performs at least three transformations, and explains the resulting rows and columns."
+    },
+    {
+      "title": "Data Cleaning, Quality & Validation",
+      "goal": "Identify missing, duplicate, inconsistent and invalid data. Apply cleaning rules. Validate assumptions and document data-quality decisions.",
+      "topics": [
+        "Common data-quality issues: missing, duplicate, inconsistent values",
+        "Missing-value inspection and handling",
+        "Duplicate detection and removal",
+        "String cleanup: whitespace, casing, categories",
+        "Date parsing and numeric conversion",
+        "Outlier detection: IQR and domain rules",
+        "Data validation: ranges, allowed values, required fields",
+        "Pandas isna(), dropna(), fillna(), duplicated(), astype()",
+        "Before/after row counts and cleaning logs",
+        "Avoid silent data loss. Explain assumptions"
+      ],
+      "practice": "Profile a messy dataset for quality issues, define cleaning rules, clean the data, and report how many records were changed or removed.",
+      "evidence": "A cleaned dataset plus a brief quality report showing issues found, actions taken, and remaining limitations."
+    },
+    {
+      "title": "Exploratory Data Analysis & Visualization",
+      "goal": "Summarize distributions and relationships. Choose appropriate charts. Communicate findings while distinguishing evidence from assumptions.",
+      "topics": [
+        "Questions-first EDA and hypothesis framing",
+        "Descriptive statistics: mean, median, quantiles, standard deviation",
+        "Grouping and aggregation with groupby()",
+        "Value counts and cross-tabulation",
+        "Correlation: interpretation and limitations",
+        "Histograms, bar charts, scatter plots, box plots, line charts",
+        "Chart selection, labels, titles and readable scales",
+        "Matplotlib and Seaborn basics",
+        "Avoid misleading axes and unsupported causal claims",
+        "Turn observations into concise, evidence-based findings"
+      ],
+      "practice": "Conduct a guided EDA on the class dataset. Produce three different chart types and write three findings supported by specific values or patterns.",
+      "evidence": "EDA notebook with summary statistics, at least three appropriate visualizations, and three evidence-based findings."
+    },
+    {
+      "title": "SQL for Analysis, Data Joins & Simple Pipelines",
+      "goal": "Query and aggregate data with SQL. Join related tables. Move data between CSV/Pandas and SQLite. Structure a repeatable data-preparation workflow.",
+      "topics": [
+        "Relational tables, primary keys and foreign keys",
+        "SELECT, WHERE, ORDER BY, LIMIT",
+        "GROUP BY, aggregate functions, HAVING",
+        "INNER JOIN and LEFT JOIN",
+        "NULL handling and common join mistakes",
+        "SQLite from Python. Parameterized queries",
+        "Read SQL results into Pandas and write cleaned outputs",
+        "ETL/ELT concepts: extract, transform, load",
+        "Reusable pipeline steps and configuration",
+        "Logging, file paths, data lineage and reproducibility"
+      ],
+      "practice": "Use two related tables (e.g., customers and orders). Query aggregates and joins in SQLite. Load results into Pandas. Save a cleaned analytical output with a repeatable script.",
+      "evidence": "Working SQL queries with a join and aggregation. A Python workflow that reads data, transforms it, and writes a clean output."
+    },
+    {
+      "title": "Project: Reproducible Data Quality & Insights Pipeline",
+      "goal": "Build a small end-to-end pipeline that loads raw data, validates and cleans it, produces analysis outputs, and documents the workflow.",
+      "topics": [],
+      "practice": "",
+      "evidence": "GitHub repository. Runnable cleaning/analysis pipeline. Raw and cleaned data kept separate. Quality report. Three charts. Streamlit dashboard with filters. README. Short demo. Suggested rubric: correctness and reproducibility 25%. Cleaning and validation 20%. Analysis/visualization 20%. Dashboard usability 15%. Code/documentation 10%. Explanation/demo 10%."
+    }
+  ],
+  [
+    {
+      "title": "Machine Learning Workflow & Data Preparation",
+      "goal": "Explain the ML workflow. Distinguish supervised and unsupervised learning. Prepare a dataset and establish a baseline.",
+      "topics": [
+        "AI, ML and deep learning: relationship and use cases",
+        "Problem framing: features, target, prediction task",
+        "Supervised vs unsupervised learning",
+        "Tabular data and feature/label separation",
+        "Train, validation and test splits",
+        "Data leakage and why splits matter",
+        "Preprocessing numerical and categorical features",
+        "Baseline models and simple heuristics",
+        "Scikit-learn estimators, transformers and pipelines"
+      ],
+      "practice": "Frame a practical prediction problem. Load a tabular dataset. Inspect target balance. Build a train/test split and a simple baseline. Discuss leakage examples.",
+      "evidence": "Problem statement. Dataset description. Train/test split. Baseline metric. Short note describing possible leakage risks."
+    },
+    {
+      "title": "Regression, Classification & Model Evaluation",
+      "goal": "Train common regression and classification models. Choose appropriate metrics. Interpret results without overclaiming.",
+      "topics": [
+        "Linear and logistic regression",
+        "Decision trees and random forests",
+        "Classification vs regression metrics",
+        "Accuracy, precision, recall, F1 and confusion matrix",
+        "MAE, MSE/RMSE and R²",
+        "Class imbalance and metric choice",
+        "Cross-validation concepts",
+        "Overfitting, underfitting and generalization",
+        "Compare against baseline. Error analysis"
+      ],
+      "practice": "Train two or more models on the same split. Compare suitable metrics. Inspect a confusion matrix or residuals. Explain the trade-offs of the chosen metric.",
+      "evidence": "Notebook with at least two trained models, baseline comparison, appropriate evaluation metrics, and a brief error analysis."
+    },
+    {
+      "title": "Feature Engineering, Clustering & Model Improvement",
+      "goal": "Create useful features. Build preprocessing pipelines. Explore clustering. Tune a model while preserving a valid evaluation process.",
+      "topics": [
+        "Missing values and categorical encoding",
+        "Scaling and normalization",
+        "Feature selection and domain-informed features",
+        "ColumnTransformer and Pipeline",
+        "K-means clustering and use cases",
+        "Choosing k and interpreting clusters cautiously",
+        "Hyperparameter tuning with GridSearchCV/RandomizedSearchCV",
+        "Cross-validation and reproducibility",
+        "Feature importance and interpretability caveats",
+        "Model persistence with joblib"
+      ],
+      "practice": "Build a preprocessing pipeline. Compare a baseline model with a tuned version. Run a small clustering exercise and describe what clusters can and cannot mean.",
+      "evidence": "Reproducible preprocessing/model pipeline. One model comparison or tuning experiment. Optional clustering output with a cautious interpretation."
+    },
+    {
+      "title": "ML Practice: Reproducibility, Responsible Use & Inference",
+      "goal": "Package a trained model for repeatable inference. Communicate model limitations. Recognize fairness, privacy and deployment considerations.",
+      "topics": [
+        "Reproducible random seeds and experiment records",
+        "Save/load pipelines and model artifacts",
+        "Batch inference on new records",
+        "Input schema and validation",
+        "Data drift vs model performance drift (intro)",
+        "Bias, fairness and representativeness",
+        "Privacy and sensitive data handling",
+        "Explainability and limits of feature importance",
+        "Model cards / concise model documentation",
+        "When a model is not the right solution"
+      ],
+      "practice": "Save a complete scikit-learn pipeline. Load it in a fresh session. Run predictions on unseen rows. Write a short model card with intended use, metric, limitations and risks.",
+      "evidence": "Saved model pipeline. Repeatable inference script/notebook. Short model card covering intended use, evaluation, limitations and responsible-use concerns."
+    },
+    {
+      "title": "Project: End-to-End Tabular ML Baseline",
+      "goal": "Build a reproducible machine-learning workflow from problem framing through preprocessing, model comparison, evaluation and documented inference.",
+      "topics": [],
+      "practice": "",
+      "evidence": "GitHub repository. Runnable notebook/script. Saved pipeline. Evaluation summary. Inference example. Streamlit prediction/results UI. README/model card. Suggested rubric: problem framing and data handling 20%. Pipeline and reproducibility 20%. Evaluation and error analysis 20%. App integration/usability 15%. Code/documentation 10%. Responsible-use discussion and demo 15%."
+    }
+  ],
+  [
+    {
+      "title": "Neural Networks & PyTorch Foundations",
+      "goal": "Explain neural-network components and training. Build and train a small neural network with PyTorch.",
+      "topics": [
+        "Tensors, shapes, dtypes and device basics",
+        "Neurons, layers, weights, biases and activations",
+        "Forward pass and loss function",
+        "Gradient descent and backpropagation intuition",
+        "Learning rate, batch size and epochs",
+        "PyTorch tensors and autograd",
+        "nn.Module, loss functions and optimizers",
+        "Dataset/DataLoader and training loop",
+        "Train/validation split and learning curves",
+        "CPU vs GPU. Reproducible seeds"
+      ],
+      "practice": "Implement a small MLP for a classification or regression task. Plot training/validation loss. Discuss what happens when the learning rate or model size changes.",
+      "evidence": "Runnable PyTorch training script/notebook. Loss curve. Baseline metric. Brief explanation of model architecture and training settings."
+    },
+    {
+      "title": "Deep Learning Training & Generalization",
+      "goal": "Improve training stability. Diagnose overfitting. Apply regularization and select a suitable validation strategy.",
+      "topics": [
+        "Training vs validation loss and metrics",
+        "Underfitting and overfitting",
+        "Learning rate and optimizer choices",
+        "SGD and Adam/AdamW overview",
+        "Regularization: weight decay and dropout",
+        "Early stopping and checkpointing",
+        "Batch normalization concept",
+        "Class imbalance and augmentation basics",
+        "Learning-rate scheduling",
+        "Experiment tracking and reproducibility"
+      ],
+      "practice": "Run a controlled experiment changing one setting at a time. Compare training and validation curves. Demonstrate early stopping or checkpoint saving.",
+      "evidence": "Experiment table with baseline and improved run. Plotted learning curves. Saved best checkpoint. Short interpretation of generalization."
+    },
+    {
+      "title": "CNNs, Transfer Learning & Pretrained Models",
+      "goal": "Describe convolutional networks. Use a pretrained vision model. Adapt a pretrained backbone for a small supervised task.",
+      "topics": [
+        "Image tensors, channels, normalization and batching",
+        "Convolution, filters, stride, padding and pooling",
+        "CNN feature hierarchies",
+        "Data augmentation and image preprocessing",
+        "Transfer learning vs training from scratch",
+        "Frozen backbone vs fine-tuning",
+        "Pretrained model weights and inference transforms",
+        "Validation and class-wise evaluation",
+        "GPU memory and batch-size trade-offs",
+        "Dataset licensing and image privacy"
+      ],
+      "practice": "Use a pretrained CNN on sample images. Fine-tune or freeze a backbone for a small dataset. Compare against a simple baseline and inspect class-wise results.",
+      "evidence": "Transfer-learning notebook/script. Evaluation metrics. Example predictions. Short note on data limitations and model choice."
+    },
+    {
+      "title": "Attention, Transformers & Model Inference",
+      "goal": "Explain the high-level transformer architecture. Use a pretrained model for inference. Distinguish foundational deep learning from later LLM application engineering.",
+      "topics": [
+        "Embeddings and positional information",
+        "Attention intuition: queries, keys and values",
+        "Self-attention and multi-head attention concepts",
+        "Transformer encoder/decoder at a high level",
+        "Tokenization and sequence length",
+        "Pretrained models and inference workflows",
+        "Model input/output shapes and batching",
+        "GPU/latency/memory trade-offs",
+        "Evaluation examples and failure cases",
+        "Bridge to LLMs: next-token prediction concept",
+        "Serving inference with a FastAPI endpoint (intro)",
+        "Streamlit interface for model inputs and predictions"
+      ],
+      "practice": "Run inference with a small pretrained transformer or vision transformer where compute allows. Inspect inputs, outputs and a few failure cases.",
+      "evidence": "Pretrained-model inference demo. Short architecture diagram or explanation. Documented examples of successful and failed predictions."
+    },
+    {
+      "title": "Project: Small Deep Learning Model or Transfer-Learning Demo",
+      "goal": "Complete a small, reproducible deep-learning experiment with a clear baseline, controlled training, evaluation, saved artifacts and documented limitations.",
+      "topics": [],
+      "practice": "",
+      "evidence": "Runnable notebook/repository. Saved checkpoint. Learning curve. Evaluation summary. Inference examples. Streamlit demo UI. README. Suggested rubric: data/split and baseline 20%. Model/training correctness 20%. Evaluation and error analysis 20%. App integration/usability 15%. Reproducibility/documentation 10%. Explanation/demo 15%."
+    }
+  ],
+  [
+    {
+      "title": "LLM Fundamentals & Model Access",
+      "goal": "Explain how LLMs generate text. Compare hosted and open models at a practical level. Make a basic model API call and inspect its behavior.",
+      "topics": [
+        "Generative AI vs traditional ML",
+        "LLMs and next-token prediction intuition",
+        "Tokens, context windows and token limits",
+        "System, user and assistant messages",
+        "Hosted models vs open-weight models",
+        "Model selection: quality, latency, cost and privacy",
+        "API keys and environment variables",
+        "Basic chat-completion/request-response flow",
+        "Temperature and output-length controls",
+        "Common failure modes: hallucination and stale knowledge",
+        "Intro to Microsoft/Azure AI Foundry model catalog and deployments",
+        "LangChain overview: chat model wrappers, prompt templates and output parsers"
+      ],
+      "practice": "Call a hosted model through an API or SDK. Vary one generation setting. Compare outputs and latency. Estimate token/cost implications. Show an Azure AI Foundry model workflow where access is available.",
+      "evidence": "Working minimal model call. Environment-based secret configuration. Short model-choice note describing quality, latency, cost and privacy trade-offs."
+    },
+    {
+      "title": "Prompt Engineering & Reliable Instructions",
+      "goal": "Design clear prompts. Use examples and constraints. Iterate systematically and recognize when prompting alone is insufficient.",
+      "topics": [
+        "Prompt anatomy: role, task, context, constraints and format",
+        "Zero-shot and few-shot prompting",
+        "Clear instructions and delimiters",
+        "Examples and counterexamples",
+        "Decomposition of multi-step tasks",
+        "Grounding the model in supplied context",
+        "Prompt injection basics and untrusted input",
+        "Refusal boundaries and safe completion",
+        "Prompt versioning and test cases",
+        "Compare prompts using a fixed evaluation set",
+        "LangChain prompt templates and reusable prompt chains"
+      ],
+      "practice": "Build a small prompt test set. Compare two prompt versions against the same inputs. Score outputs for correctness, completeness, format adherence and safety.",
+      "evidence": "Versioned prompt. Small input/output test set. Comparison table showing what improved, what failed and remaining limitations."
+    },
+    {
+      "title": "Structured Outputs, Tool-Friendly Data & Embeddings",
+      "goal": "Generate and validate structured JSON. Understand embeddings and similarity at a conceptual and practical level. Prepare model outputs for application code.",
+      "topics": [
+        "JSON mode and schema-constrained outputs where supported",
+        "Pydantic models and field validation",
+        "Parse errors, retries and graceful failure",
+        "Classification, extraction and summarization patterns",
+        "Embeddings: semantic representation intuition",
+        "Similarity search and cosine similarity concept",
+        "When embeddings help vs keyword matching",
+        "Output validation and deterministic post-processing",
+        "Separate model text from trusted application logic",
+        "Brief preview of embeddings as preparation for RAG",
+        "LangChain output parsers and structured-output integration"
+      ],
+      "practice": "Build an information-extraction task that returns validated JSON. Deliberately test malformed/incomplete output. Optionally embed a few short texts and compare nearest neighbors.",
+      "evidence": "Validated structured response schema. Robust parsing/validation path. Small test set with expected fields and failure handling."
+    },
+    {
+      "title": "LLM Application Patterns, Evaluation & Serving",
+      "goal": "Build a small LLM application layer. Evaluate outputs with repeatable tests. Expose functionality through FastAPI and a Streamlit interface.",
+      "topics": [
+        "LLM application flow: input, prompt, model, validation, response",
+        "Reusable service functions and configuration",
+        "Model API errors, timeouts and rate limits",
+        "Retry/backoff basics and user-friendly errors",
+        "Evaluation dimensions: correctness, relevance, format and safety",
+        "Golden test cases and regression checks",
+        "Logging without exposing secrets or sensitive prompts",
+        "FastAPI routes and Pydantic request/response models",
+        "Streamlit forms, result views and API calls",
+        "Azure AI Foundry endpoint/configuration concepts",
+        "Cost, latency, privacy and human-review considerations",
+        "LangChain runnable/chain composition basics",
+        "Keep provider calls configurable. Avoid coupling business logic to one model vendor"
+      ],
+      "practice": "Create a FastAPI endpoint that calls an LLM service and validates the response. Build a small Streamlit client that calls the endpoint. Run a few regression test cases. • Demonstrate a minimal LangChain pipeline: prompt template → chat model → validated output",
+      "evidence": "Running API and Streamlit UI. Documented test cases. Validated structured output. Basic error handling. Configuration instructions without committed secrets."
+    },
+    {
+      "title": "Project: LLM-Powered Structured Assistant",
+      "goal": "Deliver a small, testable LLM application with a user interface, API layer, validated outputs, evaluation examples and documented limitations.",
+      "topics": [],
+      "practice": "",
+      "evidence": "GitHub repository. Working FastAPI backend. Streamlit UI. Schema-validated outputs. Five or more test cases. README and demo. Suggested rubric: functionality and output quality 25%. Validation/error handling 20%. Evaluation/testing 20%. API/UI integration 15%. Code/security/documentation 10%. Explanation and limitations 10%. LangChain use is assessed on clarity and usefulness, not on using a framework for its own sake."
+    }
+  ],
+  [
+    {
+      "title": "RAG Architecture & Document Ingestion",
+      "goal": "Explain RAG components and build a simple ingestion workflow from source documents to searchable chunks.",
+      "topics": [
+        "Why RAG: grounding, freshness and source attribution",
+        "RAG architecture: ingestion, indexing, retrieval, generation",
+        "Supported document formats and parsing considerations",
+        "Text cleaning and metadata extraction",
+        "Chunk size, overlap and semantic boundaries",
+        "Metadata design and document identifiers",
+        "Embedding models and vector representations",
+        "Vector stores vs keyword indexes",
+        "Data privacy, access controls and source permissions",
+        "Intro to Azure AI Search / Azure retrieval options where available"
+      ],
+      "practice": "Ingest a small set of PDF/text/Markdown files. Clean and chunk content. Attach source metadata. Compare two chunking strategies and inspect the resulting chunks.",
+      "evidence": "Document ingestion script/notebook. Chunk samples with metadata. Short explanation of chunking decisions and ingestion limitations."
+    },
+    {
+      "title": "Embeddings, Vector Search & Hybrid Retrieval",
+      "goal": "Create embeddings, index chunks and retrieve relevant evidence using vector and keyword/hybrid search.",
+      "topics": [
+        "Embedding model inputs and outputs",
+        "Cosine similarity and nearest-neighbor intuition",
+        "Vector indexes and metadata filters",
+        "Keyword/BM25 search basics",
+        "Dense vs sparse retrieval",
+        "Hybrid search and score fusion concepts",
+        "Top-k retrieval and filtering",
+        "Query rewriting and multi-query retrieval (intro)",
+        "Retrieval latency, cost and index updates",
+        "LangChain retrievers and vector-store integrations"
+      ],
+      "practice": "Index the document chunks. Test several user questions. Compare keyword and vector retrieval. Inspect relevant and irrelevant chunks. Try metadata filtering.",
+      "evidence": "Searchable document index. Retrieval function. Sample query-to-source results. Brief comparison of retrieval approaches."
+    },
+    {
+      "title": "RAG Generation, Citations & Evaluation",
+      "goal": "Connect retrieval to an LLM. Generate grounded answers with source citations. Evaluate retrieval and answer quality with repeatable test cases.",
+      "topics": [
+        "Retrieval-augmented generation pipeline",
+        "Prompting with retrieved context",
+        "Source citations and traceability",
+        "Context limits and context assembly",
+        "No-answer behavior when evidence is insufficient",
+        "Groundedness, relevance, completeness and citation correctness",
+        "Retrieval metrics: precision/recall at k and MRR (intro)",
+        "Answer-level evaluation and human review",
+        "Failure analysis: wrong chunk, missing source, hallucination",
+        "Prompt injection in retrieved documents"
+      ],
+      "practice": "Build a question-answering RAG chain. Require answers to cite source filenames/page or section. Test answerable and unanswerable questions. Record retrieval and answer failures.",
+      "evidence": "Working RAG pipeline. Answers with source citations. Evaluation set and a short error analysis covering retrieval and generation."
+    },
+    {
+      "title": "RAG App Integration, Reliability & Azure Options",
+      "goal": "Package a document-grounded assistant behind an API and UI. Handle ingestion/query errors. Understand production considerations and Azure-aligned options.",
+      "topics": [
+        "Separate ingestion and query-time flows",
+        "FastAPI endpoints for ingest/query",
+        "Streamlit chat/document interface",
+        "Conversation history limits and follow-up questions",
+        "File upload validation and safe parsing",
+        "Caching, timeouts, retries and rate limits",
+        "Logging retrieval traces without leaking sensitive content",
+        "Access control and tenant/document isolation concepts",
+        "Basic RAG regression tests",
+        "Azure AI Search, model deployment and configuration concepts",
+        "Configuration and secrets via environment variables"
+      ],
+      "practice": "Expose /ask and, if time permits, /health endpoints with FastAPI. Build a Streamlit UI for asking questions and showing citations. Demonstrate errors for unsupported or empty files.",
+      "evidence": "Runnable FastAPI + Streamlit RAG application. Cited answers. Basic tests. Setup instructions. Notes on security and deployment options."
+    },
+    {
+      "title": "Project: Document-Grounded Knowledge Assistant",
+      "goal": "Build an end-to-end RAG application that answers questions from a supplied document collection and shows evidence for its answers.",
+      "topics": [],
+      "practice": "",
+      "evidence": "GitHub repo. Reproducible ingestion/indexing. FastAPI backend. Streamlit UI with citations. Eight or more test questions. Evaluation/error analysis. README. Suggested rubric: ingestion/indexing 20%. Retrieval quality 20%. Grounded answers/citations/abstention 25%. API/UI integration 15%. Evaluation/testing 10%. Documentation/demo 10%."
+    }
+  ],
+  [
+    {
+      "title": "Agentic AI Foundations & Workflow Design",
+      "goal": "Distinguish an agent from a fixed LLM chain. Design bounded workflows with explicit goals, state, tools and stopping conditions.",
+      "topics": [
+        "LLM chain vs workflow vs agent",
+        "Agent loop: observe, decide, act, verify",
+        "Goals, state, context and stopping criteria",
+        "Tool calling/function calling concepts",
+        "Structured tool schemas and argument validation",
+        "Planning and task decomposition",
+        "Deterministic steps vs model-driven decisions",
+        "Human-in-the-loop checkpoints",
+        "Agent evaluation and trace inspection",
+        "Risks: loops, tool misuse and prompt injection"
+      ],
+      "practice": "Build a tiny tool-using workflow with two safe tools (e.g., calculator and local FAQ lookup). Inspect tool calls and define explicit step/time limits.",
+      "evidence": "Workflow diagram. Tool schemas. Sample traces. Written stopping rules and safety boundaries."
+    },
+    {
+      "title": "Agent Tools, State & LangGraph Orchestration",
+      "goal": "Connect validated tools to a stateful graph. Implement routing, checkpoints and bounded execution for a reliable agent workflow.",
+      "topics": [
+        "LangGraph purpose: explicit stateful workflows for agents",
+        "State schema and typed state updates",
+        "Nodes, edges and conditional routing",
+        "Tool nodes and tool-result handling",
+        "Cycles, termination conditions and max-step limits",
+        "Checkpointing and resumable execution",
+        "Short-term state vs persistent memory",
+        "Retry policies, idempotency and tool failures",
+        "Human-in-the-loop approval checkpoints",
+        "Debugging graph execution and inspecting traces"
+      ],
+      "practice": "Build a small LangGraph workflow with a tool node, conditional routing, a maximum-iteration guard and one human-confirmation checkpoint. Trigger a tool failure and show the fallback path.",
+      "evidence": "Runnable LangGraph prototype. State schema. Workflow diagram or trace. Bounded termination and error-handling demonstration."
+    },
+    {
+      "title": "Multi-Step Agents, Retrieval & Multi-Agent Trade-offs",
+      "goal": "Compose a multi-step agentic workflow. Connect retrieval or domain tools. Judge when a single agent is preferable to multi-agent complexity.",
+      "topics": [
+        "LangGraph multi-step workflow patterns",
+        "Planner/executor pattern and task decomposition",
+        "Tool selection and routing",
+        "Retrieval as a bounded agent tool (reuse Module 6)",
+        "Specialist roles and handoff concepts",
+        "Multi-agent patterns and coordination costs",
+        "Shared vs isolated state",
+        "Guardrails, tool allowlists and least privilege",
+        "Loop detection and budget limits",
+        "Agent trace evaluation and failure taxonomy",
+        "When to use a graph vs a simpler chain or single-agent loop",
+        "When not to use multi-agent architecture"
+      ],
+      "practice": "Build a bounded research workflow with LangGraph: retrieve from a local knowledge base, summarize evidence and return a structured result. Compare it with a simpler chain and explain the trade-offs.",
+      "evidence": "Multi-step LangGraph workflow with structured output. Trace of tool use. Short architecture comparison and limitations."
+    },
+    {
+      "title": "Agent Reliability, Evaluation & API/UI Integration",
+      "goal": "Test agent behavior, constrain tool access and expose an agent workflow through FastAPI and Streamlit with observable execution.",
+      "topics": [
+        "Task success and step-level evaluation",
+        "Golden tasks and regression testing",
+        "Tool-call correctness and argument validation",
+        "Timeouts, retries and max-step budgets",
+        "Human approval for sensitive actions",
+        "Logging traces while protecting private data",
+        "Prompt injection through tools/documents",
+        "FastAPI endpoints for agent tasks/status",
+        "Streamlit interface for task input and trace/result display",
+        "Azure agent/service concepts aligned to current available tooling",
+        "Deployment and operational limits"
+      ],
+      "practice": "Expose a bounded agent workflow through FastAPI. Build a Streamlit UI showing final answer and a concise tool trace. Test timeout, tool failure and refusal/fallback behavior.",
+      "evidence": "Working agent API/UI. Task test set. Trace examples. Documented tool permissions, limits and fallback behavior."
+    },
+    {
+      "title": "Project: Bounded Tool-Using AI Agent",
+      "goal": "Build an observable, bounded agent that uses approved tools to complete a defined task and handles failure safely.",
+      "topics": [],
+      "practice": "",
+      "evidence": "GitHub repo. Runnable agent/workflow. LangGraph state/graph or equivalent documented orchestration. Documented tool schemas and limits. FastAPI backend. Streamlit UI. Six or more test tasks. Trace samples. README and demo. Suggested rubric: task success 20%. Tool design/validation 20%. Reliability and guardrails 25%. API/UI integration 15%. Evaluation/testing 10%. Documentation/demo 10%."
+    }
+  ],
+  [
+    {
+      "title": "Backend Architecture for AI Applications",
+      "goal": "Design a maintainable backend for an AI application and separate API routes, business logic, model/retrieval services and data access.",
+      "topics": [
+        "HTTP, REST and request/response lifecycle review",
+        "FastAPI app structure and routing",
+        "Pydantic schemas and validation",
+        "Service layer vs route handlers",
+        "Dependency injection basics",
+        "Configuration and environment variables",
+        "Async vs sync calls and I/O-bound work",
+        "Error handling and consistent responses",
+        "Logging, request IDs and useful diagnostics",
+        "API docs with OpenAPI/Swagger"
+      ],
+      "practice": "Refactor a single-file prototype into routers, schemas and service modules. Add validation, health endpoint and consistent error responses.",
+      "evidence": "FastAPI project structure. Validated endpoints. API documentation. README with local run instructions."
+    },
+    {
+      "title": "Persistence, Background Work & File Handling",
+      "goal": "Persist application data. Handle uploads safely. Understand when to use background tasks or queues for longer AI operations.",
+      "topics": [
+        "SQLAlchemy/SQLModel or lightweight repository pattern",
+        "SQLite/PostgreSQL concepts and migrations overview",
+        "CRUD operations and parameterized queries",
+        "File upload validation, size/type limits and safe paths",
+        "BackgroundTasks and job-status patterns",
+        "Long-running task status: queued/running/complete/failed",
+        "Idempotency and duplicate request handling",
+        "Timeouts and cancellation concepts",
+        "Secrets and sensitive-data handling",
+        "Data retention and cleanup"
+      ],
+      "practice": "Add persistent job/task records to the FastAPI service. Implement an upload endpoint with type/size validation. Return a job ID and status for a simulated long-running task.",
+      "evidence": "Persistent CRUD flow. Validated upload endpoint or simulated background job. Tests for valid and invalid requests."
+    },
+    {
+      "title": "Authentication, Testing & API Reliability",
+      "goal": "Test API behavior. Apply basic authentication/authorization patterns. Improve reliability through timeouts, rate limits and structured errors.",
+      "topics": [
+        "pytest and FastAPI TestClient",
+        "Unit vs integration tests",
+        "Mocking model providers and external services",
+        "API keys vs user authentication concepts",
+        "OAuth2/JWT overview where appropriate",
+        "Authorization and least privilege",
+        "Rate limiting and request-size limits",
+        "Timeouts, retries and circuit-breaker concepts",
+        "CORS and secure configuration",
+        "Avoid logging secrets, tokens or sensitive prompts"
+      ],
+      "practice": "Write tests for success, validation errors, provider timeout and unauthorized access. Mock the model call so tests run without paid API access.",
+      "evidence": "Automated API tests. Auth/authorization demo or documented mock. Reliability checklist and safe logging example."
+    },
+    {
+      "title": "AI Service Integration & Deployment Readiness",
+      "goal": "Integrate an LLM/RAG/agent component into a backend. Expose health and readiness checks. Prepare a service for containerization and deployment.",
+      "topics": [
+        "Adapter/service wrapper for LLM, RAG or agent logic",
+        "Streaming responses and latency trade-offs",
+        "Health vs readiness endpoints",
+        "Structured logs and request correlation",
+        "Dependency/version management",
+        "Dockerfile and environment configuration",
+        "Secrets at runtime, not in images or source control",
+        "Graceful shutdown and resource limits",
+        "API contract versioning basics",
+        "Deployment checklist and smoke tests"
+      ],
+      "practice": "Wrap a prior module's RAG or agent function behind an API. Add health/readiness endpoints. Build and run a Docker image if time allows. Execute smoke tests.",
+      "evidence": "Runnable AI backend. Health/readiness endpoints. Automated smoke tests. Dockerfile or containerization plan. Deployment notes."
+    },
+    {
+      "title": "Project: Production-Style AI API",
+      "goal": "Deliver a tested backend for an AI feature with validated inputs, persistence where needed, clear errors, logs and deployment-ready configuration.",
+      "topics": [],
+      "practice": "",
+      "evidence": "GitHub repository. Runnable API. OpenAPI docs. Six or more tests. Health endpoint. README. Deployment notes. Suggested rubric: API design/architecture 20%. Correctness/integration 20%. Testing/reliability 20%. Security/configuration 15%. Maintainability/docs 15%. Demo 10%."
+    }
+  ],
+  [
+    {
+      "title": "MLOps/LLMOps Lifecycle & Experiment Tracking",
+      "goal": "Explain the lifecycle from development to production. Track experiments and versions. Distinguish model artifacts from application code.",
+      "topics": [
+        "MLOps vs LLMOps lifecycle",
+        "Reproducibility and environment management",
+        "Experiment parameters, metrics and artifacts",
+        "Dataset, prompt, model and code versioning",
+        "MLflow tracking concepts and practical run logging",
+        "LLM experiment records: prompt/model/configuration",
+        "Model and prompt evaluation sets",
+        "Artifact storage and naming conventions",
+        "Development/staging/production separation",
+        "Model cards and release notes"
+      ],
+      "practice": "Log parameters, metrics and artifacts for a small ML or LLM experiment. Compare two runs and explain what changed.",
+      "evidence": "Experiment log with at least two comparable runs. Artifact/version record. Short reproducibility checklist."
+    },
+    {
+      "title": "Data, Model & LLM Evaluation Pipelines",
+      "goal": "Automate repeatable quality checks. Evaluate ML and LLM outputs against agreed criteria. Use regression tests to prevent silent quality loss.",
+      "topics": [
+        "Data validation and schema checks",
+        "Model metrics vs product-level quality",
+        "LLM evaluation dimensions: correctness, relevance, groundedness, safety",
+        "Golden datasets and regression suites",
+        "Human review and rubric-based evaluation",
+        "Retrieval evaluation for RAG systems",
+        "Agent task success and tool-call correctness",
+        "Thresholds and release gates",
+        "Test data coverage and edge cases",
+        "CI checks for code and evaluation"
+      ],
+      "practice": "Build a small evaluation script that runs a fixed test set and fails when a chosen metric or schema threshold is missed. Include an LLM/RAG example where appropriate.",
+      "evidence": "Automated evaluation script. Fixed test set. Pass/fail threshold. Short failure analysis."
+    },
+    {
+      "title": "Deployment, Monitoring, Drift & Observability",
+      "goal": "Monitor service health and quality. Identify data/model drift concepts. Use logs and metrics to investigate failures and latency.",
+      "topics": [
+        "Service metrics: latency, throughput, errors and availability",
+        "Structured logging and trace/correlation IDs",
+        "Input/data drift vs model/quality drift",
+        "Token usage, model cost and rate limits",
+        "Retrieval/agent traces and failure categories",
+        "Monitoring dashboards and alert thresholds",
+        "Sampling and privacy-aware logging",
+        "Model/provider version changes",
+        "Rollback and incident-response basics",
+        "SLO/SLA concepts and capacity limits"
+      ],
+      "practice": "Instrument a small FastAPI AI endpoint with latency/error logging and token/cost fields where available. Simulate a provider error and inspect the resulting logs.",
+      "evidence": "Instrumented service. Sample logs/metrics. Monitoring plan with thresholds and a failure-response checklist."
+    },
+    {
+      "title": "CI/CD, Containers & Release Management",
+      "goal": "Automate tests and packaging. Prepare a repeatable release process. Use controlled promotion and rollback practices.",
+      "topics": [
+        "CI pipeline stages: lint, test, build, evaluate",
+        "GitHub Actions concepts",
+        "Dependency pinning and vulnerability checks",
+        "Docker image build and runtime configuration",
+        "Secrets in CI/CD settings",
+        "Artifact/image tagging and release versions",
+        "Staging smoke tests and approval gates",
+        "Deployment strategies and rollback",
+        "Database/schema migration awareness",
+        "Release checklist and change log"
+      ],
+      "practice": "Create a simple CI workflow that runs tests and builds a Docker image or validates the package. Show a failing test blocking the release.",
+      "evidence": "Working CI configuration. Automated tests. Build/package step. Documented release and rollback steps."
+    },
+    {
+      "title": "Project: Observable, Evaluated AI Service",
+      "goal": "Create a release-ready workflow for an AI service with evaluation gates, automated tests, useful telemetry and a documented release process.",
+      "topics": [],
+      "practice": "",
+      "evidence": "GitHub repository. Passing CI workflow. Evaluation report. Sample telemetry. Release checklist. Demo of a blocked release or failure. Suggested rubric: evaluation quality 25%. CI/tests 20%. Observability 20%. Reproducibility/versioning 15%. Release/security docs 10%. Demo 10%."
+    }
+  ],
+  [
+    {
+      "title": "Azure Foundations, Identity & Resource Setup",
+      "goal": "Navigate core Azure concepts. Understand resource organization, identity and secrets. Set up a least-privilege development environment.",
+      "topics": [
+        "Azure subscriptions, resource groups and regions",
+        "Azure portal, CLI and resource naming",
+        "Microsoft Entra ID concepts",
+        "Role-based access control (RBAC) and least privilege",
+        "Managed identities vs keys/secrets",
+        "Azure Key Vault concepts",
+        "Environment separation and configuration",
+        "Cost budgets, quotas and cleanup",
+        "Networking basics and private/public access concepts",
+        "AI-103 objective mapping: Azure identity, security and resource configuration (verify current official guide)"
+      ],
+      "practice": "Walk through resource-group setup and inspect access roles. Demonstrate reading configuration from environment variables or Key Vault without exposing secrets.",
+      "evidence": "Azure resource map. Least-privilege access plan. Configuration/secrets checklist. Cost and cleanup plan."
+    },
+    {
+      "title": "Deploy AI Apps & Connect Azure AI Services",
+      "goal": "Deploy an application to an Azure hosting option. Configure service endpoints and credentials safely. Connect an Azure AI service where access permits.",
+      "topics": [
+        "Hosting options: Azure App Service, Container Apps or equivalent",
+        "App settings and environment variables",
+        "Container deployment concepts",
+        "Azure AI Foundry project/model endpoint concepts",
+        "Azure AI Search service/index concepts",
+        "SDK configuration and endpoint selection",
+        "Managed identity where supported",
+        "CORS, networking and allowed origins",
+        "Health checks and deployment logs",
+        "Region/model availability and quota considerations"
+      ],
+      "practice": "Deploy a small FastAPI app or container to an available Azure hosting option. Configure a health endpoint and show application logs. Use a mock/local fallback if subscription access is unavailable.",
+      "evidence": "Accessible deployed endpoint or deployment walkthrough. Health check. Configuration notes. Logs/screenshots or evidence. Teardown instructions."
+    },
+    {
+      "title": "Azure AI Security, Monitoring & Reliability",
+      "goal": "Apply safe configuration and operational practices. Monitor deployed AI services. Identify common quota, authentication and availability failures.",
+      "topics": [
+        "Managed identity and RBAC review",
+        "Key Vault and secret rotation concepts",
+        "Authentication failures and permission debugging",
+        "Quotas, rate limits and retry/backoff",
+        "Azure Monitor and Application Insights concepts",
+        "Logs, metrics, traces and correlation IDs",
+        "Data protection and responsible AI considerations",
+        "Network exposure and endpoint access",
+        "Cost monitoring and resource cleanup",
+        "Incident triage and rollback"
+      ],
+      "practice": "Inspect deployment logs. Diagnose a prepared authentication or quota error. Add a health/readiness endpoint and a basic monitoring or logging configuration.",
+      "evidence": "Troubleshooting notes. Monitoring/logging evidence. Security checklist. Documented rollback and cleanup."
+    },
+    {
+      "title": "AI-103-Aligned Implementation Lab & Exam Mapping",
+      "goal": "Map practical app-development tasks to the current AI-103 objectives. Configure a small Azure AI application and identify knowledge gaps for revision.",
+      "topics": [
+        "Review the current official AI-103 skills measured",
+        "Map project architecture to Azure AI app/agent concepts",
+        "Configure model/service clients and endpoint settings",
+        "Grounding/retrieval and search service concepts where relevant",
+        "Agent/tool integration concepts where relevant",
+        "Identity, permissions and deployment review",
+        "Troubleshoot common configuration failures",
+        "Read service documentation and SDK examples",
+        "Verify exam-objective coverage against official guide",
+        "Separate hands-on skill from exam memorization"
+      ],
+      "practice": "Run a guided lab using available Azure AI services. If access is limited, work through a local/mock exercise and complete an objective-to-evidence mapping worksheet.",
+      "evidence": "Completed AI-103 objective map. Working lab or documented fallback. List of unresolved topics for certification revision."
+    },
+    {
+      "title": "Project: Deploy an AI Application on Azure",
+      "goal": "Deploy an existing project to Azure where access is available. Configure identity/secrets, expose health checks, verify logs and document safe operation.",
+      "topics": [],
+      "practice": "",
+      "evidence": "Deployed endpoint or documented local fallback. Architecture diagram. Smoke-test evidence. Logs. Security/cost/cleanup checklist. README and demo. Suggested rubric: deployment/reproducibility 25%. Identity/secrets/security 20%. Health/testing 15%. Logs/troubleshooting 15%. Documentation/cost/cleanup 15%. Demo 10%."
+    }
+  ],
+  [
+    {
+      "title": "Capstone Scope, User Needs & Success Criteria",
+      "goal": "Translate a real problem into a bounded AI product brief with measurable acceptance criteria.",
+      "topics": [
+        "Problem statement and target users",
+        "User stories and primary workflow",
+        "Functional vs non-functional requirements",
+        "Success metrics and acceptance tests",
+        "Data/privacy/safety constraints",
+        "Scope control: must-have vs stretch goals",
+        "Risk register and team roles"
+      ],
+      "practice": "Teams pitch a one-page brief. Trainer challenges vague claims and helps convert them into testable criteria.",
+      "evidence": "Approved project brief. User stories. Acceptance criteria. Task board. Initial risk register."
+    },
+    {
+      "title": "Solution Architecture & Technical Design",
+      "goal": "Design a maintainable end-to-end AI application and justify key architecture choices.",
+      "topics": [
+        "Architecture diagram and data flow",
+        "Frontend with Streamlit",
+        "FastAPI routes and Pydantic schemas",
+        "Model/LLM/RAG/agent component boundaries",
+        "Persistence and configuration",
+        "Secrets and least privilege",
+        "Failure paths and fallback behavior",
+        "API contracts and integration plan"
+      ],
+      "practice": "Review a reference architecture and have teams annotate their own component diagram, interfaces and data flow.",
+      "evidence": "Architecture diagram. Endpoint/schema draft. Repository structure. Integration plan."
+    },
+    {
+      "title": "Build the Core AI Workflow",
+      "goal": "Implement and integrate the project's central AI capability with basic tests and traceable outputs.",
+      "topics": [
+        "Baseline before complexity",
+        "Model/provider abstraction",
+        "Prompt or model versioning",
+        "RAG retrieval and source grounding where relevant",
+        "Agent tool allowlists and execution bounds where relevant",
+        "Input validation and error handling",
+        "Unit tests and representative examples",
+        "Data handling and reproducibility"
+      ],
+      "practice": "Demonstrate a thin vertical slice: one validated request through the API to the AI component and back to a Streamlit interface.",
+      "evidence": "Working vertical slice. API endpoint. Streamlit flow. Initial tests. Sample inputs/outputs."
+    },
+    {
+      "title": "Evaluation, Security, Deployment & Demo Preparation",
+      "goal": "Evaluate quality and reliability, address high-priority risks, and prepare a reproducible demo.",
+      "topics": [
+        "Golden test set and evaluation rubric",
+        "Quality, latency and cost measures",
+        "Groundedness/citations or task success where relevant",
+        "Authentication and secret handling",
+        "Logging without sensitive data",
+        "Docker/configuration and deployment options",
+        "README setup instructions",
+        "Known limitations and responsible-use statement"
+      ],
+      "practice": "Run a sample evaluation and deployment-readiness review. Demonstrate a concise, evidence-based project demo.",
+      "evidence": "Evaluation results. Security checklist. Run/deploy instructions. Demo outline. Limitations list."
+    },
+    {
+      "title": "Capstone Integration Sprint & Project Review",
+      "goal": "Integrate the team's end-to-end application, demonstrate it, and explain design decisions using evidence.",
+      "topics": [],
+      "practice": "",
+      "evidence": "Runnable repository. Streamlit UI. FastAPI API/docs. Tests. Evaluation evidence. README. Architecture diagram. Final demo."
+    }
+  ],
+  [
+    {
+      "title": "Exam Blueprint & Objective Mapping",
+      "goal": "Map current published exam objectives to course labs and identify personal knowledge gaps.",
+      "topics": [
+        "Read the current official exam skills outline",
+        "Objective-to-module mapping",
+        "Azure AI app and agent lifecycle",
+        "Service selection and architecture scenarios",
+        "Identity, security and responsible AI",
+        "Question wording and scenario analysis",
+        "Diagnostic quiz and confidence ratings"
+      ],
+      "practice": "Run a diagnostic quiz. Have learners tag each objective as confident, review-needed or not-yet-practiced.",
+      "evidence": "Objective checklist. Diagnostic results. Prioritized study plan."
+    },
+    {
+      "title": "Azure AI Services, Foundry & Application Patterns Review",
+      "goal": "Choose appropriate Azure AI capabilities for common scenarios and explain integration trade-offs.",
+      "topics": [
+        "Microsoft Foundry concepts and model endpoints",
+        "Azure AI services and supported use cases",
+        "SDK/API configuration",
+        "Model selection and availability considerations",
+        "RAG/search architecture concepts",
+        "Agent tools and orchestration concepts",
+        "Content safety and responsible AI",
+        "Common integration/configuration failures"
+      ],
+      "practice": "Work through scenario-based design questions. Learners justify service choices, security assumptions and fallback plans.",
+      "evidence": "Scenario answer sheet. Service-selection rationale. Gap notes."
+    },
+    {
+      "title": "Security, Evaluation, Monitoring & Deployment Review",
+      "goal": "Reason through secure configuration, evaluation, troubleshooting and operational-readiness scenarios.",
+      "topics": [
+        "Microsoft Entra ID and RBAC basics",
+        "Managed identity vs secrets",
+        "Configuration and key management",
+        "Evaluation datasets and quality measures",
+        "Tracing, logs and monitoring",
+        "Latency, cost, quota and reliability",
+        "Deployment/health-check troubleshooting",
+        "Responsible AI and data protection"
+      ],
+      "practice": "Give learners troubleshooting cases involving authorization, missing configuration, poor retrieval, latency and unsafe outputs.",
+      "evidence": "Troubleshooting notes. Security checklist. Evaluation/monitoring review."
+    },
+    {
+      "title": "Timed Mock Assessment & Error Analysis",
+      "goal": "Complete a timed practice assessment and convert errors into a focused remediation plan.",
+      "topics": [
+        "Original practice questions mapped to objectives",
+        "Time management and question triage",
+        "Scenario elimination strategies",
+        "Review wrong and guessed answers",
+        "Separate knowledge gaps from misreading",
+        "Targeted lab remediation",
+        "Retest weak objectives"
+      ],
+      "practice": "Administer a timed mock assessment using original questions, then model an evidence-based error review.",
+      "evidence": "Mock score by objective. Error log. Remediation checklist."
+    },
+    {
+      "title": "Certification Lab Stations & Readiness Review",
+      "goal": "Demonstrate practical understanding through short lab stations and finalize an actionable exam-readiness plan.",
+      "topics": [],
+      "practice": "",
+      "evidence": "Completed lab checklist. Final gap analysis. Next-step revision plan."
+    }
+  ],
+  [
+    {
+      "title": "Portfolio Strategy & GitHub Presentation",
+      "goal": "Turn course work into a clear, credible portfolio that employers can inspect and run.",
+      "topics": [
+        "Select 2–3 strongest projects",
+        "Repository naming and organization",
+        "Readable README and quick start",
+        "Architecture diagram and screenshots",
+        "Tests, evaluation and sample outputs",
+        "Pin repositories and curate profile",
+        "Attribution, licensing and secret scanning",
+        "Show individual contribution clearly"
+      ],
+      "practice": "Review a sample repository and rewrite its README opening, setup steps and project summary for a hiring audience.",
+      "evidence": "Portfolio shortlist. Polished README. Architecture diagram. Verified repository links."
+    },
+    {
+      "title": "Resume, LinkedIn & Project Storytelling",
+      "goal": "Present technical experience with evidence-based bullets and concise project narratives.",
+      "topics": [
+        "Tailor resume to AI Engineer roles",
+        "Translate features into impact statements",
+        "Describe tools and architecture accurately",
+        "Quantify results only when measured",
+        "Skills section prioritization",
+        "LinkedIn headline/about/projects",
+        "STAR method for behavioral examples",
+        "Avoid inflated claims and unsupported metrics"
+      ],
+      "practice": "Turn a vague project bullet into an action + technical method + verified outcome statement.",
+      "evidence": "Targeted resume. Updated profile summary. Two-minute project narrative."
+    },
+    {
+      "title": "AI Engineering Technical Interview Practice",
+      "goal": "Explain fundamentals, debug code, and defend architecture choices in interview-style discussions.",
+      "topics": [
+        "Python and API fundamentals",
+        "ML evaluation and data leakage",
+        "LLM prompting and structured outputs",
+        "RAG chunking, retrieval and citations",
+        "Agent tools, state and guardrails",
+        "FastAPI and Pydantic design",
+        "Testing, observability and deployment",
+        "Trade-offs, failure modes and cost"
+      ],
+      "practice": "Run a live mock interview with a short system-design prompt and a debugging scenario. Model clear reasoning aloud.",
+      "evidence": "Interview notes. Feedback rubric. Revised answers for three weak areas."
+    },
+    {
+      "title": "System Design, Communication & Job Search Plan",
+      "goal": "Communicate a production-minded AI system and build a sustainable, targeted application plan.",
+      "topics": [
+        "Clarify requirements before proposing architecture",
+        "Data flow and component boundaries",
+        "Quality, latency, cost and safety trade-offs",
+        "Failure handling and observability",
+        "Demo narrative and audience adaptation",
+        "Job description keyword mapping",
+        "Application tracking and networking etiquette",
+        "Follow-up and interview preparation"
+      ],
+      "practice": "Learners give a five-minute architecture walkthrough and receive feedback on clarity, evidence and trade-offs.",
+      "evidence": "Five-minute project presentation. Target-role list. Application tracker. Weekly plan."
+    },
+    {
+      "title": "Portfolio Showcase & Peer Review",
+      "goal": "Present one working project, answer technical questions, and leave with a concrete improvement plan.",
+      "topics": [],
+      "practice": "",
+      "evidence": "Portfolio demo. Peer feedback. Updated improvement backlog. 30-day action plan."
+    }
+  ]
+]

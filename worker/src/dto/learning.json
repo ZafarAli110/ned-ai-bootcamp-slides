@@ -1,0 +1,241 @@
+{
+  "schemaVersion": 1,
+  "contentVersion": "m03-v1",
+  "resources": [
+    {
+      "id": "timing-code",
+      "kind": "python",
+      "path": "week3/day1/01_ml_foundations/03_mini_leakage_detective.py"
+    },
+    {
+      "id": "split-code",
+      "kind": "python",
+      "path": "week3/day1/01_ml_foundations/02_splits_baselines_and_leakage.py"
+    },
+    {
+      "id": "preprocessing-code",
+      "kind": "python",
+      "path": "week3/day2/05_features_pipelines_and_tuning/01_imputing_encoding_scaling.py"
+    }
+  ],
+  "questions": [
+    {
+      "questionId": "Q1",
+      "version": 1,
+      "topicId": "m03.timing",
+      "stage": "diagnostic",
+      "prompt": "QuickBite predicts delivery time at checkout. Which value is available then?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Actual cooking time"
+        },
+        {
+          "id": "B",
+          "text": "Restaurant's estimated cooking time"
+        }
+      ],
+      "correctOptionId": "B",
+      "explanation": "The kitchen has not finished cooking when a customer places an order.",
+      "resourceId": "timing-code",
+      "reviewStatus": "practice"
+    },
+    {
+      "questionId": "Q2",
+      "version": 1,
+      "topicId": "m03.split",
+      "stage": "diagnostic",
+      "prompt": "You have tried two models. Which rows should you use to choose between them?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Validation rows"
+        },
+        {
+          "id": "B",
+          "text": "Reserved test rows"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Using test results to choose makes the test part of development.",
+      "resourceId": "split-code",
+      "reviewStatus": "practice"
+    },
+    {
+      "questionId": "Q3",
+      "version": 1,
+      "topicId": "m03.preprocessing",
+      "stage": "diagnostic",
+      "prompt": "You fill missing distances with a median. Which rows should determine that median?",
+      "options": [
+        {
+          "id": "A",
+          "text": "All rows before splitting"
+        },
+        {
+          "id": "B",
+          "text": "Training rows only"
+        }
+      ],
+      "correctOptionId": "B",
+      "explanation": "The median is learned from the training rows and reused on unseen rows.",
+      "resourceId": "preprocessing-code",
+      "reviewStatus": "practice"
+    },
+    {
+      "questionId": "Q4",
+      "version": 1,
+      "topicId": "m03.timing",
+      "stage": "diagnostic",
+      "prompt": "A school predicts who may need support before the final exam. Which feature leaks the answer?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Final exam score"
+        },
+        {
+          "id": "B",
+          "text": "Practice tests already completed"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "The final exam score will only exist after the prediction is needed.",
+      "resourceId": "timing-code",
+      "reviewStatus": "practice"
+    },
+    {
+      "questionId": "Q5",
+      "version": 1,
+      "topicId": "m03.split",
+      "stage": "diagnostic",
+      "prompt": "A team checks its test score after each change and keeps the best model. Can that score still serve as an independent final check?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Yes because no test rows entered training"
+        },
+        {
+          "id": "B",
+          "text": "No because the test results guided the choices"
+        }
+      ],
+      "correctOptionId": "B",
+      "explanation": "Model selection used information from the test results.",
+      "resourceId": "split-code",
+      "reviewStatus": "practice"
+    },
+    {
+      "questionId": "Q6",
+      "version": 1,
+      "topicId": "m03.preprocessing",
+      "stage": "diagnostic",
+      "prompt": "A scaler learned the training mean. What should it do with validation rows?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Use the training mean"
+        },
+        {
+          "id": "B",
+          "text": "Learn a new validation mean"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Use the same scale the model learned to interpret during training.",
+      "resourceId": "preprocessing-code",
+      "reviewStatus": "practice"
+    },
+    {
+      "questionId": "R1",
+      "version": 1,
+      "topicId": "m03.timing",
+      "stage": "retest",
+      "prompt": "At dispatch you predict when a parcel will arrive. Which input should you exclude?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Scheduled route length"
+        },
+        {
+          "id": "B",
+          "text": "Actual arrival time"
+        }
+      ],
+      "correctOptionId": "B",
+      "explanation": "The actual arrival time is recorded later.",
+      "resourceId": "timing-code",
+      "reviewStatus": "practice"
+    },
+    {
+      "questionId": "R2",
+      "version": 1,
+      "topicId": "m03.split",
+      "stage": "retest",
+      "prompt": "A team has locked its model and settings. Which untouched rows provide a final performance estimate?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Reserved test rows"
+        },
+        {
+          "id": "B",
+          "text": "The validation rows used to choose settings"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "The reserved rows have played no part in tuning.",
+      "resourceId": "split-code",
+      "reviewStatus": "practice"
+    },
+    {
+      "questionId": "R3",
+      "version": 1,
+      "topicId": "m03.preprocessing",
+      "stage": "retest",
+      "prompt": "The training median is 5 km and the new delivery batch median is 7 km. A fitted median imputer receives a missing distance. Which value does it use?",
+      "options": [
+        {
+          "id": "A",
+          "text": "7 km"
+        },
+        {
+          "id": "B",
+          "text": "5 km"
+        }
+      ],
+      "correctOptionId": "B",
+      "explanation": "It reuses the value learned on training data.",
+      "resourceId": "preprocessing-code",
+      "reviewStatus": "practice"
+    }
+  ],
+  "topics": [
+    {
+      "id": "m03.timing",
+      "title": "Data leakage at checkout",
+      "deck": "module-03-day-1",
+      "slides": ["checkout", "practice-three"],
+      "summary": "Could the customer know the actual cooking time when they pay? Find actual_prep_mins in the code.",
+      "minutes": 4,
+      "resource": "timing-code"
+    },
+    {
+      "id": "m03.split",
+      "title": "Choosing a model",
+      "deck": "module-03-day-1",
+      "slides": ["split-rules", "split-code"],
+      "summary": "Use validation to choose a model. Reserve the test rows for one final estimate. Trace both splits in the example.",
+      "minutes": 5,
+      "resource": "split-code"
+    },
+    {
+      "id": "m03.preprocessing",
+      "title": "Filling missing values",
+      "deck": "module-03-day-2",
+      "slides": ["missing-hours"],
+      "summary": "Find where the imputer learns its median. Apply the same value to new rows.",
+      "minutes": 4,
+      "resource": "preprocessing-code"
+    }
+  ]
+}

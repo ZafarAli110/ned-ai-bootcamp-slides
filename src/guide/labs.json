@@ -1,0 +1,458 @@
+[
+  {
+    "route": "#foundations",
+    "name": "Start",
+    "title": "When will the pizza arrive?",
+    "context": "Three customers ordered from the same pizza shop on a quiet afternoon. Their waits include kitchen time and the ride. A fourth customer lives 4 km away.",
+    "explain": "Machine learning uses examples to learn a pattern and apply it to a new case. See if you can spot one before reading the code.",
+    "task": "Assume the kitchen takes the same time for each pizza and the rider travels at a steady speed. Predict the total wait."
+  },
+  {
+    "route": "#foundations-2",
+    "name": "Rules",
+    "title": "Who chose the numbers?",
+    "context": "An online pizza shop sets its delivery charge at PKR 50 per kilometre. It can write that policy in Python. Arrival times depend on the kitchen and the trip.",
+    "explain": "Artificial intelligence (AI) includes systems that make decisions. Machine learning learns patterns from examples. Deep learning is a type of machine learning that uses layers of connected calculations.",
+    "task": "Compare the shop’s three tasks. Which one needs completed orders?"
+  },
+  {
+    "route": "#foundations-3",
+    "name": "Fit a line",
+    "title": "Where did the two numbers come from?",
+    "context": "Between 1 and 3 km the wait grows by 4 minutes. That gives a weight of 2 minutes per km. Subtract 2 from the first wait of 12 and the intercept is 10 minutes.",
+    "explain": "Linear regression fits a straight line by making the sum of squared misses as small as possible. These learned numbers are parameters. Here the weight multiplies distance and the intercept is added once.",
+    "task": "Move the line through the three dots. Then open the delivery lab to fit the five noisy orders."
+  },
+  {
+    "route": "#foundations-4",
+    "name": "Inputs",
+    "title": "What can we know before the exam?",
+    "context": "Now use the same idea to predict a student’s mark. A feature is an input we can use at prediction time. The target is the answer we want to learn.",
+    "explain": "One row of the Python table describes student 4. We know the hours and practice tests before the exam. We only learn the result after grading.",
+    "task": "Choose the target for a model that estimates marks."
+  },
+  {
+    "route": "#foundations-5",
+    "name": "Split",
+    "title": "Why save some students for later?",
+    "context": "Training rows teach the rule. Validation rows help choose between rules. Test rows give the final choice one independent check.",
+    "explain": "Both examples start with the same ten students. Python shuffles them with a fixed seed of 42 so the split is repeatable.",
+    "task": "Switch the split. Which two student IDs stay in the test group?"
+  },
+  {
+    "route": "#foundations-6",
+    "name": "Baseline",
+    "title": "Can a model beat a simple guess?",
+    "context": "A baseline is a simple rule to beat. With the 80 / 20 split, the middle training score (median) is 68.5. The baseline predicts that for both test students.",
+    "explain": "An absolute error is the size of a miss. Average those sizes to get mean absolute error (MAE), measured in marks.",
+    "task": "Compare both rules on exactly the same two students."
+  },
+  {
+    "route": "#foundations-7",
+    "name": "Leakage",
+    "title": "Which delivery estimate can we use?",
+    "context": "QuickBite wants to predict total minutes at checkout. The kitchen gives an estimate then, but its actual prep time is recorded later.",
+    "explain": "Using future information is data leakage. It can make a model look accurate on completed orders and fail on new ones.",
+    "task": "Compare the three rules on 60 validation orders. Look for the lowest error you can achieve using only checkout information."
+  },
+  {
+    "route": "#foundations-8",
+    "name": "Project",
+    "title": "Estimate a new order at checkout",
+    "context": "The mini project fits a line on 180 orders and reserves 60 for validation and 60 for a final test. Each input now has its own weight.",
+    "explain": "Keep two items, ten minutes of estimated prep and a busy hour fixed. Change the trip and the weather to see what the five-input model learned.",
+    "task": "Try 4.5 km in rain and compare with the demo. A learned association alone cannot prove what caused a delay."
+  },
+  {
+    "route": "#regression",
+    "name": "First fit",
+    "title": "Why use more than one input?",
+    "context": "Two students can put in the same hours but attend different numbers of classes. The first demo learns a weight for each of three inputs. Together they predict the exam score.",
+    "explain": "With 12 students, a 20% test share rounds up to 3 rows. Demo 1 learns from 9 rows. Demo 2 uses all 12 to illustrate a new prediction. The next exercise opens a separate messy CSV.",
+    "task": "Switch between the two fits. Do the weights stay identical?"
+  },
+  {
+    "route": "#regression-2",
+    "name": "Clean",
+    "title": "What can we fix before training?",
+    "context": "The student CSV mixes numbers with text. For example, 2 hrs means 2 hours and 55% means 55 out of 100. We can read these formats without consulting another student.",
+    "explain": "We also remove duplicates, impossible values and rows with no exam score. A missing input is different. Its replacement must come from training rows alone.",
+    "task": "Follow the counts from the raw file to the test set."
+  },
+  {
+    "route": "#regression-3",
+    "name": "Weights",
+    "title": "How do three inputs become one mark?",
+    "context": "Two students can study for the same number of hours and have different attendance. A multiple linear regression model learns a separate weight for each input.",
+    "explain": "Multiply each input by its weight, then add the intercept. These are the fitted values from the cleaned CSV. The calculation keeps more digits than the table shows.",
+    "task": "Change one value at a time. Does the model always stay within 0 to 100?"
+  },
+  {
+    "route": "#regression-4",
+    "name": "Errors",
+    "title": "Why can’t we just average mistakes?",
+    "context": "The metrics demo uses three actual scores of 60, 70 and 80. Predictions of 62 and 78 miss in opposite directions. Adding the signed errors hides them.",
+    "explain": "MAE counts every miss as positive. Mean squared error (MSE) squares each miss first, so a large mistake matters more. Its square root (RMSE) returns to marks.",
+    "task": "Move the first prediction and compare the three measures."
+  },
+  {
+    "route": "#regression-5",
+    "name": "Big misses",
+    "title": "Can the same average hide a problem?",
+    "context": "Two delivery apps miss by an average of two minutes. App A misses by two on every order. App B makes two perfect estimates and misses the third by six.",
+    "explain": "Squaring gives a six-minute miss nine times the weight of a two-minute miss. The right metric depends on how costly a large error is.",
+    "task": "Switch apps. Compare the average miss with the average squared miss."
+  },
+  {
+    "route": "#regression-6",
+    "name": "R²",
+    "title": "How much better than the average?",
+    "context": "The three actual scores average 70. Always guessing 70 gives a squared error total of 100 + 0 + 100 = 200.",
+    "explain": "R² compares a model with that benchmark. Divide its squared error total by 200, then subtract the result from 1. A negative value means the benchmark did better.",
+    "task": "Try a perfect model and a poor one. R² is a comparison, not the percentage of correct guesses."
+  },
+  {
+    "route": "#logistic",
+    "name": "Target",
+    "title": "Are we predicting a mark or a result?",
+    "context": "The previous project estimated marks. This new file records only study hours, attendance and whether each student passed.",
+    "explain": "Predicting a number is regression. Choosing a category is classification. Here 1 means pass and 0 means fail.",
+    "task": "Which column should the model predict?"
+  },
+  {
+    "route": "#logistic-2",
+    "name": "Limits",
+    "title": "Why change the model?",
+    "context": "Suppose we used a straight line to predict pass probability. Try an illustrative line that adds 0.15 per study hour and starts at −0.15.",
+    "explain": "A chance must stay between zero and one. A straight line can continue past either limit. We need a way to keep every answer in range.",
+    "task": "Compare 0, 3 and 10 hours. Which predictions are impossible?"
+  },
+  {
+    "route": "#logistic-3",
+    "name": "Curve",
+    "title": "How do we get a chance between 0 and 1?",
+    "context": "A straight line can produce a score below zero or above one. We need a way to turn any score into a valid probability.",
+    "explain": "Logistic regression learns weights and a bias, then passes the score through an S-shaped curve called the sigmoid. A score of zero maps to a 50% chance.",
+    "task": "Keep study hours at 5 and lower attendance from 78% to 70%. Watch the point move along the curve."
+  },
+  {
+    "route": "#logistic-4",
+    "name": "Cutoff",
+    "title": "When does a probability become a decision?",
+    "context": "A cutoff is the minimum probability needed to predict pass. We reserve four students for validation. A stratified split keeps the same pass/fail proportions in training and validation.",
+    "explain": "The Python demo rounds each chance to two decimals first. Student 3 has a 0.21 chance of passing. Changing the rule can change the decision without retraining.",
+    "task": "Try 0.50, then 0.20. Which new prediction is wrong?"
+  },
+  {
+    "route": "#evaluation",
+    "name": "Accuracy",
+    "title": "Can a filter be 80% right and catch no spam?",
+    "context": "Eight of ten emails are normal. Two are spam. Accuracy counts all correct predictions and divides by all messages.",
+    "explain": "The first rule always predicts normal. The second flags emails 8 and 9. Both make two mistakes, but they affect the inbox differently.",
+    "task": "Switch filters. Count the spam messages that slip through."
+  },
+  {
+    "route": "#evaluation-2",
+    "name": "Matrix",
+    "title": "What kinds of mistakes did we make?",
+    "context": "A confusion matrix puts actual answers in rows and predictions in columns. In this example Yes means spam. Read a row from left to right.",
+    "explain": "Flagging a normal email is a false positive. Missing real spam is a false negative. Correct answers are true negatives or true positives.",
+    "task": "Inspect each email. Where does email 8 belong? What about 10?"
+  },
+  {
+    "route": "#evaluation-3",
+    "name": "Trade-offs",
+    "title": "How good are the warnings?",
+    "context": "Precision asks how many flagged emails really are spam. Recall asks how much of the actual spam we caught.",
+    "explain": "F1 combines both. Twice their product divided by their sum gives a high score only when both are high. We show zero when the denominator is zero.",
+    "task": "Start with the Python filter. Flag email 10 as well. Then remove the false alarm on email 8."
+  },
+  {
+    "route": "#trees",
+    "name": "Split",
+    "title": "How can one question separate applications?",
+    "context": "A fictional loan dataset contains past decisions. A decision tree learns yes-or-no questions from 12 training rows. Four rows stay aside for validation.",
+    "explain": "The first question uses credit score. A useful split creates groups that mostly share a decision. A group with only approvals or only declines is called pure.",
+    "task": "Try a boundary of 635. One group contains only declined applications. Which group still needs a second question?"
+  },
+  {
+    "route": "#trees-2",
+    "name": "Path",
+    "title": "Follow one application through the tree",
+    "context": "The fitted tree first compares credit with 635. Above that boundary it asks whether income exceeds 57.5 thousand PKR.",
+    "explain": "Each final group is a leaf. Its training decisions determine the predicted class. These rules describe fictional records and are unsuitable for lending decisions.",
+    "task": "Keep credit at 710. Lower income to 55. Then drop the credit score below 635. Which question disappears?"
+  },
+  {
+    "route": "#trees-3",
+    "name": "Depth",
+    "title": "Would more questions help?",
+    "context": "Maximum depth limits how many questions a tree can ask along one path. Too few can miss a pattern (underfitting). Too many can memorize exceptions (overfitting).",
+    "explain": "Compare training and validation F1. A higher training score with a falling validation score would warn us about overfitting.",
+    "task": "Select unlimited depth. Do these four validation rows actually show overfitting?"
+  },
+  {
+    "route": "#forest",
+    "name": "Samples",
+    "title": "Why do trees ask different questions?",
+    "context": "A single tree can change when the training rows change. A random forest fits many trees and combines their opinions.",
+    "explain": "Each tree draws 12 training rows with replacement, called a bootstrap sample. That means one row can appear more than once. Each split also considers a random selection of inputs.",
+    "task": "Inspect the first three trees. Compare their row numbers and first questions."
+  },
+  {
+    "route": "#forest-2",
+    "name": "Votes",
+    "title": "How do 50 trees decide?",
+    "context": "Each tree supplies the fraction approved in its final leaf. Scikit-learn averages these probabilities. At 50% or more the demo predicts approval.",
+    "explain": "The same applicant goes through every tree. The boxes show each tree’s contribution. These trees have pure leaves, so each contribution is 0 or 1.",
+    "task": "Try income 85 and credit 710. Move the income slider and watch individual trees change."
+  },
+  {
+    "route": "#forest-3",
+    "name": "Compare",
+    "title": "Can four examples pick a winner?",
+    "context": "Compare a majority-class baseline, logistic regression, a decision tree and a forest on the same four validation applications.",
+    "explain": "F1 measures how well each identifies approvals. The baseline always predicts the most frequent class. Here the training classes tie, so it chooses class 0.",
+    "task": "Select a model to inspect its score. What extra evidence would you want before trusting the result?"
+  },
+  {
+    "route": "#features",
+    "name": "Missing",
+    "title": "Didn’t we clean data yesterday?",
+    "context": "Yes. Removing a % sign uses a fixed rule. Filling a blank with the middle value requires looking at other rows. Yesterday we used Pandas to remember the training medians.",
+    "explain": "A scikit-learn transformer prepares inputs. For these eight employee records, SimpleImputer learns the median age and salary during fit. Transform reuses them without changing recorded values.",
+    "task": "Compare rows 3 and 4 before and after filling. The table shows the first four rows."
+  },
+  {
+    "route": "#features-2",
+    "name": "City",
+    "title": "How can a model multiply by Karachi?",
+    "context": "A city name can be perfectly clean and still be unusable in a formula. Numbering cities 1, 2 and 3 would force equal steps between unrelated places.",
+    "explain": "One-hot encoding asks one yes-or-no question per known city. A 1 means yes. The model can then learn a weight for each column.",
+    "task": "Select Karachi. Read the column names in order. Then try Quetta, which the encoder never saw."
+  },
+  {
+    "route": "#features-3",
+    "name": "Units",
+    "title": "Which shoppers buy in similar ways?",
+    "context": "An online shop wants to compare order counts and monthly spending. Shopper A made 5 orders and spent PKR 10,000. B made 6 and spent 15,000. C made 25 and spent 11,000.",
+    "explain": "The shop first adds the two numerical gaps. The smaller total wins. This draft rule lets the units decide how much spending matters.",
+    "task": "Change rupees to thousands. Nothing about the purchases changed. Try scaling each gap by its range."
+  },
+  {
+    "route": "#features-4",
+    "name": "Scalers",
+    "title": "How do two scalers differ?",
+    "context": "Min–max scaling (normalization here) subtracts the smallest value and divides by the range. The smallest training value becomes 0 and the largest becomes 1.",
+    "explain": "Standardization subtracts the average and divides by the standard deviation, a measure of spread. Zero means average. Negative means below average.",
+    "task": "Switch between employees in the Python table. Compare age and salary after filling missing values."
+  },
+  {
+    "route": "#features-5",
+    "name": "Create",
+    "title": "Can we build a useful new input?",
+    "context": "A shop can learn more about a customer by dividing monthly spending by the number of orders in that month. This is feature engineering.",
+    "explain": "An input must be available when the model runs. Feature selection means choosing which inputs to keep. Check new features against the same validation rows.",
+    "task": "Try zero orders. Can we still calculate a per-order average?"
+  },
+  {
+    "route": "#pipelines",
+    "name": "Paths",
+    "title": "Which rule belongs to which column?",
+    "context": "A loan application contains income, credit and city. Filling numeric blanks with a median makes sense. A city has no numeric middle, so we use the most frequent city.",
+    "explain": "A pipeline runs steps in order. A ColumnTransformer sends each column to the right steps and joins their results.",
+    "task": "Follow rows 2 and 10 from the 20-row project CSV. The inspection model uses all 20 rows. Validation comes later."
+  },
+  {
+    "route": "#pipelines-2",
+    "name": "Predict",
+    "title": "Where did the city weight come from?",
+    "context": "The encoder supplies three flags. Logistic regression learns five weights from the recorded decisions, one for every prepared column, plus a bias.",
+    "explain": "Multiply each input by its weight and add the bias. The sigmoid turns the total into a probability. The Karachi weight is a contribution to the score, not an approval percentage.",
+    "task": "Change the city while holding the two numbers fixed. The example is for learning how the model works, not for lending."
+  },
+  {
+    "route": "#pipelines-3",
+    "name": "Leakage",
+    "title": "What should happen on a new row?",
+    "context": "Yesterday’s imputer learned a median from training rows. A new application arrives with its credit score missing.",
+    "explain": "Calling fit again would change the preparation rules. A fitted pipeline can reuse the same steps for every prediction.",
+    "task": "Choose how to handle the new application."
+  },
+  {
+    "route": "#tuning",
+    "name": "Folds",
+    "title": "Could one split be lucky?",
+    "context": "One 80 / 20 split grades just four of the 20 applications. Changing those four could change the result.",
+    "explain": "Four-fold cross-validation divides the rows into four groups of five. Each round fits a fresh pipeline on three groups and grades it on the fourth. Every row gets one turn.",
+    "task": "Select a round. Watch the training median change when a different group is set aside."
+  },
+  {
+    "route": "#tuning-2",
+    "name": "Grid",
+    "title": "Which tree settings should we try?",
+    "context": "The tree learns split points. We choose its depth limit and how many rows a final group must contain. These choices are hyperparameters.",
+    "explain": "GridSearchCV compares every combination using the same folds. Four depths × two leaf sizes × four rounds gives 32 fits, plus a final fit with the selected settings.",
+    "task": "Pick a combination. Compare its four F1 scores and their average. Higher F1 means a better balance of precision and recall."
+  },
+  {
+    "route": "#tuning-3",
+    "name": "Compare",
+    "title": "Did tuning beat the simpler model?",
+    "context": "With only 20 rows, compare all four folds. The best tree from a grid is only the best among the settings tried.",
+    "explain": "For a larger grid, RandomizedSearchCV tries a random sample of settings. Either way, reserve separate test data for a final independent estimate.",
+    "task": "Switch between the two pipelines. Which would you investigate further?"
+  },
+  {
+    "route": "#clustering",
+    "name": "Labels",
+    "title": "What if nobody supplied the answers?",
+    "context": "A shop recorded spending and orders for 15 shoppers. No one assigned a shopper type. We want to discover customers with similar habits.",
+    "explain": "Learning from known answers is supervised learning. Finding structure in inputs alone is unsupervised learning. A group of similar rows is called a cluster.",
+    "task": "Which task can we do without any extra records?"
+  },
+  {
+    "route": "#clustering-2",
+    "name": "Centres",
+    "title": "Move two centres by hand",
+    "context": "Start with four shoppers who placed 1, 3, 8 and 10 orders. We’ll use only order count this time. Set k to 2 and put the centres at 1 and 8.",
+    "explain": "K-Means assigns each shopper to the nearest centre, then moves each centre to the average of its members. It repeats until the groups settle.",
+    "task": "Step through the four stages. Before moving the centres, work out each average."
+  },
+  {
+    "route": "#clustering-3",
+    "name": "Group",
+    "title": "What do the 15 shoppers have in common?",
+    "context": "Now use both columns. The script standardizes them so rupee amounts cannot overwhelm order counts. It then fits three groups using straight-line distance.",
+    "explain": "Read spending across and order count up. The plot uses the original units. Each ring shows a group average, also called a centroid.",
+    "task": "Switch scaling off. Do the same shoppers stay together? Compare habits, since group numbers can change."
+  },
+  {
+    "route": "#clustering-4",
+    "name": "Choose k",
+    "title": "How many groups are useful?",
+    "context": "With two groups, customers with very different habits can end up together. With too many groups, a tiny difference may separate otherwise similar shoppers.",
+    "explain": "Look for a choice you can describe using both measurements. Group numbers are names, not rankings. The script rounds average order counts to whole numbers.",
+    "task": "Compare 2, 3 and 4 as in Demo 2. Which group splits when you go from 3 to 4?"
+  },
+  {
+    "route": "#clustering-5",
+    "name": "Check",
+    "title": "What do the two scores measure?",
+    "context": "Inertia adds squared distances to each centre. A sharp bend where further reductions become small is called the elbow.",
+    "explain": "Silhouette compares closeness to one’s own group with closeness to another group. Near 1 means clear separation. Near 0 suggests overlap.",
+    "task": "Extend the Python demo to k = 5. Find the elbow and the strongest separation."
+  },
+  {
+    "route": "#clustering-6",
+    "name": "New shopper",
+    "title": "Where does a new shopper belong?",
+    "context": "The fitted pipeline keeps both the scaler and the three centres. A new shopper goes through that same scaler before we find the closest centre.",
+    "explain": "The × marks the new shopper. The original groups stay fixed during prediction.",
+    "task": "Start with PKR 13,000 and 14 orders. Move the shopper near another ring."
+  },
+  {
+    "route": "#inference",
+    "name": "Training",
+    "title": "Does every request need a new model?",
+    "context": "Training uses recorded decisions to learn a rule. Inference uses that rule to predict for a new request. This chapter uses a smaller loan table with income and credit only.",
+    "explain": "Training also learns the average and spread for both columns. The model expects future values to use those same units.",
+    "task": "Switch roles. Which step needs past decisions?"
+  },
+  {
+    "route": "#inference-2",
+    "name": "Save",
+    "title": "Why save the whole pipeline?",
+    "context": "Joblib writes the fitted Python objects to a file. After a restart we can load the scaler and model together. Only load files you trust.",
+    "explain": "Compare what the same fitted model receives for income 48 thousand PKR and credit 560. Sending raw numbers to weights trained on standardized values changes the calculation.",
+    "task": "Try skipping the scaler. The same person gets a wildly different score."
+  },
+  {
+    "route": "#inference-3",
+    "name": "Validate",
+    "title": "What if income is negative?",
+    "context": "A model can calculate with impossible inputs. The Python application checks the data first. Income must be positive and credit must be between 300 and 850.",
+    "explain": "These checks are written rules. Only a valid row reaches the model. Rejection of invalid input says nothing about whether the application would have been approved.",
+    "task": "Try the three incoming rows from the script. Which one stops before prediction?"
+  },
+  {
+    "route": "#inspection",
+    "name": "Privacy",
+    "title": "What should we leave out?",
+    "context": "A delivery team has 12 completed orders. It wants to check whether late warnings worked equally well in the North and South.",
+    "explain": "The audit needs a zone, the actual result and the warning. A customer phone number can identify a person and adds nothing to this comparison.",
+    "task": "Which column should we drop before analysis?"
+  },
+  {
+    "route": "#inspection-2",
+    "name": "Recall",
+    "title": "Who missed the warning?",
+    "context": "An overall score can hide a gap. Recall asks how many late orders received a warning. We are auditing the stored warnings from the file.",
+    "explain": "Check each zone separately. Six records per zone can reveal a reason to investigate, but cannot establish the cause of the gap.",
+    "task": "Switch from all orders to each zone. Count the late orders that received no warning."
+  },
+  {
+    "route": "#inspection-3",
+    "name": "Live check",
+    "title": "Can the new model handle this row?",
+    "context": "The mini project also fits a new model on distance and rain. It predicts late delivery. This is separate from the recorded warnings used for the zone audit.",
+    "explain": "An incoming distance must be greater than zero and at most 50 km. A probability alone does not tell us whether a prediction was right.",
+    "task": "Try −5 km. Then enter a valid distance and change the weather."
+  },
+  {
+    "route": "#inspection-4",
+    "name": "Drift",
+    "title": "Did the inputs change, or the results?",
+    "context": "Data drift means the incoming data has changed. Performance drift means the model’s measured quality has changed. To measure recall we must wait for actual delivery times.",
+    "explain": "In this illustration, start with the audit’s four catches among six late orders. Change the share of rainy orders and the number of catches independently.",
+    "task": "Increase rain only. Does that prove the model is worse?"
+  },
+  {
+    "route": "#deliveryiq",
+    "name": "Checkout",
+    "title": "Should we warn the customer?",
+    "context": "DeliveryIQ estimates the chance that an order will arrive late. A warning must go out at checkout. The project has 300 completed orders and six new requests.",
+    "explain": "Use the estimate available when the customer ordered. The actual preparation time and total delivery time are only known later.",
+    "task": "Which time could we safely use as an input?"
+  },
+  {
+    "route": "#deliveryiq-2",
+    "name": "Compare",
+    "title": "Which rule should we save?",
+    "context": "The unmodified starter fits four candidates on 180 rows, compares them on the same 60 validation rows and reserves 60 test rows. It selects the trained model with the highest validation F1.",
+    "explain": "Precision measures how many warnings were justified. Recall measures how many delays got a warning. F1 balances both. The baseline always predicts on time.",
+    "task": "Check each candidate before choosing. Your results may change after you complete the project tasks."
+  },
+  {
+    "route": "#deliveryiq-3",
+    "name": "Threshold",
+    "title": "What changes if we warn earlier?",
+    "context": "Here we replay the selected model’s 60 validation probabilities. Lowering the cutoff warns more customers, including some whose deliveries arrive on time.",
+    "explain": "Choose a cutoff on validation data. Keep the test set separate until model and cutoff choices are final.",
+    "task": "Compare 0.50 and 0.35. How many extra delays do we catch? How many more false alarms do we send?"
+  },
+  {
+    "route": "#deliveryiq-4",
+    "name": "Importance",
+    "title": "Which input did the model rely on?",
+    "context": "Shuffle one validation column so its values belong to different orders. Keep the trained logistic model and every other column unchanged.",
+    "explain": "If F1 drops, the model depended on that input for these rows. One shuffle cannot prove cause. Two similar inputs can also hide each other’s importance.",
+    "task": "Try estimated prep and distance. Which shuffle lowers F1 more?"
+  },
+  {
+    "route": "#deliveryiq-5",
+    "name": "Predict",
+    "title": "Would this new customer get a warning?",
+    "context": "These six checkout requests come from new_orders.csv. The starter checks each request and reuses the saved pipeline. None of the six has a recorded outcome.",
+    "explain": "Inspect the late probability and compare it with the warning cutoff. We cannot calculate accuracy until the orders arrive.",
+    "task": "Switch between the six orders. Try changing the cutoff without changing the prediction."
+  },
+  {
+    "route": "#deliveryiq-6",
+    "name": "Model card",
+    "title": "What should the next engineer know?",
+    "context": "A model card records the intended use, training data, evaluation results and limits of a model. DeliveryIQ needs one before someone relies on it.",
+    "explain": "The starter has a small fictional dataset. Record the model and cutoff you actually used, how you split the rows and what happens when a warning is wrong.",
+    "task": "Which claim can you support with the validation results?"
+  }
+]

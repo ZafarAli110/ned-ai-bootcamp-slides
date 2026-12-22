@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ML Playground · Week 3</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <strong><span class="logo">↗</span> ML Playground</strong>
+        <div class="days" aria-label="Course day">
+          <a href="#foundations">Day 1</a><a href="#features">Day 2</a>
+        </div>
+        <nav aria-label="Chapters"></nav>
+        <button id="theme" aria-label="Switch theme">◐</button>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="topics" id="topics"></div>
+      <div id="steps"></div>
+      <section>
+        <article id="story"></article>
+        <aside>
+          <div class="bar">
+            <b id="label"></b><button id="reset">↺ Reset</button>
+          </div>
+          <div id="visual"></div>
+          <div id="controls"></div>
+          <div id="out" aria-live="polite"></div>
+        </aside>
+      </section>
+      <footer>
+        <button id="back">← Back</button
+        ><button id="next" class="primary"></button>
+      </footer>
+    </main>
+    <script src="examples.js"></script>
+    <script src="app.js"></script>
+    <script src="day1.js"></script>
+    <script src="day2.js"></script>
+    <script>
+      startPlayground();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,689 @@
+#revisionDialog {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--paper);
+  color: var(--ink);
+  font: 15px/1.5 var(--sans);
+}
+#revisionDialog header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--paper);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+#revisionDialog header strong {
+  font: 600 14px/1.2 var(--sans);
+  color: var(--ink);
+}
+.ai-icon {
+  flex-shrink: 0;
+  display: block;
+}
+#tutorTabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+#revisionDialog article {
+  padding: 16px;
+  display: grid;
+  gap: 14px;
+  overflow-wrap: anywhere;
+}
+#revisionDialog :is(h2, h3, p) {
+  margin: 0;
+  line-height: 1.42;
+  letter-spacing: normal;
+  color: inherit;
+  text-transform: none;
+}
+#revisionDialog .guide-diagram {
+  margin: 0;
+  padding: 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  color: var(--ink);
+  background: var(--paper);
+  font: 500 13px/1.6 var(--mono);
+  white-space: pre-wrap;
+  min-width: 0;
+}
+#revisionDialog h2 {
+  font: 700 25px/1.2 var(--sans);
+}
+#revisionDialog h3 {
+  font: 650 18px/1.25 var(--sans);
+}
+#revisionDialog small {
+  color: var(--muted);
+  font-size: 14px;
+}
+#revisionDialog section {
+  display: grid;
+  gap: 12px;
+  padding: 17px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  background: var(--panel);
+}
+#revisionDialog :is(button, a, select),
+.revisionLinks button {
+  justify-self: start;
+  width: auto;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--border-subtle);
+  padding: 7px 12px;
+  font: 600 13px/1.3 var(--sans);
+  cursor: pointer;
+  border-radius: 8px;
+  white-space: normal;
+  text-align: left;
+  max-width: 100%;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 90ms ease;
+}
+#revisionDialog select {
+  width: 100%;
+}
+#revisionDialog button:active:not(:disabled),
+.revisionLinks button:active:not(:disabled) {
+  transform: scale(0.97) translateY(0.5px);
+}
+@media (prefers-reduced-motion: reduce) {
+  #revisionDialog :is(button, a, select),
+  .revisionLinks button {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+#revisionDialog :is(button, a):hover:not(:disabled),
+.revisionLinks button:hover:not(:disabled) {
+  background: var(--btn-hover-bg);
+  color: var(--btn-hover-ink);
+  border-color: var(--cyan);
+}
+#revisionDialog :is(button, a, select, summary, input):focus-visible,
+.revisionLinks button:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+#revisionDialog .primary {
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-ink);
+  border-color: var(--btn-primary-bg);
+}
+#revisionDialog .primary:hover:not(:disabled) {
+  background: var(--btn-primary-hover-bg);
+  border-color: var(--btn-primary-hover-bg);
+  color: var(--btn-primary-ink);
+}
+#revisionDialog button[aria-pressed="true"] {
+  background: light-dark(#0F2B38, #244C57);
+  color: light-dark(#FFFFFF, #F0FAFC);
+  border-color: light-dark(#0F2B38, #4E9AA6);
+}
+#revisionDialog button[aria-pressed="true"]:hover:not(:disabled) {
+  background: light-dark(#184354, #2E606E);
+  color: light-dark(#FFFFFF, #F0FAFC);
+  border-color: light-dark(#184354, #63C2CE);
+}
+#revisionDialog button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+#revisionDialog .row,
+.revisionLinks {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+#revisionDialog label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#revisionDialog .rev-option {
+  padding: 9px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--border-subtle);
+  background: var(--paper);
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+#revisionDialog .rev-option:hover {
+  border-color: var(--rule);
+}
+#revisionDialog .rev-option.ok {
+  border-color: color-mix(in oklab, var(--green) 55%, var(--border-subtle));
+  background: color-mix(in oklab, var(--green) 9%, var(--paper));
+}
+#revisionDialog .rev-option.wrong {
+  border-color: color-mix(in oklab, var(--coral) 55%, var(--border-subtle));
+  background: color-mix(in oklab, var(--coral) 10%, var(--paper));
+}
+#revisionDialog .rev-tag {
+  margin-left: auto;
+  font: 600 11.5px/1.2 var(--sans);
+  white-space: nowrap;
+}
+#revisionDialog .rev-option.ok .rev-tag {
+  color: var(--green);
+}
+#revisionDialog .rev-option.wrong .rev-tag {
+  color: var(--coral);
+}
+#revisionDialog .rev-feedback {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 9px;
+  font: 500 13px/1.45 var(--sans);
+  color: var(--ink);
+  border: 1px solid var(--border-subtle);
+  background: var(--paper);
+}
+#revisionDialog .rev-feedback:empty {
+  display: none;
+}
+#revisionDialog .rev-feedback.ok {
+  border-color: color-mix(in oklab, var(--green) 55%, var(--border-subtle));
+  background: color-mix(in oklab, var(--green) 11%, var(--paper));
+}
+#revisionDialog .rev-feedback.wrong {
+  border-color: color-mix(in oklab, var(--coral) 55%, var(--border-subtle));
+  background: color-mix(in oklab, var(--coral) 12%, var(--paper));
+}
+#revisionDialog input {
+  accent-color: var(--cyan);
+  width: 18px;
+  height: 18px;
+}
+#revisionDialog input[type="range"] {
+  width: 100%;
+}
+#revisionDialog output,
+#revisionDialog .accent {
+  color: var(--cyan2);
+  font-weight: 600;
+}
+#revisionDialog details {
+  padding: 12px;
+  border-block: 1px solid var(--border-subtle);
+}
+#revisionDialog article > details {
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background: var(--panel);
+  padding: 10px 14px;
+}
+#revisionDialog summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+#revisionDialog details > div {
+  display: grid;
+  gap: 10px;
+  padding: 12px 0 4px;
+}
+.revisionLinks button {
+  font-size: 13px;
+  padding: 6px 9px;
+}
+#aiTokens {
+  white-space: nowrap;
+  text-align: right;
+  max-width: none;
+}
+@media (max-width: 720px) {
+  .ai-status-strip {
+    flex-wrap: wrap;
+  }
+  #revisionDialog article {
+    padding: 14px;
+  }
+}
+@media print {
+  #revisionDialog,
+  .revisionLinks {
+    display: none !important;
+  }
+}
+#revisionDialog input[type="search"] {
+  width: 100%;
+  min-width: 0;
+  height: 46px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  font: 15px var(--sans);
+  padding: 0 12px;
+}
+#revisionDialog .guideResults {
+  display: grid;
+  gap: 8px;
+}
+#revisionDialog .guideResults:empty {
+  display: none;
+}
+#revisionDialog :is(p, article button) {
+  white-space: pre-line;
+}
+#revisionDialog details ul {
+  margin: 0;
+  padding-left: 22px;
+}
+#revisionDialog li {
+  margin: 6px 0;
+}
+#revisionDialog details details {
+  padding: 10px 0;
+}
+.revisionLinks .answerRating {
+  flex-basis: 100%;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+  font: 13px var(--sans);
+  color: var(--ink);
+}
+.answerRating button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+#aiContext {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font: 11px/1.25 var(--sans);
+  padding: 0;
+}
+#aiContext button {
+  background: transparent;
+  color: var(--cyan2);
+  font: 600 13px var(--sans);
+  border: none;
+  cursor: pointer;
+}
+.revisionLinks a {
+  color: var(--cyan2);
+  font-size: 14px;
+  padding-block: 6px;
+  text-underline-offset: 3px;
+}
+
+/* Small quick actions keep the worked example visible. */
+.ai-panel .ai-presets{padding:0;border:0;gap:4px;flex-wrap:nowrap}
+.ai-panel .ai-presets button,.ai-panel .revisionLinks button{
+  font:600 11.5px/1.25 var(--sans);
+  padding:4px 7px;min-height:24px;border-radius:6px;
+}
+.ai-panel .ai-presets button{color:var(--cyan2);border-color:transparent;background:var(--panel)}
+.ai-panel .ai-presets button:hover:not(:disabled){background:var(--btn-hover-bg);color:var(--btn-hover-ink);border-color:var(--rule)}
+.ai-panel .revisionLinks{display:grid;gap:8px;width:100%}
+.revisionLinks small{font:11px/1.3 var(--sans);color:var(--muted)}
+.revisionLinks .answerRating{display:grid;gap:6px;padding:8px 10px;border-radius:10px;background:var(--panel);border:1px solid var(--border-subtle);margin:0}
+.ratingHead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ratingPrompt{font:600 12px/1.2 var(--sans);color:var(--ink)}
+.ratingOptions{display:flex;flex-wrap:wrap;gap:5px}
+.ai-panel .ratingOptions button{border-radius:999px;padding:4px 10px;font:500 11.5px/1.2 var(--sans);background:var(--paper);border:1px solid var(--border-subtle);color:var(--muted)}
+.ai-panel .ratingOptions button:hover:not(:disabled){background:var(--btn-hover-bg);color:var(--btn-hover-ink);border-color:var(--rule)}
+.ai-panel .ratingOptions button[aria-pressed="true"]{background:light-dark(#0F2B38,#244C57);color:light-dark(#FFFFFF,#F0FAFC);border-color:light-dark(#0F2B38,#4E9AA6)}
+.ai-panel .ratingOptions button[aria-pressed="true"]:hover:not(:disabled){background:light-dark(#184354,#2E606E);color:light-dark(#FFFFFF,#F0FAFC);border-color:light-dark(#184354,#63C2CE)}
+.ai-panel .ratingOptions button[aria-pressed="true"]::before{content:"✓ "}
+.topicActions{display:flex;flex-wrap:wrap;align-items:center;gap:5px;width:100%}
+.topicLabel{font:600 11.5px/1.2 var(--sans);color:var(--muted);margin-right:2px}
+@media(max-width:480px){
+  .ai-panel .ai-presets{padding:0}
+  .ai-panel .ratingOptions button{padding:4px 8px;font-size:11px}
+  .ratingOptions{gap:4px}
+}
+@media(pointer:coarse){.ai-panel .ai-presets button,.ai-panel .revisionLinks button{min-height:32px}}
+
+/* Revision tab layout */
+#revisionDialog .rev-topbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#revisionDialog .rev-topbar select {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 10px;
+  font-weight: 600;
+}
+#revisionDialog .rev-topbar button {
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: 7px 11px;
+}
+#revisionDialog .rev-selected-card {
+  gap: 12px;
+  border-color: color-mix(in oklab, var(--cyan) 30%, var(--border-subtle));
+}
+#revisionDialog .rev-selected-card h2 {
+  font: 700 21px/1.25 var(--sans);
+}
+#revisionDialog .rev-guide {
+  font: 400 14px/1.45 var(--sans);
+  color: var(--muted);
+}
+#revisionDialog .rev-primary-actions {
+  gap: 8px;
+}
+#revisionDialog .rev-primary-actions .primary {
+  padding: 9px 16px;
+  font-size: 13.5px;
+}
+#revisionDialog .rev-status-row {
+  align-items: center;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+}
+#revisionDialog .rev-status-label {
+  font: 600 12px/1.2 var(--sans);
+  color: var(--muted);
+  margin-right: 2px;
+}
+#revisionDialog .rev-status-row button {
+  padding: 5px 10px;
+  font: 600 12px/1.2 var(--sans);
+  border-radius: 999px;
+}
+#revisionDialog .rev-selected-card details {
+  border: 0;
+  border-top: 1px solid var(--border-subtle);
+  padding: 10px 0 0;
+}
+#revisionDialog .rev-topics-section {
+  gap: 12px;
+}
+#revisionDialog .rev-section-head {
+  display: grid;
+  gap: 4px;
+}
+#revisionDialog .rev-section-head h3 {
+  font: 700 16px/1.25 var(--sans);
+}
+#revisionDialog .rev-topic-list {
+  display: grid;
+  gap: 8px;
+}
+#revisionDialog .rev-topic-row {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--paper);
+  color: var(--ink);
+  text-align: left;
+}
+#revisionDialog .rev-topic-row-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+#revisionDialog .rev-topic-row-copy strong {
+  font: 600 13.5px/1.3 var(--sans);
+  overflow-wrap: anywhere;
+}
+#revisionDialog .rev-topic-row-copy small {
+  font-size: 12px;
+}
+#revisionDialog .rev-topic-row-tail {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+#revisionDialog .rev-chevron {
+  font-size: 14px;
+  color: var(--muted);
+}
+#revisionDialog .rev-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font: 600 11px/1.25 var(--sans);
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+#revisionDialog .rev-badge.is-confused {
+  background: color-mix(in oklab, var(--coral) 14%, var(--paper));
+  color: light-dark(#9A3412, #F4B38E);
+  border-color: color-mix(in oklab, var(--coral) 45%, transparent);
+}
+#revisionDialog .rev-badge.is-saved {
+  background: color-mix(in oklab, var(--warm) 15%, var(--paper));
+  color: light-dark(#7C4A03, #F1CD99);
+  border-color: color-mix(in oklab, var(--warm) 45%, transparent);
+}
+#revisionDialog .rev-badge.is-ok {
+  background: color-mix(in oklab, var(--green) 14%, var(--paper));
+  color: light-dark(#14532D, #9FE0BA);
+  border-color: color-mix(in oklab, var(--green) 45%, transparent);
+}
+#revisionDialog .rev-badge.is-new {
+  background: var(--panel);
+  color: var(--muted);
+  border-color: var(--border-subtle);
+}
+#revisionDialog .rev-queue-strip,
+#revisionDialog .rev-diag-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  flex-wrap: wrap;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--panel);
+}
+#revisionDialog .rev-strip-copy {
+  display: grid;
+  gap: 2px;
+  flex: 1 1 200px;
+  min-width: 0;
+}
+#revisionDialog .rev-strip-copy strong {
+  font: 650 13.5px/1.25 var(--sans);
+  color: var(--ink);
+}
+#revisionDialog .rev-strip-copy small {
+  font-size: 12px;
+  line-height: 1.35;
+}
+#revisionDialog .rev-queue-list {
+  flex-basis: 100%;
+  display: grid;
+  gap: 6px;
+}
+#revisionDialog .rev-queue-item {
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: var(--paper);
+  border: 1px solid var(--border-subtle);
+}
+#revisionDialog .rev-queue-item strong {
+  font: 600 13px/1.3 var(--sans);
+}
+#revisionDialog .rev-queue-reason {
+  font: 500 11.5px/1.3 var(--sans);
+  color: var(--muted);
+}
+#revisionDialog .rev-footer {
+  display: grid;
+  gap: 4px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-subtle);
+}
+#revisionDialog .rev-footer small {
+  font-size: 12px;
+}
+#revisionDialog .rev-footer details {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 4px 0 0;
+}
+#revisionDialog .rev-footer summary {
+  font: 500 12.5px/1.3 var(--sans);
+  color: var(--muted);
+}
+#revisionDialog .rev-footer summary:hover {
+  color: var(--ink);
+}
+
+/* Guide tab layout */
+#revisionDialog .guide-hero {
+  display: grid;
+  gap: 4px;
+}
+#revisionDialog .guide-hero h2 {
+  font: 700 22px/1.2 var(--sans);
+}
+#revisionDialog .guide-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+#revisionDialog .guide-search-wrap .ai-icon {
+  position: absolute;
+  left: 13px;
+  color: var(--muted);
+  pointer-events: none;
+}
+#revisionDialog .guide-search-wrap input[type="search"] {
+  padding-left: 38px;
+  height: 44px;
+}
+#revisionDialog .guide-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+#revisionDialog .guide-card {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: var(--panel);
+  color: var(--ink);
+  text-align: left;
+}
+#revisionDialog .guide-card.is-primary {
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-ink);
+  border-color: var(--btn-primary-bg);
+}
+#revisionDialog .guide-card.is-primary:hover:not(:disabled) {
+  background: var(--btn-primary-hover-bg);
+  color: var(--btn-primary-ink);
+  border-color: var(--btn-primary-hover-bg);
+}
+#revisionDialog .guide-card-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--cyan2);
+  border: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+#revisionDialog .guide-card.is-primary .guide-card-icon {
+  background: light-dark(#FFFFFF24, #0F172A33);
+  color: var(--btn-primary-ink);
+  border-color: light-dark(#FFFFFF44, #F0FAFC44);
+}
+#revisionDialog .guide-card-copy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+#revisionDialog .guide-card-copy strong {
+  font: 600 13px/1.28 var(--sans);
+  overflow-wrap: anywhere;
+}
+#revisionDialog .guide-card-copy small {
+  font: 400 12px/1.35 var(--sans);
+  color: var(--muted);
+}
+#revisionDialog .guide-card.is-primary .guide-card-copy small {
+  color: var(--btn-primary-ink);
+  opacity: 0.92;
+}
+#revisionDialog .guide-card:not(.is-primary):hover:not(:disabled) .guide-card-copy small {
+  color: var(--btn-hover-ink);
+  opacity: 0.88;
+}
+#revisionDialog .guide-accordion > div {
+  gap: 8px;
+}
+#revisionDialog .guide-mod-btn {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+}
+#revisionDialog .guide-mod-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font: 700 11px/1.3 var(--mono);
+  background: var(--panel);
+  color: var(--cyan2);
+  border: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+#revisionDialog .guide-team-grid {
+  display: grid;
+  gap: 10px;
+}
+#revisionDialog .guide-team-card {
+  gap: 6px;
+  padding: 13px;
+  background: var(--paper);
+}
+#revisionDialog .guide-team-card h3 {
+  font: 700 15px/1.25 var(--sans);
+}
+@media (max-width: 460px) {
+  #revisionDialog .guide-grid {
+    grid-template-columns: 1fr;
+  }
+}

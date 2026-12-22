@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Deep Learning Playground · Week 4</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap topbar">
+        <div class="brand"><span class="logo">NN</span> Deep Learning Playground</div>
+        <div class="right-controls">
+          <div class="days" aria-label="Course day">
+            <a href="#neuron" id="day1Link">Day 1</a>
+            <a href="#cnn" id="day2Link">Day 2</a>
+          </div>
+          <button id="themeBtn" type="button" aria-label="Toggle light or dark theme">◐ Theme</button>
+        </div>
+      </div>
+      <div class="wrap nav-wrap">
+        <nav id="routeNav" aria-label="Interactive lessons"></nav>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section class="card-grid">
+        <article id="story"></article>
+        <aside class="lab">
+          <div class="bar">
+            <b id="labLabel">Interactive Lab</b>
+            <button id="resetBtn" type="button">↺ Reset</button>
+          </div>
+          <div id="visual"></div>
+          <div id="controls"></div>
+          <div id="output" class="output" aria-live="polite"></div>
+        </aside>
+      </section>
+      <footer class="pager">
+        <button id="prevBtn" type="button">← Previous</button>
+        <span id="routeCounter"></span>
+        <button id="nextBtn" type="button" class="primary">Next →</button>
+      </footer>
+    </main>
+
+    <script src="examples.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Pizza delivery · Two parameters</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      #sum {
+        text-align: center;
+        font-size: 20px;
+        font-weight: bold;
+        margin: 12px 0;
+      }
+      .legend {
+        font-size: 14px;
+      }
+      #timing {
+        display: flex;
+        background: var(--bg);
+        border-radius: 9px;
+        overflow: hidden;
+      }
+      #timing i {
+        height: 12px;
+      }
+      #symbols button {
+        font-size: 23px;
+        padding: 4px 12px;
+      }
+      #symbols {
+        justify-content: center;
+        margin-top: 16px;
+      }
+      #symbols .active {
+        background: var(--violet);
+        color: var(--paper);
+      }
+      #meaning {
+        padding: 12px;
+        background: var(--paper);
+        border-radius: 12px;
+      }
+      #actions {
+        margin-top: 12px;
+      }
+      #plot text {
+        paint-order: stroke;
+        stroke: var(--paper);
+        stroke-width: 4px;
+      }
+      #plot {
+        max-height: 320px;
+      }
+      @media (max-width: 800px) {
+        #steps button {
+          font-size: 12px;
+        }
+        #steps {
+          gap: 3px;
+        }
+        #plot text {
+          font-size: 17px;
+        }
+      }
+      #steps {
+        display: flex;
+        flex-wrap: nowrap;
+      }
+      #steps button {
+        min-width: 0;
+      }
+      @media (max-width: 550px) {
+        #steps button {
+          font-size: 12px;
+        }
+        #steps button span {
+          display: none;
+        }
+        header .wrap a {
+          font-size: 14px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <strong><span class="logo">↗</span> ML Playground</strong
+        ><a href="index.html#foundations-3">← Foundations</a
+        ><button id="theme" aria-label="Switch theme">◐</button>
+      </div>
+    </header>
+    <main class="wrap">
+      <nav id="steps" aria-label="Delivery lesson"></nav>
+      <section>
+        <article>
+          <small id="step"></small>
+          <h1 id="title"></h1>
+          <div id="story"></div>
+          <div id="extra"></div>
+          <div class="note" id="task"></div>
+          <details id="python">
+            <summary id="goal"></summary>
+            <p id="require"></p>
+            <pre id="code"></pre>
+          </details>
+          <a
+            href="../../week3/day1/01_ml_foundations/01_first_model_and_parameters.py"
+            >Python example ↗</a
+          >
+        </article>
+        <aside>
+          <div class="bar">
+            <b id="heading"></b><button id="reset">↺ Reset</button>
+          </div>
+          <svg
+            id="plot"
+            viewBox="0 0 490 325"
+            role="img"
+            aria-label="Delivery time in minutes against distance in kilometres"
+          ></svg>
+          <div id="key" class="legend"></div>
+          <div id="controls"></div>
+          <div id="sum"></div>
+          <div id="timing"></div>
+          <div id="parts" class="row"></div>
+          <div id="actions" class="row"></div>
+          <div id="out" aria-live="polite"></div>
+        </aside>
+      </section>
+      <footer>
+        <button id="back">← Back</button
+        ><button id="next" class="primary"></button>
+      </footer>
+    </main>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      function setTheme(dark) {
+        document.documentElement.classList.toggle("dark", dark);
+        $("theme").setAttribute("aria-pressed", dark);
+      }
+      try {
+        setTheme(localStorage.getItem("ml-theme") === "dark");
+      } catch {
+        setTheme(false);
+      }
+      $("theme").onclick = () => {
+        const dark = !document.documentElement.classList.contains("dark");
+        setTheme(dark);
+        try {
+          localStorage.setItem("ml-theme", dark ? "dark" : "light");
+        } catch {}
+      };
+      const steps = [
+        [
+          "Start",
+          "What if you live next door?",
+          "Imagine a pizza shop that takes <b>10 minutes to prepare every pizza</b>. Delivery adds 2 minutes per kilometre. If you collect the pizza at the kitchen door, how long do you wait?",
+          "The ride takes zero minutes. The kitchen still needs ten. You’ve just found the <b>intercept</b>. It’s the predicted value when the input is zero. Look where the purple line crosses the vertical axis.",
+          "Move the distance from 0 to 4 km. Watch the orange kitchen time and green travel time. Which one stays fixed?",
+          "Separate kitchen and travel time",
+        ],
+        [
+          "Slope",
+          "How much time does another kilometre add?",
+          "At 3 km we wait 16 minutes. At 4 km we wait 18. One extra kilometre adds 2 minutes. That change for one extra unit of input is called the <b>slope</b>.",
+          "We multiply distance by 2 to get travel time. The number multiplying an input is its <b>coefficient</b>. In machine learning we also call it a <b>weight</b> because it controls how strongly that input affects the prediction. For this line, all three names point to the same 2 minutes per km.",
+          "Slow the rider down to 3 minutes per km. Watch the step between 3 and 4 km grow. What stays fixed at the kitchen door?",
+          "Compare two trips",
+        ],
+        [
+          "Symbols",
+          "Can you read the formula?",
+          "Every order gets the same 10 minutes added after we calculate travel time. This addition shifts the entire line up. In this equation the added amount is called the <b>bias</b>. It gives us the intercept.",
+          "Our prediction rule is a <b>model</b>. A <b>parameter</b> is an adjustable value inside the model. Here there are two, the travel rate and starting time. We supplied them. Next we’ll let the computer learn them.",
+          "Tap each symbol. Then move the distance slider. Which number belongs to this particular order? Which two numbers belong to the model?",
+          "Turn the formula into Python",
+        ],
+        [
+          "Fit",
+          "Can you find the shop’s two numbers?",
+          "Another shop shares three completed orders. At 1, 3 and 5 km, their times were 12, 16 and 20 minutes. Those green dots are the real answers. Our first purple line misses them.",
+          "<b>Fitting</b> means using examples to find parameter values that make the predictions match the data as closely as possible. Each vertical gap is a mistake. Square the gaps and average them to get <b>mean squared error</b> (MSE). Smaller is better.",
+          "Adjust both sliders until the line hits all three dots. Then try Fit line. How long would a new 4 km delivery take?",
+          "Fit a line and inspect its parameters",
+        ],
+        [
+          "Reality",
+          "Can one line hit all five dots?",
+          "Two more orders came in. A rainy 3 km delivery took 19 minutes. A quiet 5 km trip took 18. The model still sees only distance.",
+          "Look straight up from 3 km. You can see two actual times. How many answers can the purple line give for that one distance?",
+          "Try to make every gap disappear. Then choose Fit line to minimise the squared mistakes. Open the explanation when you’re ready.",
+          "Fit five orders and predict a sixth",
+        ],
+      ];
+      const meanings = [
+        "ŷ is pronounced “y hat”. The little cap means a prediction. We estimate 18 minutes before the rider arrives. The actual time, y, might be 21.",
+        "w is the weight. Here it’s the slope, 2 minutes per kilometre. Python gives us the learned coefficient in model.coef_[0].",
+        "x is the input, also called a feature. Here it’s the distance for this order. Another order can have a different x.",
+        "b is the bias, the fixed amount added once per order. Here it’s the intercept of 10 minutes. Python calls its fitted value model.intercept_.",
+        "y is the actual answer, also called the target. We only know it once the pizza arrives. If y is 21 and ŷ was 18, we guessed 3 minutes too low.",
+      ];
+      const orders = [
+        [1, 12],
+        [3, 16],
+        [5, 20],
+        [3, 19],
+        [5, 18],
+      ];
+      let stage, rows, w, b, x;
+      function explain(i) {
+        $("meaning").textContent = meanings[i];
+        $("extra")
+          .querySelectorAll("button")
+          .forEach((el, k) => {
+            el.classList.toggle("active", i === k);
+            el.setAttribute("aria-pressed", i === k);
+          });
+      }
+      function slider(id, title, max, value, step = 1) {
+        return `<label for="${id}">${title}<output id="${id}V"></output></label><input type="range" id="${id}" min="0" max="${max}" step="${step}" value="${value}">`;
+      }
+      function show(i) {
+        window.scrollTo(0, 0);
+        stage = i;
+        rows = orders.slice(0, i === 4 ? 5 : 3);
+        x = i === 0 ? 0 : 4;
+        w = i === 3 ? 1 : 2;
+        b = i === 3 ? 5 : 10;
+        $("steps").innerHTML = steps
+          .map(
+            ([name], j) =>
+              `<button class="${j === i ? "active" : ""}" onclick="show(${j})"><span>${j + 1} · </span>${name}</button>`,
+          )
+          .join("");
+        $("step").textContent = "PIZZA DELIVERY   /   " + (i + 1) + " OF 5";
+        const [, title, first, second, task, goal] = steps[i];
+        $("title").textContent = title;
+        $("story").innerHTML = "<p>" + first + "</p><p>" + second + "</p>";
+        $("task").textContent = task;
+        $("extra").innerHTML = "";
+        if (i === 2) {
+          $("extra").innerHTML =
+            '<div class="row" id="symbols"><button>ŷ</button> = <button>w</button> × <button>x</button> + <button>b</button></div><button style="margin-top:10px">What about y without the hat?</button><p id="meaning"></p>';
+          $("extra")
+            .querySelectorAll("button")
+            .forEach((el, k) => (el.onclick = () => explain(k)));
+          explain(0);
+        }
+        if (i === 4)
+          $("extra").innerHTML =
+            "<details><summary>Why can’t the error reach zero?</summary><p>At 3 km, the line would need to give both 16 and 19 minutes. Any model that gives one answer for each distance has this problem. Could a rain indicator help? We can try it if we know the weather when the customer orders. We need fresh orders to check.</p><p>The fitted intercept is now an estimate at zero distance. We cannot conclude that the kitchen actually changed its preparation time.</p></details>";
+        $("goal").textContent = "Show code · " + goal;
+        $("python").open = false;
+        $("require").textContent =
+          i < 3
+            ? "Run with Python 3."
+            : "Run with Python 3 and scikit-learn. This code finds the best line automatically.";
+        $("heading").textContent =
+          i < 3 ? "One pizza · minutes" : rows.length + " completed orders";
+        $("key").innerHTML =
+          '<b style="color:var(--violet)">━ Prediction</b>　' +
+          (i < 3
+            ? '<b style="color:var(--orange)">● At zero km</b>'
+            : '<b style="color:var(--green)">● Actual</b>　<b style="color:var(--orange)">┊ Miss</b>');
+        $("controls").innerHTML =
+          (i === 0 || i === 2 ? slider("distance", "Distance", 6, x) : "") +
+          (i >= 3 ? slider("start", "Starting time", 14, b, 0.5) : "") +
+          (i === 1 || i >= 3
+            ? slider("rate", "Minutes per km", 5, w, 0.5)
+            : "");
+        $("controls").oninput = (e) => {
+          if (e.target.id === "distance") x = +e.target.value;
+          if (e.target.id === "start") b = +e.target.value;
+          if (e.target.id === "rate") w = +e.target.value;
+          draw();
+        };
+        $("actions").innerHTML =
+          i >= 3
+            ? '<button class="primary" onclick="fit()">Fit line</button>'
+            : "";
+        $("back").disabled = i === 0;
+        $("next").textContent =
+          i === 4 ? "Start again ↺" : "Next · " + steps[i + 1][0] + " →";
+        draw();
+      }
+      function fit() {
+        const mean = (a) => a.reduce((s, t) => s + t, 0) / a.length;
+        const mx = mean(rows.map((r) => r[0])),
+          my = mean(rows.map((r) => r[1]));
+        w =
+          rows.reduce((s, [d, t]) => s + (d - mx) * (t - my), 0) /
+          rows.reduce((s, [d]) => s + (d - mx) ** 2, 0);
+        b = my - w * mx;
+        $("start").value = b;
+        $("rate").value = w;
+        draw(true);
+      }
+      const X = (d) => 45 + 68 * d,
+        Y = (t) => 282 - (stage === 0 || stage === 2 ? 9 : 5.4) * t,
+        fmt = (v) => Number(v.toFixed(3));
+      const label = (x, y, t, color = "var(--sub)") =>
+        `<text x="${x}" y="${y}" text-anchor="middle" fill="${color}">${t}</text>`;
+      const dot = (d, t, color) =>
+        `<circle cx="${X(d)}" cy="${Y(t)}" r="6" fill="${color}" stroke="var(--paper)" stroke-width="2"/>`;
+      const line = (d, t, u, v, color = "var(--edge)", width = 1) =>
+        `<line x1="${X(d)}" y1="${Y(t)}" x2="${X(u)}" y2="${Y(v)}" stroke="${color}" stroke-width="${width}"/>`;
+      function draw(auto = false) {
+        const y = w * x + b;
+        let svg = label(66, 19, "Minutes");
+        const top = stage === 0 || stage === 2 ? 25 : 45;
+        for (let n = 0; n <= top; n += 5)
+          svg += line(0, n, 6, n) + label(22, Y(n) + 5, n);
+        for (let j = 0; j <= 6; j++)
+          svg += line(j, 0, j, top) + label(X(j), 302, j);
+        svg +=
+          label(248, 322, "Distance (km)") +
+          line(0, b, 6, 6 * w + b, "var(--violet)", 4);
+        if (stage < 3) {
+          svg += dot(0, b, "var(--orange)");
+          if (stage === 1)
+            svg +=
+              line(3, 3 * w + b, 4, 3 * w + b, "var(--green)", 3) +
+              line(4, 3 * w + b, 4, y, "var(--green)", 3) +
+              dot(3, 3 * w + b, "var(--green)");
+          if (x > 0) svg += dot(x, y, "var(--violet)");
+          svg += label(X(x), Y(y) - 14, fmt(y) + " min", "var(--violet)");
+        } else {
+          for (const [d, t] of rows)
+            svg += line(d, t, d, w * d + b, "var(--orange)", 3);
+          for (const [d, t] of rows)
+            svg +=
+              dot(d, t, "var(--green)") +
+              label(
+                X(d) + (stage === 4 && (t === 18 || t === 16) ? -21 : 21),
+                Y(t) + 5,
+                t,
+                "var(--green)",
+              );
+        }
+        $("plot").innerHTML = svg;
+        for (const [id, val, unit] of [
+          ["distance", x, " km"],
+          ["start", b, " min"],
+          ["rate", w, " min/km"],
+        ])
+          if ($(id)) $(id + "V").value = fmt(val) + unit;
+        $("sum").textContent =
+          stage < 3
+            ? `${fmt(w)} × ${x} + ${b} = ${fmt(y)} min`
+            : `Time ≈ ${fmt(w)} × distance + ${fmt(b)}`;
+        $("timing").innerHTML =
+          stage < 3
+            ? `<i style="background:var(--orange);width:${(100 * b) / 40}%"></i><i style="background:var(--green);width:${(100 * w * x) / 40}%"></i>`
+            : "";
+        const mse =
+          rows.reduce((s, [d, t]) => s + (w * d + b - t) ** 2, 0) / rows.length;
+        $("parts").innerHTML =
+          stage < 3
+            ? `<b style="color:var(--orange)">Kitchen · 10 min</b><b style="color:var(--green)">Travel · ${fmt(w * x)} min</b>`
+            : `<b>MSE · ${fmt(mse)} min²</b><span>4 km · ${fmt(y)} min</span>`;
+        $("out").textContent = [
+          x === 0
+            ? "No travel. The orange dot still starts at 10 minutes."
+            : "Every pizza gets the same 10 minutes in the kitchen.",
+          `From 3 to 4 km the time changes from ${fmt(3 * w + b)} to ${fmt(y)} minutes. The difference is ${fmt(w)} minutes.`,
+          `ŷ = ${w} × ${x} + ${b}. We can estimate the time before we know y.`,
+          mse < 1e-10
+            ? "You’ve fitted your first model! It has two parameters. A large language model labelled 4B has about four billion learned parameters. B means billion."
+            : "Each extra 2 km adds 4 minutes. What rate does that give for 1 km?",
+          (auto ? "Best fit for these five orders. " : "") +
+            `At 3 km the line predicts ${fmt(3 * w + b)} minutes. Actual deliveries took 16 and 19 minutes.`,
+        ][stage];
+        $("code").textContent =
+          stage < 3
+            ? `# We supply both numbers ourselves.
+distance_km = ${x}
+minutes_per_km = ${w}  # weight or slope
+prep_minutes = 10  # bias or intercept
+travel = minutes_per_km * distance_km
+print(travel + prep_minutes)`
+            : `from sklearn.linear_model import LinearRegression
+
+# One row per order, one input per row.
+X = ${JSON.stringify(rows.map(([d]) => [d]))}
+# The actual minutes for each order.
+y = ${JSON.stringify(rows.map((r) => r[1]))}
+model = LinearRegression()
+# Fit finds the line with least squared error.
+model.fit(X, y)
+print("Slope", model.coef_[0])
+print("Intercept", model.intercept_)
+# One new order. No need to fit again.
+print("Minutes", model.predict([[4]])[0])`;
+      }
+      $("back").onclick = () => show(stage - 1);
+      $("next").onclick = () => show((stage + 1) % 5);
+      $("reset").onclick = () => show(stage);
+      show(0);
+    </script>
+  </body>
+</html>

@@ -1,6 +1,6 @@
 // Builds every bootcamp slide deck into dist/<slug>/index.html and generates dist/index.html for GitHub Pages.
 
-import { copyFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { cpSync, copyFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 interface DeckEntry {
@@ -66,6 +66,7 @@ export const DECKS: DeckEntry[] = [
 const root = resolve(import.meta.dir, "..");
 const distDir = resolve(root, "dist");
 mkdirSync(distDir, { recursive: true });
+cpSync(resolve(root,"assets/playground"),resolve(distDir,"playground"),{recursive:true});
 
 const outlinePdfSrc = resolve(root, "assets", "ai-engineering-curriculum-outline.pdf");
 if (existsSync(outlinePdfSrc)) {
@@ -79,6 +80,7 @@ for (const entry of DECKS) {
 
   const proc = Bun.spawnSync(["bun", "src/build.ts", srcPath, outPath], {
     cwd: root,
+    env: { ...process.env, SLIDES_AI_URL: process.env.SLIDES_AI_URL ?? "https://ned-ai-slides-tutor.zafarali110.workers.dev", SLIDES_LIVE: "0", SLIDES_FEEDBACK: "0" },
     stdout: "inherit",
     stderr: "inherit",
   });
