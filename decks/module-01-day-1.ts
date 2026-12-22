@@ -40,7 +40,7 @@ export const slides: Slide[] = [
     definition: "Module 1 builds the Python, testing, API, and Git habits that later AI agent modules depend on.",
     points: [
       {
-        label: "13-week target",
+        label: "13-module goal",
         text: "Build production AI apps and prepare for Microsoft Azure AI-103.",
         example: "Modules 5 to 10 assume fluent Python and debugging.",
       },

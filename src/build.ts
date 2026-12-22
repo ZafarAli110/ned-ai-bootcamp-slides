@@ -317,7 +317,7 @@ ${localControls ? `    <label>Worker URL <input id="aiUrlInput" type="url" place
       <div id="aiRosterMode">
         <label class="ai-auth-label" for="aiTraineeInput">LMS Trainee ID</label>
         <div class="ai-pin-row">
-          <input id="aiTraineeInput" type="text" placeholder="TRN-YYYY-NNNNNN" autocomplete="off" spellcheck="false" />
+          <input id="aiTraineeInput" type="text" placeholder="TRN-2026-014440" autocomplete="off" spellcheck="false" />
           <button id="aiSignInBtn" type="submit" class="ai-primary">Sign in</button>
         </div>
       </div>

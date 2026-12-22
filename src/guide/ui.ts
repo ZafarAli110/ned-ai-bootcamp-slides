@@ -224,7 +224,7 @@ export function installGuide(box: HTMLElement, host: Actions) {
         ),
       );
     });
-    if (m.n <= 3) {
+    if (m.n <= 4) {
       for (const d of [1, 2])
         link(
           box,
@@ -395,6 +395,7 @@ export function installGuide(box: HTMLElement, host: Actions) {
       card.className = "guide-team-card";
       add(card, "small", t.role);
       add(card, "h3", t.name);
+      link(card, t.email, "mailto:" + t.email);
       const r = add(card, "div");
       r.className = "row";
       link(r, "LinkedIn", "https://www.linkedin.com/in/" + t.linkedin + "/");

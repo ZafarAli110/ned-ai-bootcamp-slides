@@ -1,3 +1,7 @@
 node_modules/
 dist/
 .tmp/
+.DS_Store
+*.csv
+*.xlsx
+worker/roster*

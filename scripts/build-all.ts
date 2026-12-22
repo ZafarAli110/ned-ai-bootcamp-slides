@@ -61,13 +61,29 @@ export const DECKS: DeckEntry[] = [
     summary: "Classes 3 to 5: ColumnTransformer + Pipeline, GridSearchCV, K-Means clustering, joblib + Pydantic validation, fairness/drift, and the DeliveryIQ sprint.",
     slidesCount: 52,
   },
+  {
+    slug: "module-04-day-1",
+    module: "Module 4",
+    day: "Day 1 · Saturday",
+    title: "Neural Networks, PyTorch & Generalization",
+    summary: "Classes 1 & 2: Chai Temperature ReLU tent, tensors, 2-Station backprop relay, DeliveryMLP, SGD vs AdamW, Dropout, checkpoints & TrainLab Inspector.",
+    slidesCount: 29,
+  },
+  {
+    slug: "module-04-day-2",
+    module: "Module 4",
+    day: "Day 2 · Sunday",
+    title: "CNNs, Transfer Learning, Transformers & LeafLens",
+    summary: "Classes 3 to 5: 3x3 Flashlight convolution, Colab ResNet18 transfer learning, Q/K/V attention, failure cases, FastAPI/Streamlit serving & LeafLens sprint.",
+    slidesCount: 22,
+  },
 ];
 
 const root = resolve(import.meta.dir, "..");
 const distDir = resolve(root, "dist");
 mkdirSync(distDir, { recursive: true });
-cpSync(resolve(root,"assets/playground"),resolve(distDir,"playground"),{recursive:true});
 
+cpSync(resolve(root,"assets/playground"),resolve(distDir,"playground"),{recursive:true});
 const outlinePdfSrc = resolve(root, "assets", "ai-engineering-curriculum-outline.pdf");
 if (existsSync(outlinePdfSrc)) {
   copyFileSync(outlinePdfSrc, resolve(distDir, "ai-engineering-curriculum-outline.pdf"));
@@ -80,7 +96,12 @@ for (const entry of DECKS) {
 
   const proc = Bun.spawnSync(["bun", "src/build.ts", srcPath, outPath], {
     cwd: root,
-    env: { ...process.env, SLIDES_AI_URL: process.env.SLIDES_AI_URL ?? "https://ned-ai-slides-tutor.zafarali110.workers.dev", SLIDES_LIVE: "0", SLIDES_FEEDBACK: "0" },
+    env: process.env.GITHUB_ACTIONS === "true" ? {
+      ...process.env,
+      SLIDES_AI_URL: process.env.SLIDES_AI_URL ?? "https://ned-ai-slides-tutor.zafarali110.workers.dev",
+      SLIDES_LIVE: process.env.SLIDES_LIVE ?? "0",
+      SLIDES_FEEDBACK: process.env.SLIDES_FEEDBACK ?? "0",
+    } : process.env,
     stdout: "inherit",
     stderr: "inherit",
   });
@@ -517,11 +538,12 @@ const indexHtml = `<!doctype html>
       </header>
       <div class="hero-copy">
         <p class="eyebrow">PSEB / NED University · Weekend AI Engineering</p>
-        <h1>Slides built like code, checked before class</h1>
+        <h1>AI Engineering Bootcamp</h1>
         <p class="subtitle">Interactive weekend decks aligned with the 13-module AI Engineering curriculum and Microsoft Certified: Azure AI Apps and Agents Developer Associate (AI-103).</p>
         <p class="kicker">Saturday &amp; Sunday, 9:00 AM to 5:00 PM · Inside any deck: arrows navigate · O overview · A outline · N notes · T theme</p>
         <div class="hero-actions">
           <a class="primary-btn" href="./${firstSlug}/">Start Module 1 · Day 1 &rarr;</a>
+          <a class="secondary-btn" href="./module-01-day-1/#guide">Bootcamp Guide</a>
           <a class="secondary-btn" href="./ai-engineering-curriculum-outline.pdf" target="_blank" rel="noopener">Curriculum Outline (PDF) &rarr;</a>
         </div>
       </div>
@@ -536,12 +558,12 @@ const indexHtml = `<!doctype html>
 
     <div class="section-head">
       <h2>Teaching Team</h2>
-      <span>Lead-Trainer &amp; Trainer Assistant</span>
+      <span>Lead Trainer &amp; Teaching Assistant</span>
     </div>
 
     <section class="grid" aria-label="Teaching Team">
       <article class="team-card">
-        <span class="meta">Lead-Trainer</span>
+        <span class="meta">Lead Trainer</span>
         <h3>Zafar Ali</h3>
         <div class="team-links">
           <span>Email: <a href="mailto:zafaralipro110@gmail.com">zafaralipro110@gmail.com</a></span>
@@ -550,7 +572,7 @@ const indexHtml = `<!doctype html>
         </div>
       </article>
       <article class="team-card accent-coral">
-        <span class="meta">Trainer Assistant</span>
+        <span class="meta">Teaching Assistant</span>
         <h3>Mehdi Abbas</h3>
         <div class="team-links">
           <span>Email: <a href="mailto:mehdiabbas799@gmail.com">mehdiabbas799@gmail.com</a></span>

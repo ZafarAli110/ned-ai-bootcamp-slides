@@ -146,7 +146,7 @@ export const faq: Entry[] = [
   {
     title: "Who teaches the bootcamp?",
     answer:
-      team.map((p) => p.role + " · " + p.name).join("\n") +
+      team.map((p) => p.role + " · " + p.name + " · " + p.email).join("\n") +
       "\nFind LinkedIn and GitHub in Guide → Teaching team.",
     match:
       /^who (?:is|are|teaches).*(?:trainer|teacher|instructor|assistant|ta|bootcamp|course)\b/,

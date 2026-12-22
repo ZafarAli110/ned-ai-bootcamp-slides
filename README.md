@@ -1,5 +1,7 @@
 # NED AI Engineering Bootcamp Slides
 
+[RevisionAI classroom guide](docs/revisionai-classroom.md) covers local practice, token and cache reporting, the instructor dashboard and live polls.
+
 Public slide portal for the PSEB / NED University AI Engineering Bootcamp, built on [agent-slides](https://github.com/ZafarAli110/agent-slides).
 
 Each deck compiles to a single self-contained HTML file, passes Playwright layout/overflow verification (`src/check.ts`), and deploys to GitHub Pages via `.github/workflows/pages.yml`.

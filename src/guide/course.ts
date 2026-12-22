@@ -2,12 +2,14 @@ export const team = [
   {
     name: "Zafar Ali",
     role: "Lead Trainer",
+    email: "zafaralipro110@gmail.com",
     github: "ZafarAli110",
     linkedin: "zafar-ali-14070a173",
   },
   {
     name: "Mehdi Abbas",
     role: "Teaching Assistant",
+    email: "mehdiabbas799@gmail.com",
     github: "Mehdi-Abbas",
     linkedin: "mehdiabbas799",
   },

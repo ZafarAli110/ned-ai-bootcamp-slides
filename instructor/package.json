@@ -1,0 +1,10 @@
+{
+  "name": "ned-presenter",
+  "private": true,
+  "scripts": {
+    "start": "bun server.ts"
+  },
+  "dependencies": {
+    "qrcode-generator": "2.0.4"
+  }
+}

@@ -1917,7 +1917,7 @@ aiAuthGate?.addEventListener("submit", async (event) => {
   if (authGateMode === "roster") {
     const traineeId = (aiTraineeInput?.value ?? "").trim();
     if (!traineeId) {
-      setAuthFeedback("Enter your LMS Trainee ID (for example, TRN-YYYY-NNNNNN).", "error", aiTraineeInput);
+      setAuthFeedback("Enter your LMS Trainee ID (for example, TRN-2026-014440).", "error", aiTraineeInput);
       return;
     }
     const baseUrl = getConfiguredAiUrl();
