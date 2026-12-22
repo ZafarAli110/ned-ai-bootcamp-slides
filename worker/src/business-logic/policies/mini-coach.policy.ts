@@ -15,7 +15,7 @@ const steps: Record<Mini, [string, string]> = {
   ],
   "Persistent Ticket Store": [
     "Copy `week1/day1/13_oop_and_persistence.py` to `week1/my_labs/lab3_persistent_store.py` and run the copy. Look for the name of the JSON file printed after loading. Which ticket came back from disk?",
-    "Trace one ticket from save() to load(). How can you check that both use the same file after a restart?",
+    "The unchanged example writes sample_data/oop_tickets.json. The lab asks for my_labs/data/tickets.json. Trace one ticket from save() to load(). How can you check that both use the same file after a restart?",
   ],
   "FastAPI Ticket Lab": [
     "Your goal is to count tickets by status. From the repository root, open `week1/day2/07_ticket_tracker_reference` in a terminal with the Day 2 environment active. Run `python -m pytest -q test_api.py`. Do all six existing tests pass?",
@@ -23,7 +23,7 @@ const steps: Record<Mini, [string, string]> = {
   ],
   "Streamlit Todo": [
     "Build a list that survives button clicks. From `week1/day2/02_streamlit`, run `python -m streamlit run 06_todo_step1_add_list.py`. Add one task. What happens to it when you add another?",
-    "Trace a button click from the top of the file. Which line could replace your existing tasks with an empty list?",
+    "Streamlit runs your file again on every click. Check where you first create the list in session state, the place that keeps values between clicks. Which line could replace your existing tasks with an empty list?",
   ],
   "Smart Phone Finder": [
     "Open `normalize_matrix` in the linked file. To compare phones fairly, each numeric column gets its own scale. Imagine prices of 50, 100 and 150. Which price is halfway between the extremes?",
@@ -35,7 +35,7 @@ const steps: Record<Mini, [string, string]> = {
   ],
   "YouTube Trending EDA": [
     "Find the starter bar chart in `main`. Look at the lowest label on its vertical axis. Do the bar heights give a fair picture of the numbers in the category summary?",
-    "Sketch bars for 121,000 and 122,000, first starting at 120,000 and then at zero. Which picture shows the true size difference?",
+    "A bar shows size by its length. Sketch bars for 121,000 and 122,000, first starting at 120,000 and then at zero. Which picture shows the true size difference?",
   ],
   "Store ETL": [
     "Find `load` in the linked file. It writes cleaned orders to a database. Imagine running the same two orders twice. How many rows should remain if the store counts each order once?",
@@ -55,7 +55,7 @@ const steps: Record<Mini, [string, string]> = {
   ],
   "Loan Approval Predictor": [
     "In the loan app, keep income and credit score fixed. Move just the approval cutoff, the minimum chance required for approval. Which changes first, the predicted chance or the decision?",
-    "Draw three trees voting yes, yes and no. Which decision has more votes? Think about why one tree might disagree.",
+    "Imagine three trees giving approval chances of 20%, 60% and 70%. Add those percentages and divide by three. How does that average compare with the approval cutoff?",
   ],
   "Messy Loan Pipeline": [
     "Find `make_preprocessor` in the linked file. Imagine an application with a missing income and a known city. Which part of the function handles numbers and which handles text?",
@@ -137,4 +137,31 @@ export function largeImplementation(answer: string) {
       count++;
   }
   return count > 5;
+}
+
+// Keep common beginner confusions grounded in the published starter, even
+// when the relevant details are split across several retrieval passages.
+const coachingNotes: Partial<Record<Mini, string>> = {
+  "Persistent Ticket Store":
+    "The unmodified copy prints sample_data/oop_tickets.json. Step 4 asks for my_labs/data/tickets.json from week1. Distinguish both paths explicitly for save/load questions. A ticket includes id, title, priority and status.",
+  "FastAPI Ticket Lab":
+    "The six baseline tests do not implement stats. To test an empty store, use _make_client(tmp_path) in test_api.py without creating tickets. GET /tickets/stats should return 200 and four zero counts once implemented. The SQL groups by status.",
+  "Streamlit Todo":
+    "A click reruns the script. Check that session_state.todos is initialized only once. Give a plain-language diagnostic without a code block.",
+  "YouTube Trending EDA":
+    "Bar lengths encode magnitude. Check the zero baseline first. Explain with two values and no code.",
+  "Store ETL":
+    "The supplied load() already uses if_exists='replace' on both tables. A rerun should leave 10 clean orders. Check row counts before assuming an append bug.",
+  "Food Delivery Orders Cleaner":
+    "Use order_total_pkr and delivery_rating. Missing ratings are allowed. A row count difference alone cannot establish how many dropped rows were valid.",
+  "Loan Approval Predictor":
+    "The app uses predict_proba. The forest averages the trees’ probabilities, then applies the cutoff. Counting majority labels is a different rule. Use three numeric probabilities for the same applicant.",
+  "Saved Pipeline and Fairness Audit":
+    "A pooled recall can hide a subgroup gap. This alone is not Simpson's paradox or proof of unfairness. Compare caught late orders over actual late orders per zone. Use small counts.",
+};
+export function coachingNote(path: string) {
+  const name = miniProjects.find(([, file]) =>
+    path.startsWith(file + "#L"),
+  )?.[0];
+  return name ? (coachingNotes[name] ?? "") : undefined;
 }
