@@ -57,6 +57,45 @@ export const slides: Slide[] = [
     takeaway:"Shapes tell you what each dimension means. Read them before passing tensors into a model.",
     notes:"Write B × C × H × W on the board. Ask what changes when batch size changes." },
   {
+    id:"tensor-matrix",part:"class-1",layout:"explain",eyebrow:"Class 1 · Dimensions",
+    title:"A matrix is a 2D tensor",
+    definition:"Tensor is the general name for numerical data arranged across zero or more dimensions. A matrix is the 2D case.",
+    points:[
+      {label:"Scalar · 0D",text:"One value, with no rows or columns.",example:"85"},
+      {label:"Vector · 1D",text:"A single line of values.",example:"[85, 90, 78, 92]"},
+      {label:"Matrix · 2D",text:"Values arranged in rows and columns.",example:"A table of students and subject marks."},
+      {label:"3D and beyond",text:"More dimensions group tables or add other ways to organise data.",example:"[exam, student, subject] or [batch, channel, height, width]."},
+    ],
+    takeaway:"Every matrix is a 2D tensor. A tensor can have more than two dimensions, so not every tensor is a matrix.",
+    notes:"Use the marks example from 01_tensors.py. Emphasise that 'matrix' describes two dimensions, while 'tensor' covers the broader family."
+  },
+  {
+    id:"tensor-libraries",part:"class-1",layout:"table",eyebrow:"Class 1 · Three Python libraries",
+    title:"NumPy, Pandas and PyTorch can hold similar values—but they are built for different jobs",
+    definition:"The same student-marks data can be represented in all three. The useful differences are the tools each library provides around that data.",
+    columns:["Library","Main structure","Best suited to","What stands out"],
+    rows:[
+      ["NumPy","ndarray (multi-dimensional array)","Numerical computing and scientific calculations","Fast array operations; normally runs on CPU; no built-in automatic gradients."],
+      ["Pandas","DataFrame (labelled table)","Reading, cleaning, filtering and analysing datasets","Named columns and row labels; columns can contain different data types."],
+      ["PyTorch","Tensor (multi-dimensional array)","Building and training neural networks","Works with neural-network layers, supported GPUs and automatic gradient calculation."],
+    ],
+    takeaway:"They are not interchangeable in every workflow. Pandas is convenient for tables, NumPy for numerical work, and PyTorch for neural-network computation.",
+    notes:"Walk through demo_2_tensor_vs_numpy_vs_pandas() in 01_tensors.py. Point out that all three show the same marks, but Pandas labels the subjects while NumPy and PyTorch focus on numerical arrays."
+  },
+  {
+    id:"why-tensors",part:"class-1",layout:"sequence",eyebrow:"Class 1 · Why PyTorch tensors?",
+    title:"Neural-network training needs more than a place to store numbers",
+    definition:"A neural network repeatedly calculates predictions, measures errors, computes gradients and updates learned parameters.",
+    steps:[
+      {label:"1 · Represent the data",text:"Images, labels, model weights and predictions are represented as tensors."},
+      {label:"2 · Run calculations",text:"PyTorch operations combine tensors through the model's layers. Supported GPUs can accelerate these calculations."},
+      {label:"3 · Calculate gradients",text:"Autograd tracks the calculations and computes how each learnable parameter contributed to the loss."},
+      {label:"4 · Update the model",text:"An optimizer uses those gradients to adjust weights and biases so future predictions can improve."},
+    ],
+    takeaway:"We use PyTorch tensors because they connect data, model calculations, GPU execution and gradient-based learning in one workflow—not because NumPy or Pandas are unsuitable for their own jobs.",
+    notes:"Run the small requires_grad=True example in the Python lesson. Explain that Pandas and NumPy remain useful earlier in a project for preparing and exploring the dataset."
+  },
+  {
     id:"materials",part:"class-1",layout:"workshop",eyebrow:"Class 1 · Open the lab",
     title:"Open the code and slide repositories",
     question:"Keep the lesson script open in VS Code while we work through the first tensor example.",
