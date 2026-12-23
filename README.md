@@ -39,6 +39,10 @@ open dist/index.html
 
 After `bun run build:all`, open `dist/module-03-day-1/index.html`. Press O for chapters and repository links, N for teaching notes and A for the course outline. See the [instructor guide](decks/day1/README.md) for timing, answers and offline setup.
 
+## Module 4 · Deep learning
+
+After `bun run build:all`, open `dist/module-04-day-1/index.html` and `dist/module-04-day-2/index.html`. The Day 1 deck covers PyTorch foundations and training/generalization. Day 2 covers CNNs, transfer learning, Transformers, ghost-text autocomplete and the TA-led AI Prediction Studio sprint. Teaching code lives in [`week4/`](https://github.com/ZafarAli110/ned-ai-bootcamp/tree/feature/module-4-deep-learning/week4).
+
 ## Adding a New Module Deck
 1. Add a typed deck file under `decks/` (for example, `decks/module-02-day-1.ts`).
 2. Register its slug and metadata in `DECKS` inside `scripts/build-all.ts`.

@@ -61,6 +61,22 @@ export const DECKS: DeckEntry[] = [
     summary: "Classes 3 to 5: ColumnTransformer + Pipeline, GridSearchCV, K-Means clustering, joblib + Pydantic validation, fairness/drift, and the DeliveryIQ sprint.",
     slidesCount: 52,
   },
+  {
+    slug: "module-04-day-1",
+    module: "Module 4",
+    day: "Day 1 · Saturday",
+    title: "Neural Networks & Training",
+    summary: "Classes 1 & 2: PyTorch tensors, neurons and layers, forward pass, loss, gradient descent, DataLoader, optimizers, validation, overfitting, regularization and experiments.",
+    slidesCount: 33,
+  },
+  {
+    slug: "module-04-day-2",
+    module: "Module 4",
+    day: "Day 2 · Sunday",
+    title: "CNNs, Transformers & Autocomplete",
+    summary: "Classes 3 to 5: pretrained CNNs, transfer learning, image evaluation, tokenization, embeddings, positional information, multi-head attention, pretrained inference, FastAPI and AI Prediction Studio.",
+    slidesCount: 39,
+  },
 ];
 
 const root = resolve(import.meta.dir, "..");

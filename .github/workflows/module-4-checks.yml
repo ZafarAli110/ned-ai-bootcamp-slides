@@ -1,0 +1,49 @@
+name: Module 4 slide checks
+
+on:
+  push:
+    branches: ["feature/module-4-deep-learning"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.4"
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: Install Chromium
+        run: bunx playwright install --with-deps chromium
+      - name: Type-check
+        run: bun run typecheck
+      - name: Build all decks
+        run: bun run build:all
+      - name: Check all decks
+        run: bun run check:all
+      - name: Test Module 4 interactions
+        run: bun run check:module4-interactions
+      - name: Capture Module 4 screenshots
+        run: |
+          bun src/check.ts dist/module-04-day-1/index.html --shot all
+          mkdir -p module4-slide-previews/day1
+          cp .tmp/shots/*.png module4-slide-previews/day1/
+          rm -f .tmp/shots/*.png
+          bun src/check.ts dist/module-04-day-2/index.html --shot all
+          mkdir -p module4-slide-previews/day2
+          cp .tmp/shots/*.png module4-slide-previews/day2/
+      - name: Upload slide previews
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: module-4-slide-previews
+          path: module4-slide-previews/
+          if-no-files-found: ignore
