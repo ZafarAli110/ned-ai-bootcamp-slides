@@ -22,12 +22,18 @@ bun run typecheck
 # Build all decks + landing page into dist/
 bun run build:all
 
+# Run the local live-preview server for all bootcamp decks
+bun run dev
+
 # Build and run Playwright overflow/word-budget checks on every deck
 bun run check:all
 
 # Open the landing page or a single deck locally
 open dist/index.html
 ```
+
+`bun run dev` opens the bootcamp portal at `http://localhost:4300`, rebuilds when a deck or source asset changes, and
+reloads the browser. Use `bun run dev:template` to preview the root `slides.ts` example instead.
 
 ## Presenter Keyboard Shortcuts
 - **Right / Left arrows:** Next / previous slide or reveal step

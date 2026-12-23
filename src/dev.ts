@@ -1,17 +1,21 @@
-// Live preview while you write: builds the deck, serves it on localhost, opens it in your browser, then rebuilds and
-// reloads the page whenever slides.ts, src/ or assets/ change. The page stays on the slide you were on.
+// Live preview while you write: builds the bootcamp decks, serves them on localhost, opens the portal in your browser,
+// then rebuilds and reloads whenever a deck, src/ or asset changes. Use --template for the root slides.ts example.
 //
 //   bun run dev                 http://localhost:4300   (PORT=4301 bun run dev for another port; --no-open to serve only)
+//   bun run dev:template        preview slides.ts instead
 //
-// Ctrl-C stops it. dist/index.html is the same file `bun run build` writes; the reload script is added only when it is
-// served here, never written into the file you present or share.
+// Ctrl-C stops it. The reload script is added only to served HTML, never written into files you present or share.
 import { existsSync, readdirSync, statSync, watch } from "node:fs";
+import { resolve, sep } from "node:path";
 
 const port = Number(process.env["PORT"] ?? 4300);
-const outFile = "dist/index.html";
+const distDir = resolve("dist");
+const templateMode = process.argv.includes("--template");
 const encoder = new TextEncoder();
 const pages = new Set<ReadableStreamDefaultController<Uint8Array>>();
-const SOURCES = ["slides.ts", "src", "assets"];
+const SOURCES = templateMode
+  ? ["slides.ts", "src", "assets"]
+  : ["decks", "src", "scripts", "assets"];
 
 /**
  * The sources' latest modified time. macOS also reports a read (the build importing slides.ts) as a change, so a
@@ -40,7 +44,8 @@ let builtFromMs = sourcesModifiedMs();
 const reloadScript = `<script>new EventSource("/__reload").onmessage = () => location.reload();</script>`;
 
 async function buildAsync(): Promise<boolean> {
-  const build = Bun.spawn(["bun", "src/build.ts"], {
+  const command = templateMode ? "src/build.ts" : "scripts/build-all.ts";
+  const build = Bun.spawn(["bun", command], {
     stdout: "inherit",
     stderr: "inherit",
   });
@@ -55,7 +60,7 @@ function reloadPages(): void {
 
 if (!(await buildAsync())) {
   console.error(
-    "The first build failed: fix slides.ts, then run bun run dev again.",
+    `The first build failed: fix the ${templateMode ? "template deck" : "bootcamp decks"}, then run bun run dev again.`,
   );
   process.exit(1);
 }
@@ -84,10 +89,28 @@ Bun.serve({
         },
       });
     }
-    const html = await Bun.file(outFile).text();
-    return new Response(html.replace("</body>", `${reloadScript}</body>`), {
-      headers: { "Content-Type": "text/html; charset=utf-8" },
-    });
+    const pathname = decodeURIComponent(new URL(request.url).pathname);
+    const requestedPath = resolve(distDir, `.${pathname}`);
+    if (requestedPath !== distDir && !requestedPath.startsWith(`${distDir}${sep}`)) {
+      return new Response("Forbidden", { status: 403 });
+    }
+
+    let filePath = requestedPath;
+    if (existsSync(filePath) && statSync(filePath).isDirectory()) {
+      filePath = resolve(filePath, "index.html");
+    }
+    if (!existsSync(filePath) || !statSync(filePath).isFile()) {
+      return new Response("Not found", { status: 404 });
+    }
+
+    const file = Bun.file(filePath);
+    if (filePath.endsWith(".html")) {
+      const html = await file.text();
+      return new Response(html.replace("</body>", `${reloadScript}</body>`), {
+        headers: { "Content-Type": "text/html; charset=utf-8" },
+      });
+    }
+    return new Response(file);
   },
 });
 
@@ -120,7 +143,7 @@ for (const path of SOURCES) {
 
 const url = `http://localhost:${port}`;
 console.log(
-  `Serving ${url} and watching slides.ts, src/ and assets/. Ctrl-C stops it.`,
+  `Serving ${url} and watching ${SOURCES.join(", ")}. Ctrl-C stops it.`,
 );
 // --no-open serves without opening a browser (for a check from a script).
 if (!process.argv.includes("--no-open")) {
