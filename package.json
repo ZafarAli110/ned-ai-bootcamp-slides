@@ -15,6 +15,7 @@
     "check:all": "bun scripts/build-all.ts && bun src/check.ts dist/module-01-day-1/index.html && bun src/check.ts dist/module-01-day-2/index.html && bun src/check.ts dist/module-02-day-1/index.html && bun src/check.ts dist/module-02-day-2/index.html && bun src/check.ts dist/module-03-day-1/index.html && bun src/check.ts dist/module-03-day-2/index.html && bun src/check.ts dist/module-04-day-1/index.html && bun src/check.ts dist/module-04-day-2/index.html && bun scripts/check-saturday.ts",
     "show": "bun src/build.ts && bun src/open.ts",
     "dev": "bun src/dev.ts",
+    "dev:template": "bun src/dev.ts --template",
     "shot": "bun src/check.ts dist/index.html --shot",
     "pptx": "bun src/build.ts && bun src/export.ts pptx",
     "pdf": "bun src/build.ts && bun src/export.ts pdf",
