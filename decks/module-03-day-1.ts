@@ -60,8 +60,7 @@ function agenda(id:string,day:string,morning:Schedule,afternoon:Schedule,notes:s
 }
 
 const course="https://github.com/ZafarAli110/ned-ai-bootcamp";
-const materials=course+"-slides";
-const repoLinks=`<a href="${course}" target="_blank" rel="noopener">Bootcamp repository ↗</a><a href="${materials}" target="_blank" rel="noopener">Slides and Saturday labs ↗</a>`;
+const repoLinks=`<a href="${course}" target="_blank" rel="noopener">Bootcamp repository ↗</a>`;
 
 // ============================================================================
 // OPENING & PROJECT KICKOFF (Slides 1 to 10)
