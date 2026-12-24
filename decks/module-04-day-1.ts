@@ -35,7 +35,7 @@ export const slides: Slide[] = [
     notes: "Give students the single code-repository link. Do not direct them to the slides source repository.",
   },
   { id:"day1-roadmap",part:"kickoff",layout:"table",eyebrow:"Saturday timetable",
-    title:"Two classes, one running example",
+    title:"Three classes, one deep-learning journey",
     definition:"Use a handwritten-digit classifier to connect tensors, layers, loss and training.",
     columns:["Time","Class","Focus"],
     rows:[
@@ -463,7 +463,7 @@ export const slides: Slide[] = [
   { id:"class3",part:"class-3",layout:"section",eyebrow:"2:00 PM · Class 3",
     title:"Teach a computer to see",
     subtitle:"Move from fully connected layers to convolutional neural networks. Learn how filters detect visual patterns, how feature maps represent those patterns, and how transfer learning can reuse a pretrained image model.",
-    notes:"Connect this class to the digit classifier from Classes 1 and 2. Explain why image structure matters before introducing convolution." },
+    notes:"Connect this class to the digit classifier from Classes 1, 2 and 3. Explain why image structure matters before introducing convolution." },
   { id:"cnn-motivation",part:"class-3",layout:"explain",eyebrow:"Class 3 · Why CNNs?",
     title:"Images have spatial structure",
     definition:"Nearby pixels are related: together they form edges, curves, textures and shapes. A convolutional neural network (CNN) is designed to learn from these local image patterns.",
@@ -513,7 +513,7 @@ export const slides: Slide[] = [
       {label:"2 · Convolution + activation",text:"Learn filters, produce feature maps, and apply a non-linear activation such as ReLU."},
       {label:"3 · Downsample",text:"Pooling or strided convolutions can reduce the spatial dimensions while retaining useful patterns."},
       {label:"4 · Classifier",text:"Combine the extracted features and produce one score for each image class."},
-      {label:"5 · Train",text:"Use labels, a classification loss, gradients and an optimizer—the same learning loop from Classes 1 and 2."}
+      {label:"5 · Train",text:"Use labels, a classification loss, gradients and an optimizer—the same learning loop from Classes 1, 2 and 3."}
     ],
     takeaway:"The CNN changes how image features are extracted. The basic training process—forward pass, loss, backward pass and parameter update—remains familiar.",
     notes:"Explicitly connect this to the earlier MLP lesson: the training loop is not replaced; the model architecture changes." },
