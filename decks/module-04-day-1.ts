@@ -493,11 +493,12 @@ export const slides: Slide[] = [
     points:[
       {label:"1 · Look at a small patch",text:"For example, a 3 × 3 filter examines nine nearby pixel values at a time."},
       {label:"2 · Multiply and add",text:"Each filter value is multiplied by the pixel beneath it; the results are added to produce one output value."},
-      {label:"3 · Slide and repeat",text:"The filter moves across the image, producing a new grid of responses."},
-      {label:"4 · Learn the filter",text:"During training, the filter values are adjusted so the network becomes better at detecting useful patterns."}
+      {label:"3 · Stride: how far it moves",text:"Stride is the number of pixels the filter moves each time. Stride 1 checks neighbouring positions; stride 2 skips positions and usually makes a smaller output."},
+      {label:"4 · Padding: the image border",text:"Padding adds values—commonly zeros—around the image. It lets filters cover edge pixels and can help preserve the output's height and width."},
+      {label:"5 · Learn the filter",text:"During training, the filter values are adjusted so the network becomes better at detecting useful patterns."}
     ],
-    takeaway:"A filter is not a hand-written rule that we must design. In a trained CNN, its values are learned from examples.",
-    notes:"Use a simple edge-detection illustration if available. Emphasise that learned filters are parameters, just like weights in the MLP." },
+    takeaway:"Filter size, stride and padding determine which image regions are examined and the size of the resulting feature map.",
+    notes:"Show a small grid with a 3 × 3 filter. Demonstrate stride 1 versus 2, then zero-padding around the edge. Learned filter values are parameters, just like MLP weights." },
   { id:"feature-maps",part:"class-3",layout:"sequence",eyebrow:"Class 3 · Feature maps",
     title:"The filter's responses form a feature map",
     definition:"A feature map is the grid of values produced when a filter is applied across an image. Large responses indicate locations where the filter found a pattern it responds to.",
@@ -545,6 +546,66 @@ export const slides: Slide[] = [
     ],
     takeaway:"Pretrained weights provide a useful starting point; the new model still needs evaluation on data from the target task.",
     notes:"Define freeze as preventing selected parameters from updating. Define fine-tuning as continuing training on some or all pretrained parameters." },
+  { id:"image-preprocessing",part:"class-3",layout:"sequence",eyebrow:"Class 3 · Image preparation",
+    title:"Prepare images in the format the model expects",
+    definition:"Preprocessing converts image files into tensors with the size, channel order and value scale expected by a model.",
+    steps:[
+      {label:"1 · Load and inspect",text:"Open an image with Pillow. Check its width, height, colour mode and label."},
+      {label:"2 · Resize and convert",text:"Resize or crop it to the model's required input size, then convert it to a PyTorch tensor."},
+      {label:"3 · Normalize",text:"Scale pixel values and, when required, normalize each colour channel using the mean and standard deviation expected by the pretrained model."},
+      {label:"4 · Batch",text:"Stack images into [batch, channels, height, width] so the model can process several images together."}
+    ],
+    takeaway:"Use consistent preprocessing for training, validation and prediction. Augmentation is different: it deliberately varies training images while keeping their labels correct.",
+    notes:"Demonstrate torchvision transforms and Pillow. Explain that not every augmentation preserves the label." },
+  { id:"pretrained-transforms",part:"class-3",layout:"explain",eyebrow:"Class 3 · Pretrained model workflow",
+    title:"Match the image transforms to the pretrained weights",
+    definition:"A pretrained model was trained with a particular image-preparation pipeline. Its weights and recommended inference transforms belong together.",
+    points:[
+      {label:"Pretrained weights",text:"The saved values of the parameters learned during the model's earlier training."},
+      {label:"Inference transforms",text:"The matching resize, crop, tensor conversion and normalization steps expected by those weights."},
+      {label:"Why matching matters",text:"A different image size or normalization changes the input the model receives and can reduce prediction quality."},
+      {label:"Before prediction",text:"Call model.eval() to switch layers such as dropout and batch normalization to evaluation behaviour. Use torch.inference_mode() because gradients are not needed for prediction."}
+    ],
+    takeaway:"Do not guess preprocessing for a pretrained model. Use the transform configuration supplied for the exact weights you selected.",
+    notes:"Show torchvision weights.transforms() for the chosen model, then pass a transformed image batch to the model." },
+  { id:"classwise-evaluation",part:"class-3",layout:"table",eyebrow:"Class 3 · Validation and evaluation",
+    title:"Look at each class, not only the overall accuracy",
+    definition:"Overall accuracy can hide a model that performs well on common classes but poorly on less common ones.",
+    columns:["Evaluation view","What it tells us","Question to ask"],
+    rows:[
+      ["Validation set","Performance on separate examples used during development to compare models and choose settings.","Which checkpoint should we keep?"],
+      ["Overall accuracy","The fraction of evaluated images classified correctly.","How often is the model correct overall?"],
+      ["Per-class results","Performance calculated separately for each label.","Does the model recognise every class?"],
+      ["Confusion matrix","Counts which true labels are predicted as each label.","Which classes does the model confuse?"]
+    ],
+    takeaway:"Use validation results for model choices. Keep held-out test data for final evaluation, and include class-wise results plus examples of mistakes.",
+    notes:"Show a small confusion matrix or classification report. Explain why per-class results matter when class counts differ." },
+  { id:"compute-tradeoffs",part:"class-3",layout:"compare",eyebrow:"Class 3 · Practical compute",
+    title:"Image size and batch size affect GPU memory",
+    definition:"During training, the GPU stores input images, model parameters, intermediate feature maps, gradients and optimizer state.",
+    leftTitle:"Larger batches or images",left:[
+      "Need more memory, especially when image resolution increases.",
+      "Can cause an out-of-memory error on a small GPU.",
+      "Do not automatically produce better results."
+    ],
+    rightTitle:"Smaller batches or images",right:[
+      "Use less memory and may fit available hardware.",
+      "May require more update steps or reduce image detail.",
+      "Are sensible starting points when compute is limited."
+    ],
+    takeaway:"Start with a small batch and suitable image size. If GPU memory runs out, reduce batch size or resolution; use CPU when a GPU is unavailable.",
+    notes:"Explain that early feature maps can be large. Mention the trade-off: reducing image size may remove useful detail." },
+  { id:"data-responsibility",part:"class-3",layout:"explain",eyebrow:"Class 3 · Responsible image data",
+    title:"Check image licences and protect people's privacy",
+    definition:"An image being publicly downloadable does not automatically mean it is free to reuse.",
+    points:[
+      {label:"Licence and terms",text:"Check whether teaching, modifying, redistributing or commercial use is allowed."},
+      {label:"Attribution",text:"Follow any requirements to credit the dataset creator or source."},
+      {label:"Privacy",text:"Avoid exposing faces, names, location details or other personal information without a valid reason and appropriate permission."},
+      {label:"Document the source",text:"Record where images came from, the licence, how labels were assigned and known dataset limitations."}
+    ],
+    takeaway:"Choose an appropriate dataset, follow its terms and avoid collecting or sharing personal images unnecessarily.",
+    notes:"Ask students to identify the dataset source and licence before using it. Public access is not the same as unrestricted permission." },
   { id:"class3-lab",part:"class-3",layout:"exercise",eyebrow:"Class 3 · Mini-project",
     title:"Build an image classifier with a CNN",
     prompt:"Use a small image-classification dataset to compare a basic CNN with a pretrained image model. Focus on understanding the pipeline, not chasing a leaderboard score.",
@@ -552,8 +613,11 @@ export const slides: Slide[] = [
       "Inspect a batch and identify its batch, channel, height and width dimensions.",
       "Train or run a small CNN and identify its convolution, activation and classifier stages.",
       "Inspect a feature map and explain what it represents.",
-      "Try a pretrained model: replace its final layer with one matching the target classes.",
-      "Compare validation performance and training time; record what changed."
+      "Prepare images with the transforms recommended for the selected pretrained weights.",
+      "Freeze the pretrained backbone first; optionally fine-tune selected layers.",
+      "Compare validation accuracy and per-class results; inspect a confusion matrix.",
+      "Record image size, batch size, device and any GPU-memory limitations.",
+      "Document dataset source, licence, label mapping and privacy considerations."
     ],
     notes:"Use the matching Chapter 3 lesson and dataset already provided in the code repository. Keep the validation split fixed when comparing models." },
   { id:"day1-exit",part:"class-3",layout:"checklist",eyebrow:"Saturday · Exit check",
@@ -565,8 +629,14 @@ export const slides: Slide[] = [
       "I can distinguish training, validation and test data.",
       "I can recognise a training/validation overfitting pattern.",
       "I can explain why I selected a checkpoint.",
+      "I can describe convolution, stride, padding and pooling.",
+      "I can explain feature maps and how CNNs build from simple to complex visual patterns.",
+      "I can prepare images using the transforms expected by pretrained weights.",
+      "I can compare overall and class-wise validation results.",
+      "I can explain how image size and batch size affect GPU memory.",
+      "I can identify dataset licensing and privacy considerations.",
     ],
-    takeaway:"Tomorrow we move from rows of pixels to image patches and sequences of text.",
+    takeaway:"The next trainer-led class covers attention, transformers and model inference. The TA-led project class follows separately.",
     notes:"Ask each student to explain one item to a partner without reading the slide." },
   ...bootcampOutlineSlides,
 ];
