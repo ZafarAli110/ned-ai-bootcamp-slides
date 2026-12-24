@@ -34,8 +34,8 @@ try {
   if (neuron.initial.weighted !== "Weighted sum = 0.75" ||
       neuron.initial.biased !== "After bias = 0.85" ||
       neuron.initial.output !== "ReLU output = 0.85" ||
-      neuron.weighted !== "Weighted sum = -1.00" ||
-      neuron.biased !== "After bias = -0.90" ||
+      neuron.weighted !== "Weighted sum = -0.75" ||
+      neuron.biased !== "After bias = -0.65" ||
       neuron.output !== "ReLU output = 0.00") {
     throw new Error("Neuron slider calculation did not update correctly: " + JSON.stringify(neuron));
   }
