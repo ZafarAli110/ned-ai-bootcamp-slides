@@ -168,7 +168,6 @@ export const slides: Slide[] = [
     ],
     takeaway:"Always inspect token IDs and input shape. The visible character count is not the same as token count.",
     notes:"Run the pretrained inference lesson and show input_ids.shape for two prompts of different lengths." },
-  {
   { id:"pretrained-inference",part:"class-4",layout:"code",eyebrow:"Class 4 · Pretrained model inference",
     title:"Run a tiny pretrained language model",lang:"python",window:"pretrained_inference.py",
     code:[
@@ -190,7 +189,7 @@ export const slides: Slide[] = [
     ],
     callout:"Install week4/requirements-transformers.txt; the first run downloads the small checkpoint. Tokenization turns the prompt into integer IDs shaped [batch, sequence]. generate() reuses learned weights; it does not train the model. Output IDs include the prompt plus new tokens. top_k keeps 20 likely tokens; top_p keeps the smallest high-probability group reaching 0.9. eval() and inference_mode() prepare the model for prediction.",
     notes:"Run the matching lesson script to see the decoded continuation, input/output shapes and latency." },
-    id:"inference-cost",part:"class-4",layout:"table",eyebrow:"Class 4 · Inference engineering",
+  { id:"inference-cost",part:"class-4",layout:"table",eyebrow:"Class 4 · Inference engineering",
     title:"Batch size and sequence length affect inference cost",
     definition:"Inference runs a trained model on new inputs without changing its learned parameters. Latency is the time for one request; throughput is how many requests or tokens the system processes in a given time.",
     columns:["Factor","What grows","What to inspect"],
@@ -214,7 +213,6 @@ export const slides: Slide[] = [
       "A continuation that is fluent but factually wrong or repetitive.",
     ],
     notes:"Record the input, output, token count, latency and what failed. Fluency is not evidence of correctness." },
-  {
   { id:"fastapi-intro",part:"class-4",layout:"code",eyebrow:"Class 4 · Serving inference",
     title:"Expose model inference through a FastAPI endpoint",lang:"python",window:"api.py",
     code:[
