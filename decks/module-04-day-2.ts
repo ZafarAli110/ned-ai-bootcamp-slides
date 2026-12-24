@@ -259,7 +259,7 @@ export const slides: Slide[] = [
       {label:"Display",text:"The UI shows the prediction, confidence or continuation, plus failure information."},
     ],
     takeaway:"Keep the interface separate from training. The app validates an input, applies the model’s preprocessing, loads a saved model and displays its prediction. Streamlit is a quick way to build this interactive UI.",
-    notes:"Open the Chapter 4 Streamlit app and show the prediction-engine selector. Then show the capstone two-tab starter." },
+    notes:"Open the Chapter 4 Streamlit app and trace input, tokenization, inference and displayed continuation. The Class 5 app is a separate image-prediction interface; the two projects are not required to be integrated." },
 
     { id:"class5",part:"class-5",layout:"section",eyebrow:"2:00 PM · Class 5 · TA-led project class",
     title:"Build a small deep-learning prediction app",
