@@ -30,6 +30,18 @@ export const slides: Slide[] = [
       "TS/C# mental model: Python scripts run top-to-bottom with `python file.py`, like top-level TS/C# without a build step.\n" +
       "Next/Demo/Lab: Advance to `bootcamp-outline` for the 13-module bootcamp agenda, then `ai103-orientation`.",
   },
+
+  {
+    id: "code-repository",
+    part: "kickoff",
+    layout: "workshop",
+    eyebrow: "Course materials",
+    title: "Open the bootcamp code repository",
+    question: "Open the code repository in your browser, then keep the relevant lesson folder open in VS Code as we work.",
+    panelHtml: '<div style="max-width:680px"><a href="https://github.com/ZafarAli110/ned-ai-bootcamp" target="_blank" rel="noopener" style="display:block;padding:18px;border:1px solid var(--rule);border-radius:8px;color:var(--cyan2)">NED AI Bootcamp · Code repository ↗</a></div>',
+    conclusion: "Use the code repository for lesson scripts, datasets and exercises. The slides are already open here.",
+    notes: "Give students the single code-repository link. Do not direct them to the slides source repository.",
+  },
   ...bootcampOutlineSlides,
   {
     id: "ai103-orientation",
