@@ -141,15 +141,28 @@ export const slides: Slide[] = [
     notes:"Run the matching lesson from week4/chapter-01-neural-networks/lessons. Point out that torch.zeros creates placeholder values to demonstrate shape, not a real image dataset. Explain why normalisation is useful: neural networks commonly train more smoothly with input values on a consistent 0–1 scale." },
   { id:"neuron",part:"class-1",layout:"sequence",eyebrow:"Class 1 · One layer",
     title:"A neuron combines inputs using learned values",
-    definition:"A neuron calculates a weighted sum of its inputs, adds a bias, and usually applies an activation function.",
+    definition:"A neuron is a small calculation unit. It combines input numbers, adds a bias, and then may pass the result through an activation function.",
     steps:[
-      {label:"Inputs",text:"Three pixel-derived features arrive: x₁, x₂ and x₃."},
-      {label:"Weights",text:"Each input is multiplied by a learned weight: w₁x₁ + w₂x₂ + w₃x₃."},
-      {label:"Bias",text:"The neuron adds one learned bias, b, before the activation."},
-      {label:"Activation",text:"ReLU keeps positive values and turns negative values into zero."},
+      {label:"1 · Inputs",text:"The neuron receives values called x₁, x₂ and x₃. In this toy example, treat them as three measured features—not necessarily raw pixels."},
+      {label:"2 · Weights",text:"Each input has a matching weight. Multiply each pair, then add the results: (x₁ × w₁) + (x₂ × w₂) + (x₃ × w₃). A weight controls the size and direction of an input's contribution."},
+      {label:"3 · Bias",text:"Add one extra learned number, b. It lets the neuron shift its result up or down, even when the inputs are zero."},
+      {label:"4 · Activation",text:"An activation function transforms the result. We will first learn why this extra step is useful, then look at ReLU."},
     ],
-    takeaway:"Weights control how strongly inputs contribute. Bias shifts the result before the activation.",
-    notes:"Use a concrete numeric example: x=(1,2,0), w=(.5,-.25,1), b=.1 gives .1 before ReLU." },
+    takeaway:"A neuron performs a repeatable calculation. During training, its weights and bias can be adjusted to improve the model's predictions.",
+    notes:"Define each symbol aloud. Do not assume students know 'feature' or 'activation'. Use the next slide to explain why an activation is needed." },
+  {
+    id:"activation-function",part:"class-1",layout:"explain",eyebrow:"Class 1 · Why an activation?",
+    title:"An activation function gives a network more expressive power",
+    definition:"After a neuron calculates its weighted sum and adds its bias, an activation function transforms that number before it is passed to the next layer.",
+    points:[
+      {label:"Without an activation",text:"A sequence of linear calculations is still just one linear calculation. Stacking more linear layers alone does not let the network learn richer, curved relationships."},
+      {label:"With an activation",text:"A non-linear activation changes the values between layers. This lets a neural network learn more complex patterns."},
+      {label:"One common choice: ReLU",text:"ReLU stands for Rectified Linear Unit. It keeps a positive input as it is and changes a negative input to zero.",example:"ReLU(z) = max(0, z)"},
+      {label:"Two quick examples",text:"If z = 0.85, ReLU(0.85) = 0.85. If z = −0.4, ReLU(−0.4) = 0."},
+    ],
+    takeaway:"ReLU does not calculate the weighted sum. It is a separate step applied after the weighted sum and bias.",
+    notes:"Draw a number line: negative values map to zero; positive values stay unchanged. Explain 'non-linear' in plain language: the transformation is not simply a straight-line scaling across all values."
+  },
   {
     id:"parameters-scale",part:"class-1",layout:"explain",eyebrow:"Class 1 · From a toy model to an LLM",
     title:"A parameter is one learned number",
@@ -168,23 +181,23 @@ export const slides: Slide[] = [
     title:"Calculate one neuron's output by hand",
     definition:"A neuron multiplies each input by its matching weight, adds a bias, then applies an activation.",
     steps:[
-      {label:"Inputs",text:"Use x₁ = 1, x₂ = 2 and x₃ = 0. These are three measured input values."},
-      {label:"Weights",text:"Use w₁ = 0.5, w₂ = −0.25 and w₃ = 1. The weights control each input's contribution."},
-      {label:"Weighted sum",text:"0.5 × 1 + (−0.25 × 2) + 1 × 0 = 0.0."},
-      {label:"Add bias",text:"Add b = 0.1. The value before activation is 0.1."},
-      {label:"Activation",text:"ReLU keeps positive values, so the final output is 0.1."},
+      {label:"Inputs",text:"Use x₁ = 1.5, x₂ = 2.0 and x₃ = 0.5. These are three example input values."},
+      {label:"Weights",text:"Use w₁ = 0.5, w₂ = −0.25 and w₃ = 1.0. Each weight controls its matching input's contribution."},
+      {label:"Weighted sum",text:"(1.5 × 0.5) + (2.0 × −0.25) + (0.5 × 1.0) = 0.75."},
+      {label:"Add bias",text:"Add b = 0.1. The value before activation is 0.75 + 0.1 = 0.85."},
+      {label:"Apply ReLU",text:"ReLU keeps positive values: max(0, 0.85) = 0.85. If the value had been −0.4, the output would be 0."},
     ],
     takeaway:"The same calculation is performed for many neurons and many examples. Training changes the weights and bias.",
-    notes:"Ask students to calculate the weighted sum before revealing the next step. Pronounce x₁ as 'x one' and w₁ as 'w one'." },
+    notes:"Ask students to calculate each multiplication, then add the three results. Point back to the ReLU slide and ask what would happen if the value before activation were negative. Pronounce x₁ as 'x one' and w₁ as 'w one'." },
   {
     id:"neuron-playground",part:"class-1",layout:"workshop",eyebrow:"Class 1 · Interactive discovery",
     title:"Change one input and watch the neuron",
     question:"Keep the weights and bias fixed. What happens to the output when the second input changes?",
     panelHtml:`<div data-neuron-demo style="max-width:650px">
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
-        <label>x₁ · first input <b data-x1-value>1.0</b><input data-x1 type="range" min="0" max="3" step="0.5" value="1"></label>
+        <label>x₁ · first input <b data-x1-value>1.5</b><input data-x1 type="range" min="0" max="3" step="0.5" value="1.5"></label>
         <label>x₂ · second input <b data-x2-value>2.0</b><input data-x2 type="range" min="0" max="3" step="0.5" value="2"></label>
-        <label>x₃ · third input <b data-x3-value>0.0</b><input data-x3 type="range" min="0" max="3" step="0.5" value="0"></label>
+        <label>x₃ · third input <b data-x3-value>0.5</b><input data-x3 type="range" min="0" max="3" step="0.5" value="0.5"></label>
       </div>
       <p>Fixed weights: w₁ = 0.5, w₂ = −0.25, w₃ = 1.0 · Fixed bias: b = 0.1</p>
       <div style="padding:14px;background:var(--panel);border-radius:8px">
@@ -193,16 +206,16 @@ export const slides: Slide[] = [
         <strong data-neuron-output>ReLU output = 0.10</strong>
       </div>
     </div>`,
-    conclusion:"Only x₂ changed. Because its weight is negative, increasing x₂ reduces the weighted sum.",
+    conclusion:"At the starting values, the weighted sum is 0.75, the value after bias is 0.85, and ReLU outputs 0.85. Because x₂ has a negative weight, increasing x₂ reduces the weighted sum. If the value after bias becomes negative, ReLU outputs zero.",
     notes:"Move only the x₂ slider first. Ask students to predict the direction before moving it. Then change x₁ and compare." },
 
     { id:"layer",part:"class-1",layout:"explain",eyebrow:"Class 1 · From neuron to network",
     title:"A layer is many neurons working together",
-    definition:"A neural-network layer applies a learned transformation to every example in a batch.",
+    definition:"A layer is a group of neurons that perform their calculations on the same input. Each neuron has its own weights and bias.",
     points:[
-      {label:"Input layer",text:"Receives the 784 pixel values from a flattened 28 × 28 image."},
-      {label:"Hidden layer",text:"Learns intermediate combinations of pixel patterns.",example:"A 128-unit layer produces 128 values for each image."},
-      {label:"Output layer",text:"Produces ten scores, one for each digit from 0 to 9."},
+      {label:"Input",text:"A flattened 28 × 28 grayscale image is represented by a list of 784 pixel values. 'Flatten' simply means turning the 2D pixel grid into one long list."},
+      {label:"Hidden layer",text:"Many neurons each learn a different combination of the input values.",example:"A layer with 128 neurons produces 128 numbers for each image."},
+      {label:"Output layer",text:"Ten output neurons produce ten scores—one score for each possible digit, 0 through 9."},
     ],
     takeaway:"A model is a sequence of transformations. Its architecture determines the shapes and number of learned parameters.",
     notes:"Clarify that the output scores are logits, not percentages." },
@@ -210,28 +223,28 @@ export const slides: Slide[] = [
     title:"The forward pass turns an image into scores",
     definition:"A forward pass is the calculation that carries input values through the model to produce an output.",
     steps:[
-      {label:"1 · Flatten",text:"The 1 × 28 × 28 image becomes a vector of 784 values."},
-      {label:"2 · Hidden layer",text:"A linear layer calculates 128 values, then ReLU applies a non-linear activation."},
-      {label:"3 · Output layer",text:"A second linear layer produces ten class scores."},
+      {label:"1 · Flatten the image",text:"The 1 × 28 × 28 image is rearranged into one long list of 784 pixel values. No pixels are removed; only the arrangement changes."},
+      {label:"2 · Hidden layer",text:"Each of 128 neurons combines the 784 inputs using its own weights and bias. ReLU is then applied to the 128 results."},
+      {label:"3 · Output layer",text:"Ten output neurons produce ten raw scores, one for each digit from 0 to 9. These raw scores are called logits; they are not probabilities or percentages."},
       {label:"4 · Predict",text:"The largest score gives the predicted digit."},
     ],
     takeaway:"The forward pass makes a prediction. It does not update the model.",
     notes:"Ask what the output shape should be for a batch of 32 images. Answer: [32, 10]." },
   { id:"loss",part:"class-1",layout:"compare",eyebrow:"Class 1 · Measure the error",
     title:"Loss gives training a number to improve",
-    definition:"Loss measures how poorly a prediction matches its known answer.",
+    definition:"Loss is a number that tells us how far a model's prediction is from the correct answer. The training process tries to make this number smaller.",
     leftTitle:"Prediction",left:[
-      "The model returns ten digit scores.",
-      "The largest score is its current choice.",
-      "The label records the correct digit."
+      "Suppose the image really shows the digit 7.",
+      "The model produces ten scores, one for each digit.",
+      "The correct label tells us which score should be favoured: digit 7."
     ],
     rightTitle:"Cross-entropy",right:[
-      "Compares scores with the correct class.",
-      "Penalizes confident wrong answers.",
-      "Training aims to reduce average loss."
+      "This is a commonly used way to calculate loss for classification.",
+      "It gives a larger penalty when the model assigns a low probability to the correct class.",
+      "A confident wrong prediction receives a particularly large penalty."
     ],
-    takeaway:"Accuracy counts correct answers. Loss gives training a signal for changing parameters.",
-    notes:"Loss is a numeric objective, not a percentage or an accuracy score." },
+    takeaway:"Accuracy tells us how often the model is right. Loss gives training a more detailed signal about how good or bad its predictions are.",
+    notes:"Explain that cross-entropy is the name of the loss calculation, not a separate training step. PyTorch's CrossEntropyLoss expects raw logits and class labels; students should not apply softmax first." },
   { id:"one-step",part:"class-1",layout:"code",eyebrow:"Class 1 · The training step",
     title:"One batch, one parameter update",lang:"python",window:"training_step.py",
     code:[
@@ -246,10 +259,10 @@ export const slides: Slide[] = [
   {
     id:"gradient-step",part:"class-1",layout:"sequence",eyebrow:"Class 1 · Gradient descent",
     title:"A gradient tells the optimizer which way to move",
-    definition:"A gradient measures how a small change in a parameter changes the loss.",
+    definition:"A gradient is a number that tells us how the loss would change if we changed one model parameter slightly. It gives the optimizer a direction for improving the model.",
     steps:[
       {label:"Current weight",text:"Suppose one model weight is w = 1.0."},
-      {label:"Gradient",text:"Suppose the loss gradient for this weight is +2.0."},
+      {label:"Gradient",text:"Suppose its gradient is +2.0. Near this point, increasing the weight would increase the loss; moving it down should reduce the loss."},
       {label:"Learning rate",text:"Choose a learning rate of 0.1. It controls the size of the update."},
       {label:"Update",text:"New weight = 1.0 − (0.1 × 2.0) = 0.8."},
     ],
@@ -273,7 +286,7 @@ export const slides: Slide[] = [
   {
     id:"optimizers",part:"class-1",layout:"compare",eyebrow:"Class 1 · Optimizers",
     title:"SGD and Adam apply gradients in different ways",
-    definition:"An optimizer is the rule that uses gradients to update model parameters.",
+    definition:"An optimizer is the part of the training process that uses gradients to change the model's weights and biases. Different optimizers use different rules for choosing those updates.",
     leftTitle:"SGD",left:[
       "Uses the current gradient to update each parameter.",
       "A learning rate controls the step size.",
@@ -337,11 +350,11 @@ export const slides: Slide[] = [
     notes:"Move from the code to the evidence: compare training and validation curves." },
   { id:"splits",part:"class-2",layout:"explain",eyebrow:"Class 2 · Honest evaluation",
     title:"Keep training and validation examples separate",
-    definition:"A validation set is a held-out group of examples used to check model choices during development.",
+    definition:"Generalization means performing well on new examples, not only on the examples used to train the model. Separate data splits help us check this fairly.",
     points:[
-      {label:"Training set",text:"The optimizer uses these examples to update model parameters."},
-      {label:"Validation set",text:"Use these examples to compare settings and choose a checkpoint."},
-      {label:"Test set",text:"Keep this separate until final evaluation to estimate performance after decisions are finished."},
+      {label:"Training set",text:"The model learns from these examples. The optimizer uses them to update weights and biases."},
+      {label:"Validation set",text:"The model does not learn directly from these examples. We use them during development to compare settings and choose a model checkpoint."},
+      {label:"Test set",text:"Keep these examples untouched until the end. Use them once for a final, more honest estimate of performance."},
     ],
     takeaway:"Do not choose hyperparameters by repeatedly checking the test set. That turns the test set into another validation set.",
     notes:"Connect to Week 3's leakage lessons. Split before fitting any learned preprocessing." },
@@ -353,28 +366,28 @@ export const slides: Slide[] = [
     takeaway:"A low training loss alone does not show that a model will work on new data.",
     notes:"Ask students to sketch both patterns before showing any real curve." },
   { id:"regularize",part:"class-2",layout:"table",eyebrow:"Class 2 · Improve generalization",
-    title:"Tools that can reduce overfitting",
-    definition:"Regularization methods discourage a model from relying too heavily on the training examples.",
+    title:"Ways to help a model avoid memorizing its training examples",
+    definition:"Overfitting happens when a model performs well on training examples but poorly on new ones. Regularization methods try to reduce this problem.",
     columns:["Tool","What it changes","Classroom experiment"],
     rows:[
-      ["Weight decay","Penalises large weights","Compare 0 and 0.0001"],
-      ["Dropout","Randomly disables activations during training","Compare 0% and 20%"],
-      ["Early stopping","Stops when validation performance no longer improves","Keep the best validation checkpoint"],
-      ["Data augmentation","Creates varied training examples","Compare original and lightly shifted images"],
-      ["Smaller model","Reduces the number of learned parameters","Compare 128 and 64 hidden units"],
+      ["Weight decay","Adds a penalty for using very large weights","Compare 0 and 0.0001"],
+      ["Dropout","Temporarily turns off some neuron outputs during training, so the network cannot rely too heavily on particular paths","Compare 0% and 20%"],
+      ["Early stopping","Stops training when validation performance no longer improves","Keep the checkpoint with the best validation result"],
+      ["Data augmentation","Makes altered versions of training images, such as small shifts or crops","Compare original and lightly shifted images"],
+      ["Smaller model","Uses fewer neurons and learned parameters, reducing the model's capacity to memorize","Compare 128 and 64 hidden units"],
     ],
     takeaway:"Regularization is not a magic switch. Measure whether it helps validation performance.",
     notes:"Dropout is active in train mode and disabled in eval mode. Explain this explicitly." },
   {
     id:"batchnorm-augmentation",part:"class-2",layout:"table",eyebrow:"Class 2 · Training stability",
-    title:"Batch normalization and augmentation change the training inputs",
-    definition:"Batch normalization rescales layer activations, while data augmentation creates varied training examples.",
+    title:"Other techniques can stabilize learning or balance the examples",
+    definition:"Batch normalization changes the scale of values inside the network. Data augmentation creates varied training examples. Class weighting changes how strongly different examples affect the loss.",
     columns:["Technique","What it does","Example"],
     rows:[
-      ["Batch normalization","Uses batch statistics to normalize activations during training.","Add BatchNorm after a convolution or linear layer."],
+      ["Batch normalization","Keeps layer values on a more consistent scale using statistics from the batch during training.","Add BatchNorm after a linear layer; remember it behaves differently in train and eval modes."],
       ["Random crop","Shows the model slightly different image regions.","Crop a 32 × 32 image with a small random shift."],
       ["Horizontal flip","Creates a mirrored training image when the label remains valid.","Flip a simple object image left-to-right."],
-      ["Class weighting","Gives rare classes more influence in the loss.","Increase the weight for an underrepresented class."],
+      ["Class weighting","Makes mistakes on some classes count more in the loss calculation.","Give an underrepresented class a larger loss weight."],
     ],
     takeaway:"These methods can help, but the validation set must show whether they improve the task.",
     notes:"Discuss that not every augmentation preserves the label. A vertical flip may change the meaning of some images." },
@@ -385,7 +398,7 @@ export const slides: Slide[] = [
     steps:[
       {label:"Start",text:"Begin with a learning rate of 0.001 so the model can make useful early progress."},
       {label:"Watch validation",text:"Measure validation loss after each epoch."},
-      {label:"Plateau",text:"If validation loss stops improving, ReduceLROnPlateau can lower the learning rate."},
+      {label:"Plateau",text:"If validation loss stops getting better for several checks, a scheduler such as ReduceLROnPlateau can lower the learning rate automatically. A plateau means progress has stalled."},
       {label:"Continue",text:"Smaller updates may help the model settle into a better solution."},
     ],
     takeaway:"The scheduler uses validation feedback to change a training setting. It does not replace validation or early stopping.",
