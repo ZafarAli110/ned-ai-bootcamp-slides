@@ -114,8 +114,8 @@ export const slides: Slide[] = [
   { id:"tiny-model",part:"class-4",layout:"code",eyebrow:"Class 4 · Run the mini-project",
     title:"Train once, then suggest while typing",lang:"shell",window:"Terminal",
     code:[
-      "python week4/chapter-04-transformers-and-autocomplete/mini-project/train.py",
-      "streamlit run week4/chapter-04-transformers-and-autocomplete/mini-project/app.py",
+      "python week4/day2/01_transformers_and_inference/web/train.py",
+      "streamlit run week4/day2/01_transformers_and_inference/web/app.py",
     ],
     callout:"Run the commands from the repository root after installing the Week 4 requirements. The first training run creates a checkpoint. Streamlit then loads it. Compare the simple prefix baseline with the trained GRU using the same input. This is a small character-level teaching model, not a production assistant.",
     notes:"The included corpus is tiny and deliberately inspectable. The goal is to understand the mechanics, not benchmark a coding assistant." },
@@ -232,7 +232,7 @@ export const slides: Slide[] = [
     title:"Start the server and send a prediction request",lang:"shell",window:"Terminal",
     code:[
       "python -m pip install -r week4/requirements-transformers.txt",
-      "uvicorn api:app --app-dir week4/chapter-04-transformers-and-autocomplete/mini-project --reload",
+      "uvicorn api:app --app-dir week4/day2/01_transformers_and_inference/web --reload",
       "",
       "curl -X POST http://127.0.0.1:8000/complete \\",
       "  -H 'Content-Type: application/json' \\",

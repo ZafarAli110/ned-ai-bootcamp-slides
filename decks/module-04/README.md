@@ -50,16 +50,16 @@ The approved [Week 4 daily plan](https://github.com/ZafarAli110/ned-ai-bootcamp/
 From the code repository root, with the Week 4 environment active:
 
 ```bash
-python week4/chapter-01-neural-networks/mini-project/train.py
-python week4/chapter-02-training-and-generalization/mini-project/experiment.py
-python week4/chapter-03-cnns/mini-project/train.py
-python week4/chapter-04-transformers-and-autocomplete/mini-project/train.py
-python week4/chapter-04-transformers-and-autocomplete/lessons/06_pretrained_inference.py
-streamlit run week4/capstone-ai-prediction-studio/app.py
+python week4/day1/01_neural_networks/05_mini_digit_classifier.py
+python week4/day1/02_training_and_generalization/07_mini_experiment.py
+python week4/day1/03_cnns/05_mini_cifar10_transfer.py
+python week4/day2/01_transformers_and_inference/web/train.py
+python week4/day2/01_transformers_and_inference/06_pretrained_inference.py
+streamlit run week4/day2/02_prediction_studio_starter/app.py
 ```
 
 The pretrained Transformer inference lesson requires `week4/requirements-transformers.txt`; its first run downloads the small model. The MLP and small text model run on CPU. CNN transfer learning supports CPU with a smaller sample; a Colab GPU is optional.
 
 ## Verification checklist
 
-In the slides repository run `bun run typecheck`, `bun run build:all` and `bun run check:all`, then capture and inspect every Module 4 slide. In the code repository run `python -m compileall -q week4` and `python -m pytest -q week4/capstone-ai-prediction-studio/tests`. Record any checks that could not be completed. Do not describe the module as fully verified until the checks pass and rendered slides have been inspected.
+In the slides repository run `bun run typecheck`, `bun run build:all` and `bun run check:all`, then capture and inspect every Module 4 slide. In the code repository run `python -m compileall -q week4` and `python -m pytest -q week4/day2/02_prediction_studio_starter/tests`. Record any checks that could not be completed. Do not describe the module as fully verified until the checks pass and rendered slides have been inspected.
