@@ -42,7 +42,7 @@ export const slides: Slide[] = [
     subtitle:"Follow text from token IDs through embeddings and attention, then inspect a pretrained model’s inputs, outputs, latency and failure cases.",
     notes:"Show the autocomplete interaction before explaining token IDs or attention." },
   { id:"ghost-text",part:"class-4",layout:"workshop",eyebrow:"Class 4 · The experience",
-    title:"The model suggests; the user stays in control",
+    title:"The model suggests. The user stays in control",
     question:"What should happen when someone types a partial sentence?",
     panelHtml:`<div style="font:1.35rem monospace;padding:20px;border:1px solid var(--rule);border-radius:10px;background:var(--panel)">
       <div><span>I am interested in machine</span><span style="color:var(--muted)"> learning</span></div>
@@ -52,7 +52,7 @@ export const slides: Slide[] = [
     conclusion:"Autocomplete should never silently replace what the user typed. Show a suggestion, make acceptance explicit and let the user ignore it.",
     notes:"Ask the room where they have seen ghost text: code editors, search boxes or messaging apps. The interface is the same while we swap prediction engines." },
   { id:"autocomplete-engines",part:"class-4",layout:"sequence",eyebrow:"Class 4 · Swap the engine",
-    title:"Keep the interface; improve the prediction engine",
+    title:"Keep the interface. Improve the prediction engine",
     definition:"Autocomplete predicts a likely continuation from the text already entered. It is a simple way to observe next-token prediction.",
     steps:[
       {label:"1 · Prefix lookup",text:"Find a known sentence that begins with the typed text. No training is needed."},
@@ -117,7 +117,7 @@ export const slides: Slide[] = [
       "python week4/chapter-04-transformers-and-autocomplete/mini-project/train.py",
       "streamlit run week4/chapter-04-transformers-and-autocomplete/mini-project/app.py",
     ],
-    callout:"Run the commands from the repository root after installing the Week 4 requirements. The first training run creates a checkpoint; Streamlit then loads it. Compare the simple prefix baseline with the trained GRU using the same input. This is a small character-level teaching model, not a production assistant.",
+    callout:"Run the commands from the repository root after installing the Week 4 requirements. The first training run creates a checkpoint. Streamlit then loads it. Compare the simple prefix baseline with the trained GRU using the same input. This is a small character-level teaching model, not a production assistant.",
     notes:"The included corpus is tiny and deliberately inspectable. The goal is to understand the mechanics, not benchmark a coding assistant." },
   {
     id:"position-info",part:"class-4",layout:"explain",eyebrow:"Class 4 · Position",
@@ -187,11 +187,11 @@ export const slides: Slide[] = [
       "    )",
       "print(input_ids.shape, output_ids.shape)",
     ],
-    callout:"Install week4/requirements-transformers.txt; the first run downloads the small checkpoint. Tokenization turns the prompt into integer IDs shaped [batch, sequence]. generate() reuses learned weights; it does not train the model. Output IDs include the prompt plus new tokens. top_k keeps 20 likely tokens; top_p keeps the smallest high-probability group reaching 0.9. eval() and inference_mode() prepare the model for prediction.",
+    callout:"Install week4/requirements-transformers.txt. The first run downloads the small checkpoint. Tokenization turns the prompt into integer IDs shaped [batch, sequence]. generate() reuses learned weights. It does not train the model. Output IDs include the prompt plus new tokens. top_k keeps 20 likely tokens. Top_p keeps the smallest high-probability group reaching 0.9. eval() and inference_mode() prepare the model for prediction.",
     notes:"Run the matching lesson script to see the decoded continuation, input/output shapes and latency." },
   { id:"inference-cost",part:"class-4",layout:"table",eyebrow:"Class 4 · Inference engineering",
     title:"Batch size and sequence length affect inference cost",
-    definition:"Inference runs a trained model on new inputs without changing its learned parameters. Latency is the time for one request; throughput is how many requests or tokens the system processes in a given time.",
+    definition:"Inference runs a trained model on new inputs without changing its learned parameters. Latency is the time for one request. Throughput is how many requests or tokens the system processes in a given time.",
     columns:["Factor","What grows","What to inspect"],
     rows:[
       ["Batch size","More examples processed together","Throughput, memory use and time each request waits"],
@@ -310,7 +310,7 @@ export const slides: Slide[] = [
       ["Reproducibility/documentation","10%","README, configuration, run steps and limitations"],
       ["Explanation/demo","15%","Explain model, data, compute, successes and failures"]
     ],
-    takeaway:"The project can be a small neural network or a transfer-learning demo. FastAPI is an optional extension; Streamlit is required.",
+    takeaway:"The project can be a small neural network or a transfer-learning demo. FastAPI is an optional extension. Streamlit is required.",
     notes:"Use the approved Class 5 rubric. Do not grade Transformer or autocomplete integration as a requirement." },
   { id:"day2-exit",part:"class-5",layout:"exercise",eyebrow:"Sunday · Final reflection",
     title:"Explain your model from data to prediction",
