@@ -339,7 +339,17 @@ export class AskTutorCommandHandler implements IAskTutorCommandHandler {
           model: string;
           providerMs: number;
         } | null> => {
+          const requestDeadline = Date.now() + 30_000;
           for (const slot of slots) {
+            const remainingMs = requestDeadline - Date.now();
+            if (remainingMs < 1500) {
+              this._logger.warn("ask_deadline_exceeded", {
+                slideId: request.slideId,
+                remainingMs,
+                studentId: studentIdLog,
+              });
+              break;
+            }
             const providerStart = Date.now();
             try {
               const { messages, selected, historyChars } = packPrompt(
@@ -360,6 +370,7 @@ export class AskTutorCommandHandler implements IAskTutorCommandHandler {
               const out = await slot.runAsync(
                 messages,
                 Math.min(replyMaxTokens, cap),
+                remainingMs,
               );
               const providerMs = Date.now() - providerStart;
               const evidence = assessAnswer(out.answer, selected);

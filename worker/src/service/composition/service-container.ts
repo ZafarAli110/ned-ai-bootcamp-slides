@@ -226,7 +226,7 @@ export function createServiceContainer(
     return {
       provider: slot.provider,
       model: slot.model,
-      runAsync: (messages, output) =>
+      runAsync: (messages, output, timeoutMs) =>
         meteredAsync(
           gateStub,
           {
@@ -234,7 +234,7 @@ export function createServiceContainer(
             tokens: estimateTokens(JSON.stringify(messages)),
             output,
           },
-          () => slot.runAsync(messages, output),
+          () => slot.runAsync(messages, output, timeoutMs),
         ),
     };
   });

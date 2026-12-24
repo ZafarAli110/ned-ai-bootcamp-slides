@@ -99,17 +99,23 @@ Runs Bun 1.5's built-in `bun fmt --check src scripts`, `bun lint --no-script src
 
 ## Deploy & Secrets (Wrangler)
 
-Using Wrangler directly avoids Cloudflare Dashboard stale-tab rollbacks and preserves all existing encrypted secrets:
+Using Wrangler directly with `--keep-vars` avoids Cloudflare Dashboard stale-tab rollbacks and preserves all existing environment variables (`GOOGLE_FREE_PROJECT_CONFIRMED`, `CF_ACCOUNT_ID`, key suffixes) and encrypted secrets:
 
 ```bash
 cd worker
 bunx --bun wrangler login        # once per machine
+bun run deploy                   # runs wrangler deploy --keep-vars
 bunx --bun wrangler versions upload -c wrangler.tutor.jsonc  # stage the reviewed local configuration
 
 # Add encrypted secrets without pasting them in the Dashboard
 bunx --bun wrangler secret put ADMIN_TOKEN
 bunx --bun wrangler secret put CF_AIG_TOKEN   # optional: routes Google/Groq/OpenRouter through AI Gateway
 ```
+
+## Security & Reliability Notes
+
+- **Request deadline:** The provider cascade enforces a 30-second overall deadline per question and bounds every provider call (including Workers AI) to the remaining budget.
+- **Local chat history:** Browser chat history is obfuscated in `localStorage` with an AES-GCM key derived from the Trainee ID, cohort, and tutor URL. This deters casual inspection of `localStorage` but is not strong encryption against someone with access to the same browser profile.
 
 ## Local LMS Roster Sync
 

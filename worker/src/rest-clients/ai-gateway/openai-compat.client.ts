@@ -50,6 +50,7 @@ export class OpenAiCompatClient implements IAiProviderSlot {
   public async runAsync(
     messages: ChatMessage[],
     maxTokens: number,
+    timeoutMs?: number,
   ): Promise<ProviderResult> {
     const url = buildProviderEndpoint(
       this._cfg.gatewaySlug,
@@ -57,11 +58,14 @@ export class OpenAiCompatClient implements IAiProviderSlot {
       this._cfg.gatewayPath,
       this._cfg.gateway,
     );
+    const baseTimeout = this.provider === "openrouter" ? 25000 : 10000;
+    const effectiveTimeout = Math.max(
+      1000,
+      Math.min(baseTimeout, timeoutMs ?? baseTimeout),
+    );
     const res = await fetch(url, {
       method: "POST",
-      signal: AbortSignal.timeout(
-        this.provider === "openrouter" ? 25000 : 10000,
-      ),
+      signal: AbortSignal.timeout(effectiveTimeout),
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${this._cfg.apiKey}`,
