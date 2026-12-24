@@ -34,7 +34,7 @@ try {
   }
   assert.doesNotMatch(await p.locator("body").textContent() ?? "",/\b(?:1[3-9]|2[0-3]):[0-5]\d\b/);
   const urls = await p.locator("#chapters a").evaluateAll(links=>links.map(a=>a.getAttribute("href")));
-  assert.deepEqual(urls,["https://github.com/ZafarAli110/ned-ai-bootcamp","https://github.com/ZafarAli110/ned-ai-bootcamp-slides"]);
+  assert.deepEqual(urls,["https://github.com/ZafarAli110/ned-ai-bootcamp"]);
   await p.keyboard.press("o");
   await p.waitForTimeout(800);
   await p.keyboard.press("n");
