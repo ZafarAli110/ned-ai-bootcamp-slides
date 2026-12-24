@@ -28,12 +28,31 @@ jobs:
       - name: Build all decks
         run: bun run build:all
       - name: Check Module 4 Day 1 deck
-        run: bun src/check.ts dist/module-04-day-1/index.html
+        id: day1_check
+        continue-on-error: true
+        run: |
+          mkdir -p module4-slide-previews/check-logs
+          set +e
+          bun src/check.ts dist/module-04-day-1/index.html > module4-slide-previews/check-logs/day1.log 2>&1
+          status=$?
+          cat module4-slide-previews/check-logs/day1.log
+          exit $status
       - name: Check Module 4 Day 2 deck
-        run: bun src/check.ts dist/module-04-day-2/index.html
+        id: day2_check
+        continue-on-error: true
+        run: |
+          set +e
+          bun src/check.ts dist/module-04-day-2/index.html > module4-slide-previews/check-logs/day2.log 2>&1
+          status=$?
+          cat module4-slide-previews/check-logs/day2.log
+          exit $status
       - name: Test Module 4 interactions
+        id: interactions_check
+        continue-on-error: true
         run: bun run check:module4-interactions
       - name: Capture Module 4 screenshots
+        id: screenshots
+        continue-on-error: true
         run: |
           bun src/check.ts dist/module-04-day-1/index.html --shot all
           mkdir -p module4-slide-previews/day1
@@ -43,11 +62,24 @@ jobs:
           mkdir -p module4-slide-previews/day2
           cp .tmp/shots/*.png module4-slide-previews/day2/
       - name: Check all decks
+        id: all_decks
+        continue-on-error: true
         run: bun run check:all
-      - name: Upload slide previews
+      - name: Upload slide previews and diagnostics
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: module-4-slide-previews
           path: module4-slide-previews/
           if-no-files-found: ignore
+      - name: Report check failures
+        if: always()
+        run: |
+          failed=0
+          for result in "${{ steps.day1_check.outcome }}" "${{ steps.day2_check.outcome }}" "${{ steps.interactions_check.outcome }}" "${{ steps.screenshots.outcome }}" "${{ steps.all_decks.outcome }}"; do
+            if [ "$result" != "success" ]; then
+              echo "A Module 4 or repository-wide check did not pass: $result"
+              failed=1
+            fi
+          done
+          exit "$failed"
