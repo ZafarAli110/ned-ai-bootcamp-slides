@@ -284,7 +284,7 @@ export const slides: Slide[] = [
       {label:"4 · Evaluate",text:"Use held-out test data after model selection. Inspect class-wise metrics and mistakes."},
       {label:"5 · Build the app",text:"Create an inference function and a Streamlit UI that accepts an input and displays its prediction."}
     ],
-    takeaway:"The project is one complete, reproducible deep-learning workflow—not a requirement to combine unrelated models.",
+    takeaway:"The project is one complete, reproducible deep-learning workflow, not a requirement to combine unrelated models.",
     notes:"Point students to the Class 5 project brief. FastAPI is optional; Streamlit prediction UI is required." },
   { id:"capstone-criteria",part:"class-5",layout:"checklist",eyebrow:"Class 5 · Definition of done",
     title:"What every team must deliver",

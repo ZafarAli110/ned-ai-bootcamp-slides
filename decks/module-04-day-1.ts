@@ -19,7 +19,7 @@ export const deck: Deck = {
 export const slides: Slide[] = [
   { id:"cover",part:"kickoff",layout:"cover",eyebrow:"PSEB / NED University · AI Engineering Bootcamp",
     title:"Deep learning, built from examples",
-    subtitle:"Train small neural networks, inspect their predictions, and learn why a model improves—or fails to improve.",
+    subtitle:"Train small neural networks, inspect their predictions, and learn why a model improves, or fails to improve.",
     kicker:"Module 4 · Day 1 of 2 · Saturday · Classes 1, 2 and 3",
     motto:"Observe → Build → Train → Explain",
     notes:"Ask what students think a neural network learns. Keep the answer open until the first forward-pass example." },
@@ -84,7 +84,7 @@ export const slides: Slide[] = [
 
   {
     id:"tensor-libraries",part:"class-1",layout:"table",eyebrow:"Class 1 · Three Python libraries",
-    title:"NumPy, Pandas and PyTorch can hold similar values—but they are built for different jobs",
+    title:"NumPy, Pandas and PyTorch can hold similar values, but they are built for different jobs",
     definition:"The same student-marks data can be represented in all three. The useful differences are the tools each library provides around that data.",
     columns:["Library","Main structure","Best suited to","What stands out"],
     rows:[
@@ -105,7 +105,7 @@ export const slides: Slide[] = [
       {label:"3 · Calculate gradients",text:"Autograd tracks the calculations and computes how each learnable parameter contributed to the loss."},
       {label:"4 · Update the model",text:"An optimizer uses those gradients to adjust weights and biases so future predictions can improve."},
     ],
-    takeaway:"We use PyTorch tensors because they connect data, model calculations, GPU execution and gradient-based learning in one workflow—not because NumPy or Pandas are unsuitable for their own jobs.",
+    takeaway:"We use PyTorch tensors because they connect data, model calculations, GPU execution and gradient-based learning in one workflow, not because NumPy or Pandas are unsuitable for their own jobs.",
     notes:"Run the small requires_grad=True example in the Python lesson. Explain that Pandas and NumPy remain useful earlier in a project for preparing and exploring the dataset."
   },
   {
@@ -118,7 +118,7 @@ export const slides: Slide[] = [
       {label:"28 · Height",text:"Each image has 28 rows of pixels."},
       {label:"28 · Width",text:"Each image has 28 columns of pixels. Each grayscale image therefore contains 28 × 28 = 784 pixel values."},
     ],
-    takeaway:"The shape (32, 1, 28, 28) describes 32 grayscale images, each 28 pixels high and 28 pixels wide. The first number is the number of images—not an image dimension.",
+    takeaway:"The shape (32, 1, 28, 28) describes 32 grayscale images, each 28 pixels high and 28 pixels wide. The first number is the number of images, not an image dimension.",
     notes:"Read the four dimensions from left to right. Contrast one image [1, 28, 28] with a batch [32, 1, 28, 28]. Explain that RGB would use 3 in the channel position."
   },
   { id:"tensor-code",part:"class-1",layout:"code",eyebrow:"Class 1 · Python",
@@ -147,7 +147,7 @@ export const slides: Slide[] = [
     title:"A neuron combines inputs using learned values",
     definition:"A neuron is a small calculation unit. It combines input numbers, adds a bias, and then may pass the result through an activation function.",
     steps:[
-      {label:"1 · Inputs",text:"The neuron receives values called x₁, x₂ and x₃. In this toy example, treat them as three measured features—not necessarily raw pixels."},
+      {label:"1 · Inputs",text:"The neuron receives values called x₁, x₂ and x₃. In this toy example, treat them as three measured features, not necessarily raw pixels."},
       {label:"2 · Weights",text:"Each input has a matching weight. Multiply each pair, then add the results: (x₁ × w₁) + (x₂ × w₂) + (x₃ × w₃). A weight controls the size and direction of an input's contribution."},
       {label:"3 · Bias",text:"Add one extra learned number, b. It lets the neuron shift its result up or down, even when the inputs are zero."},
       {label:"4 · Activation",text:"An activation function transforms the result. We will first learn why this extra step is useful, then look at ReLU."},
@@ -220,7 +220,7 @@ export const slides: Slide[] = [
       {label:"Input",text:"A flattened 28 × 28 grayscale image is represented by a list of 784 pixel values. 'Flatten' simply means turning the 2D pixel grid into one long list."},
       {label:"First hidden layer",text:"128 neurons each learn a different combination of the 784 input values. ReLU is applied to their outputs.",example:"The first hidden layer produces 128 numbers for each image."},
       {label:"Second hidden layer",text:"64 neurons combine the 128 values from the first hidden layer. ReLU is applied again.",example:"The second hidden layer produces 64 numbers for each image."},
-      {label:"Output layer",text:"Ten output neurons produce ten scores—one score for each possible digit, 0 through 9."},
+      {label:"Output layer",text:"Ten output neurons produce ten scores, one score for each possible digit, 0 through 9."},
     ],
     takeaway:"A model is a sequence of transformations. Its architecture determines the shapes and number of learned parameters.",
     notes:"Clarify that the output scores are logits, not percentages." },
@@ -465,7 +465,7 @@ export const slides: Slide[] = [
       "    torch.save({\"state_dict\": model.state_dict(), \"epoch\": epoch,",
       "               \"validation_accuracy\": best_accuracy}, checkpoint_path)",
     ],
-    callout:"A checkpoint is a saved snapshot of training. validation_accuracy is correct validation predictions divided by all validation examples; 93 out of 100 is 0.93. best_accuracy tracks the highest score so far. Save only when the new score is higher, so the file keeps the best validation model—not necessarily the last epoch. state_dict() stores learned weights and biases; epoch and score explain when this snapshot was selected.",
+    callout:"A checkpoint is a saved snapshot of training. validation_accuracy is correct validation predictions divided by all validation examples; 93 out of 100 is 0.93. best_accuracy tracks the highest score so far. Save only when the new score is higher, so the file keeps the best validation model, not necessarily the last epoch. state_dict() stores learned weights and biases; epoch and score explain when this snapshot was selected.",
     notes:"Explain that validation accuracy is measured after the epoch and that the checkpoint is overwritten only when the score improves. Keep the test set untouched." },
   { id:"restore-checkpoint",part:"class-2",layout:"code",eyebrow:"Class 2 · Restore the saved checkpoint",
     title:"Load the best model before using it",lang:"python",window:"load_checkpoint.py",
@@ -513,7 +513,7 @@ export const slides: Slide[] = [
       {label:"1 · Look at a small patch",text:"For example, a 3 × 3 filter examines nine nearby pixel values at a time."},
       {label:"2 · Multiply and add",text:"Each filter value is multiplied by the pixel beneath it; the results are added to produce one output value."},
       {label:"3 · Stride: how far it moves",text:"Stride is the number of pixels the filter moves each time. Stride 1 checks neighbouring positions; stride 2 skips positions and usually makes a smaller output."},
-      {label:"4 · Padding: the image border",text:"Padding adds values—commonly zeros—around the image. It lets filters cover edge pixels and can help preserve the output's height and width."},
+      {label:"4 · Padding: the image border",text:"Padding adds values, commonly zeros, around the image. It lets filters cover edge pixels and can help preserve the output's height and width."},
       {label:"5 · Learn the filter",text:"During training, the filter values are adjusted so the network becomes better at detecting useful patterns."}
     ],
     takeaway:"Filter size, stride and padding determine which image regions are examined and the size of the resulting feature map.",
@@ -546,9 +546,9 @@ export const slides: Slide[] = [
       {label:"2 · Convolution + activation",text:"Learn filters, produce feature maps, and apply a non-linear activation such as ReLU."},
       {label:"3 · Downsample",text:"Pooling or strided convolutions can reduce the spatial dimensions while retaining useful patterns."},
       {label:"4 · Classifier",text:"Combine the extracted features and produce one score for each image class."},
-      {label:"5 · Train",text:"Use labels, a classification loss, gradients and an optimizer—the same learning loop from Classes 1, 2 and 3."}
+      {label:"5 · Train",text:"Use labels, a classification loss, gradients and an optimizer, the same learning loop from Classes 1, 2 and 3."}
     ],
-    takeaway:"The CNN changes how image features are extracted. The basic training process—forward pass, loss, backward pass and parameter update—remains familiar.",
+    takeaway:"The CNN changes how image features are extracted. The basic training process, forward pass, loss, backward pass and parameter update, remains familiar.",
     notes:"Explicitly connect this to the earlier MLP lesson: the training loop is not replaced; the model architecture changes." },
   { id:"transfer-learning",part:"class-3",layout:"compare",eyebrow:"Class 3 · Transfer learning",
     title:"Transfer learning reuses features learned by another model",
