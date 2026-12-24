@@ -31,6 +31,18 @@ export const slides: Slide[] = [
       "**Next:** Walk the shared bootcamp outline (`bootcamp-outline`) and land why bad data breaks every downstream system.",
     ].join("\n"),
   },
+
+  {
+    id: "code-repository",
+    part: "kickoff",
+    layout: "workshop",
+    eyebrow: "Course materials",
+    title: "Open the bootcamp code repository",
+    question: "Open the code repository in your browser, then keep the relevant lesson folder open in VS Code as we work.",
+    panelHtml: '<div style="max-width:680px"><a href="https://github.com/ZafarAli110/ned-ai-bootcamp" target="_blank" rel="noopener" style="display:block;padding:18px;border:1px solid var(--rule);border-radius:8px;color:var(--cyan2)">NED AI Bootcamp · Code repository ↗</a></div>',
+    conclusion: "Use the code repository for lesson scripts, datasets and exercises. The slides are already open here.",
+    notes: "Give students the single code-repository link. Do not direct them to the slides source repository.",
+  },
   ...bootcampOutlineSlides,
   {
     id: "why-data-matters",

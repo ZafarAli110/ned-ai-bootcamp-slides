@@ -60,8 +60,7 @@ function agenda(id:string,day:string,morning:Schedule,afternoon:Schedule,notes:s
 }
 
 const course="https://github.com/ZafarAli110/ned-ai-bootcamp";
-const materials=course+"-slides";
-const repoLinks=`<a href="${course}" target="_blank" rel="noopener">Bootcamp repository ↗</a><a href="${materials}" target="_blank" rel="noopener">Slides and Saturday labs ↗</a>`;
+const repoLinks=`<a href="${course}" target="_blank" rel="noopener">Bootcamp repository ↗</a>`;
 
 // ============================================================================
 // OPENING & PROJECT KICKOFF (Slides 1 to 10)
@@ -73,6 +72,11 @@ slides.push({
   kicker:"**Weekend project:** QuickBite, a Karachi food-delivery app (like Foodpanda), uses completed orders to estimate wait times and warn customers when an order may arrive late.",
   notes:"Read the definition first. Point out the data in the example, then the prediction. Keep the opening brisk so we reach Python early."
 });
+
+orientation("code-repository","Open the bootcamp code repository","Use this repository for lesson scripts, datasets and exercises. Keep the relevant lesson folder open in VS Code.",
+  '<div style="max-width:680px"><a href="https://github.com/ZafarAli110/ned-ai-bootcamp" target="_blank" rel="noopener">NED AI Bootcamp · Code repository ↗</a></div>',
+  "The slides are already open here; use the code repository for the hands-on work.",
+  "Give students the single code-repository link. Do not direct them to the slides source repository.");
 
 orientation("module-outline","What you’ll build this weekend","Every class builds one piece of **DeliveryIQ**, from your first 2-parameter model to a working app.",
   table("Day|Class|Focus|Mini-project",

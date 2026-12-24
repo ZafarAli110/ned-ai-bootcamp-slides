@@ -1,0 +1,86 @@
+name: Module 4 slide checks
+
+on:
+  push:
+    branches: ["feature/module-4-deep-learning"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 27
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.5"
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: Install Chromium
+        run: bunx playwright install --with-deps chromium
+      - name: Type-check
+        run: bun run typecheck
+      - name: Build all decks
+        run: bun run build:all
+      - name: Check Module 4 Day 1 deck
+        id: day1_check
+        continue-on-error: true
+        run: |
+          mkdir -p module4-slide-previews/check-logs
+          set +e
+          bun src/check.ts dist/module-04-day-1/index.html > module4-slide-previews/check-logs/day1.log 2>&1
+          status=$?
+          cat module4-slide-previews/check-logs/day1.log
+          exit $status
+      - name: Check Module 4 Day 2 deck
+        id: day2_check
+        continue-on-error: true
+        run: |
+          set +e
+          bun src/check.ts dist/module-04-day-2/index.html > module4-slide-previews/check-logs/day2.log 2>&1
+          status=$?
+          cat module4-slide-previews/check-logs/day2.log
+          exit $status
+      - name: Test Module 4 interactions
+        id: interactions_check
+        continue-on-error: true
+        run: bun run check:module4-interactions
+      - name: Capture Module 4 screenshots
+        id: screenshots
+        continue-on-error: true
+        run: |
+          bun src/check.ts dist/module-04-day-1/index.html --shot all
+          mkdir -p module4-slide-previews/day1
+          cp .tmp/shots/*.png module4-slide-previews/day1/
+          rm -f .tmp/shots/*.png
+          bun src/check.ts dist/module-04-day-2/index.html --shot all
+          mkdir -p module4-slide-previews/day2
+          cp .tmp/shots/*.png module4-slide-previews/day2/
+      - name: Check all decks
+        id: all_decks
+        continue-on-error: true
+        run: bun run check:all
+      - name: Upload slide previews and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: module-4-slide-previews
+          path: module4-slide-previews/
+          if-no-files-found: ignore
+      - name: Report check failures
+        if: always()
+        run: |
+          failed=0
+          for result in "${{ steps.day1_check.outcome }}" "${{ steps.day2_check.outcome }}" "${{ steps.interactions_check.outcome }}" "${{ steps.screenshots.outcome }}" "${{ steps.all_decks.outcome }}"; do
+            if [ "$result" != "success" ]; then
+              echo "A Module 4 or repository-wide check did not pass: $result"
+              failed=1
+            fi
+          done
+          exit "$failed"

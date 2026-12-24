@@ -61,6 +61,22 @@ export const DECKS: DeckEntry[] = [
     summary: "Classes 3 to 5: ColumnTransformer + Pipeline, GridSearchCV, K-Means clustering, joblib + Pydantic validation, fairness/drift, and the DeliveryIQ sprint.",
     slidesCount: 52,
   },
+  {
+    slug: "module-04-day-1",
+    module: "Module 4",
+    day: "Day 1 · Saturday",
+    title: "Neural Networks, Training & CNNs",
+    summary: "Classes 1 to 3: PyTorch foundations, training and generalization, CNNs, transfer learning, image preprocessing, class-wise evaluation and responsible image data.",
+    slidesCount: 53,
+  },
+  {
+    slug: "module-04-day-2",
+    module: "Module 4",
+    day: "Day 2 · Sunday",
+    title: "Attention, Transformers & Deep Learning Project",
+    summary: "Class 4: tokenization, embeddings, positional information, attention, pretrained inference, latency and serving. Class 5: TA-led reproducible neural-network or transfer-learning project with a Streamlit prediction UI.",
+    slidesCount: 30,
+  },
 ];
 
 const root = resolve(import.meta.dir, "..");
@@ -531,6 +547,7 @@ const indexHtml = `<!doctype html>
         <p class="subtitle">Interactive weekend decks aligned with the 13-module AI Engineering curriculum and Microsoft Certified: Azure AI Apps and Agents Developer Associate (AI-103).</p>
         <p class="kicker">Saturday &amp; Sunday, 9:00 AM to 5:00 PM · Inside any deck: arrows navigate · O overview · A outline · Q ask AI · N notes · T theme</p>
         <div class="hero-actions">
+        <a class="secondary-btn" href="https://github.com/ZafarAli110/ned-ai-bootcamp" target="_blank" rel="noopener">Open code repository ↗</a>
           <a class="primary-btn" href="./${firstSlug}/">Start Module 1 · Day 1 &rarr;</a>
           <a class="secondary-btn" href="./${firstSlug}/#ask"><span aria-hidden="true">✦</span> Ask AI</a>
           <a class="secondary-btn" href="./module-01-day-1/#guide">Bootcamp Guide</a>
