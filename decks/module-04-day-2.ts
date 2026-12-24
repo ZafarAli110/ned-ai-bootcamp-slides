@@ -117,7 +117,7 @@ export const slides: Slide[] = [
       "python week4/chapter-04-transformers-and-autocomplete/mini-project/train.py",
       "streamlit run week4/chapter-04-transformers-and-autocomplete/mini-project/app.py",
     ],
-    callout:"Try the prefix baseline and the neural model with the same text. Record one useful suggestion and one strange continuation.",
+    callout:"Run the commands from the repository root after installing the Week 4 requirements. The first training run creates a checkpoint; Streamlit then loads it. Compare the simple prefix baseline with the trained GRU using the same input. This is a small character-level teaching model, not a production assistant.",
     notes:"The included corpus is tiny and deliberately inspectable. The goal is to understand the mechanics, not benchmark a coding assistant." },
   {
     id:"position-info",part:"class-4",layout:"explain",eyebrow:"Class 4 · Position",
@@ -183,7 +183,7 @@ export const slides: Slide[] = [
       "    )",
       "print(input_ids.shape, output_ids.shape)",
     ],
-    callout:"The input tensor has shape [batch, sequence length]. The output contains prompt tokens plus generated tokens.",
+    callout:"This is the core inference flow, shown as a shortened excerpt. Before running it, import torch and AutoTokenizer/AutoModelForCausalLM, set MODEL_NAME to a model identifier, define prompt, and choose a device. The tokenizer converts text into input_ids with shape [batch size, sequence length]. model.generate() reuses pretrained parameters to add up to 24 tokens; it does not train the model. The output sequence includes the original prompt tokens followed by generated tokens. The example uses sampling: top_k=20 limits choices to the 20 highest-scoring tokens, and top_p=0.9 keeps a high-probability candidate set. Call model.eval() and use torch.inference_mode() for prediction.",
     notes:"Install the optional requirements and run the inference script. First use downloads the small pretrained checkpoint." },
   {
     id:"inference-cost",part:"class-4",layout:"table",eyebrow:"Class 4 · Inference engineering",
@@ -227,7 +227,7 @@ export const slides: Slide[] = [
       "        request.prompt, tokenizer, model, device",
       "    )",
     ],
-    callout:"FastAPI validates the request shape. The model performs inference. The endpoint returns the prediction and useful metadata.",
+    callout:"This is a shortened endpoint excerpt. A complete file also imports FastAPI, BaseModel and Field, creates app = FastAPI(), loads tokenizer/model/device once during startup, and defines generate_completion(). The request body is JSON such as {\"prompt\":\"A neural network learns\"}. FastAPI checks that prompt is non-empty and no longer than 300 characters before calling the inference function. Run the app with Uvicorn, then send a POST request to /complete. Loading the model once avoids repeating a slow download and initialization for every request.",
     notes:"This is an introductory serving pattern. Keep the model loaded once per process and do not reload weights on every request." },
 
     { id:"privacy",part:"class-4",layout:"explain",eyebrow:"Class 4 · Responsible autocomplete",
