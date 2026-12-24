@@ -27,20 +27,41 @@ export class WorkersAiClient implements IAiProviderSlot {
   public async runAsync(
     messages: ChatMessage[],
     maxTokens: number,
+    timeoutMs?: number,
   ): Promise<ProviderResult> {
     const options =
       this._gatewayId !== null
         ? { gateway: { id: this._gatewayId } }
         : undefined;
-    const raw = await this._ai.run(
-      this.model,
-      {
-        messages,
-        max_tokens: maxTokens,
-        chat_template_kwargs: { enable_thinking: false },
-      },
-      options,
+    const effectiveTimeout = Math.max(
+      1000,
+      Math.min(15000, timeoutMs ?? 15000),
     );
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeoutPromise = new Promise<never>((_, reject) => {
+      timer = setTimeout(
+        () =>
+          reject(new Error(`Workers AI timeout after ${effectiveTimeout}ms`)),
+        effectiveTimeout,
+      );
+    });
+    let raw: unknown;
+    try {
+      raw = await Promise.race([
+        this._ai.run(
+          this.model,
+          {
+            messages,
+            max_tokens: maxTokens,
+            chat_template_kwargs: { enable_thinking: false },
+          },
+          options,
+        ),
+        timeoutPromise,
+      ]);
+    } finally {
+      if (timer !== undefined) clearTimeout(timer);
+    }
     return {
       outputTokens: outputCount(raw),
       outputLimit: maxTokens,

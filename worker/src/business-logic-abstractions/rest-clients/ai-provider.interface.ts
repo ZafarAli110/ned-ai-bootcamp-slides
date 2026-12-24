@@ -15,5 +15,9 @@ export interface ProviderResult {
 export interface IAiProviderSlot {
   readonly provider: ProviderName;
   readonly model: string;
-  runAsync(messages: ChatMessage[], maxTokens: number): Promise<ProviderResult>;
+  runAsync(
+    messages: ChatMessage[],
+    maxTokens: number,
+    timeoutMs?: number,
+  ): Promise<ProviderResult>;
 }

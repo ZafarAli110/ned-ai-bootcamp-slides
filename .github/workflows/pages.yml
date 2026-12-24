@@ -21,8 +21,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: latest
+          bun-version: "1.5"
       - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - name: Worker quality gate
+        working-directory: worker
+        run: bun install --frozen-lockfile && bun run gate
       - run: bun run build:all
       - uses: actions/upload-pages-artifact@v3
         with:

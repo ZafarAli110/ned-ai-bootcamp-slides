@@ -48,14 +48,14 @@
     "LEARNING_SYNC":"0",
     "LEARNING_ANALYTICS":"0",
     "LIVE_POLLS":"0",
-    // Enable only after verifying an eligible, unbilled Google project.
-    "GOOGLE_FREE_PROJECT_CONFIRMED": "0",
+    // GOOGLE_FREE_PROJECT_CONFIRMED and CF_ACCOUNT_ID are intentionally omitted here
+    // so public clones default to Google OFF while `wrangler deploy --keep-vars`
+    // preserves live dashboard values without overwriting them.
     "MODEL": "@cf/google/gemma-4-26b-a4b-it",
     "ALLOWED_ORIGINS": "https://zafarali110.github.io,http://127.0.0.1:4173,http://localhost:4173",
     "MAX_TOKENS": "1024",
     "DAILY_STUDENT_LIMIT": "200",
     "GLOBAL_DAILY_LIMIT": "15000",
-    "AI_GATEWAY_ID": "ned-ai-slides-gateway",
-    "CF_ACCOUNT_ID": ""
+    "AI_GATEWAY_ID": "ned-ai-slides-gateway"
   }
 }

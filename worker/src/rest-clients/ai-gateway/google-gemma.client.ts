@@ -29,6 +29,7 @@ export class GoogleGemmaClient implements IAiProviderSlot {
   public async runAsync(
     messages: ChatMessage[],
     maxTokens: number,
+    timeoutMs?: number,
   ): Promise<ProviderResult> {
     const systemPrompt =
       messages.find((m) => m.role === "system")?.content ?? "";
@@ -39,9 +40,13 @@ export class GoogleGemmaClient implements IAiProviderSlot {
       `/v1beta/models/${this.model}:generateContent`,
       this._gateway,
     );
+    const effectiveTimeout = Math.max(
+      1000,
+      Math.min(10000, timeoutMs ?? 10000),
+    );
     const res = await fetch(url, {
       method: "POST",
-      signal: AbortSignal.timeout(10000),
+      signal: AbortSignal.timeout(effectiveTimeout),
       headers: {
         "Content-Type": "application/json",
         "x-goog-api-key": this._apiKey,
