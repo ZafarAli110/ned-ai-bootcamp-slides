@@ -27,8 +27,10 @@ jobs:
         run: bun run typecheck
       - name: Build all decks
         run: bun run build:all
-      - name: Check all decks
-        run: bun run check:all
+      - name: Check Module 4 Day 1 deck
+        run: bun src/check.ts dist/module-04-day-1/index.html
+      - name: Check Module 4 Day 2 deck
+        run: bun src/check.ts dist/module-04-day-2/index.html
       - name: Test Module 4 interactions
         run: bun run check:module4-interactions
       - name: Capture Module 4 screenshots
@@ -40,6 +42,8 @@ jobs:
           bun src/check.ts dist/module-04-day-2/index.html --shot all
           mkdir -p module4-slide-previews/day2
           cp .tmp/shots/*.png module4-slide-previews/day2/
+      - name: Check all decks
+        run: bun run check:all
       - name: Upload slide previews
         if: always()
         uses: actions/upload-artifact@v4
