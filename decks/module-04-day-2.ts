@@ -66,7 +66,7 @@ export const slides: Slide[] = [
     title:"A model reads token IDs, not raw text",
     definition:"Tokenization converts text into a sequence of discrete units that a model can process.",
     points:[
-      {label:"Character tokens",text:"Each character receives an integer ID.",example:"With vocabulary [a, c, t], 'cat' becomes [1, 0, 2]. The IDs are arbitrary labels, not values with numerical meaning."}},
+      {label:"Character tokens",text:"Each character receives an integer ID.",example:"With vocabulary [a, c, t], 'cat' becomes [1, 0, 2]. The IDs are arbitrary labels, not values with numerical meaning."},
       {label:"Word tokens",text:"A whole word can be one token when it is in the vocabulary.",example:"'machine learning' becomes two word tokens."},
       {label:"Subword tokens",text:"A common production approach splits text into reusable pieces.",example:"An unfamiliar word can be represented by familiar subword parts."},
     ],
