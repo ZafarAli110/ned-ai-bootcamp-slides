@@ -479,7 +479,7 @@ export const slides: Slide[] = [
       "model.eval()",
       "print(\"Best epoch:\", checkpoint[\"epoch\"])",
     ],
-    callout:"A checkpoint stores parameter values, not the model class. Recreate the same architecture, load its state_dict, then call eval() before prediction. map_location=\"cpu\" allows loading without a GPU; weights_only=True restricts deserialization to tensors and simple data. The saved epoch identifies the selected model version.",
+    callout:"Recreate the same model architecture first; the checkpoint stores its parameter values, not the class. load_state_dict() restores weights and biases. map_location=\"cpu\" allows loading without a GPU. eval() switches dropout and batch normalization to prediction mode. The saved epoch identifies the selected version.",
     notes:"The DigitMLP class and checkpoint_path must already be defined. Do not load checkpoints from untrusted sources." },
   { id:"mini-project",part:"class-2",layout:"exercise",eyebrow:"Saturday · Mini-project",
     title:"Improve the digit classifier",
@@ -648,7 +648,7 @@ export const slides: Slide[] = [
       "I can interpret class-wise results and inspect model errors.",
       "I can state compute, licensing and privacy limitations."
     ],
-    takeaway:"The next trainer-led class covers attention, transformers and model inference. The TA-led project class follows separately.",
+    takeaway:"Next: attention, transformers and inference; then the TA-led project.",
     notes:"Ask each student to explain one item to a partner without reading the slide." },
   ...bootcampOutlineSlides,
 ];
