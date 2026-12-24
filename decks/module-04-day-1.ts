@@ -295,7 +295,7 @@ export const slides: Slide[] = [
       "    weight -= learning_rate * weight.grad",
       "print(weight.item())  # 0.8",
     ],
-    callout:"requires_grad=True tells PyTorch to track how this weight affects the loss. loss = weight ** 2 creates the toy loss L(w) = w². loss.backward() calculates the derivative, so weight.grad is 2.0 when weight is 1.0. Gradient descent subtracts learning_rate × gradient: 1.0 − (0.1 × 2.0) = 0.8. torch.no_grad() prevents this manual parameter update from being added to the gradient-tracking calculation. item() prints the single number as a regular Python value.",
+    callout:"requires_grad=True tracks how the loss depends on this weight. With L(w) = w² and w = 1, backward() gives a gradient of 2. Gradient descent subtracts 0.1 × 2, so the updated weight is 0.8. no_grad() keeps the manual update outside gradient tracking; item() prints a regular Python number.",
     notes:"Run demo_3_scalar_gradient_step() in the Chapter 1 lesson. Ask students to predict the output before executing it." },
 
   {
@@ -479,7 +479,7 @@ export const slides: Slide[] = [
       "model.eval()",
       "print(\"Best epoch:\", checkpoint[\"epoch\"])",
     ],
-    callout:"The checkpoint stores parameter values, not the Python model class. Recreate the same architecture first, then load its state_dict. map_location=\"cpu\" lets the file load without a GPU; weights_only=True restricts loading to tensors and simple data. eval() switches layers such as dropout and batch normalization to prediction behaviour. The saved epoch tells you when the selected model was produced. Use this restored model for inference or final test evaluation.",
+    callout:"A checkpoint stores parameter values, not the model class. Recreate the same architecture, load its state_dict, then call eval() before prediction. map_location=\"cpu\" allows loading without a GPU; weights_only=True restricts deserialization to tensors and simple data. The saved epoch identifies the selected model version.",
     notes:"The DigitMLP class and checkpoint_path must already be defined. Do not load checkpoints from untrusted sources." },
   { id:"mini-project",part:"class-2",layout:"exercise",eyebrow:"Saturday · Mini-project",
     title:"Improve the digit classifier",
@@ -640,14 +640,13 @@ export const slides: Slide[] = [
   { id:"day1-exit",part:"class-3",layout:"checklist",eyebrow:"Saturday · Exit check",
     title:"Can you explain a model from input to prediction?",
     items:[
-      "I can read tensor shapes and explain the forward pass, logits and loss.",
-      "I can explain gradients, optimizer updates and checkpoint selection.",
+      "I can explain tensor shapes, logits, loss and a training update.",
       "I can distinguish training, validation and test data.",
-      "I can recognise underfitting and overfitting from learning curves.",
+      "I can spot underfitting and overfitting in learning curves.",
       "I can describe convolution, stride, padding, pooling and feature maps.",
       "I can explain pretrained transforms, freezing and fine-tuning.",
-      "I can interpret overall and class-wise evaluation results.",
-      "I can describe compute, licensing and privacy limitations."
+      "I can interpret class-wise results and inspect model errors.",
+      "I can state compute, licensing and privacy limitations."
     ],
     takeaway:"The next trainer-led class covers attention, transformers and model inference. The TA-led project class follows separately.",
     notes:"Ask each student to explain one item to a partner without reading the slide." },
