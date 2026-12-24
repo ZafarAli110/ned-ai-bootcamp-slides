@@ -184,6 +184,20 @@ export const slides: Slide[] = [
     notes:"Draw a number line: negative values map to zero; positive values stay unchanged. Explain 'non-linear' in plain language: the transformation is not simply a straight-line scaling across all values."
   },
   {
+    id:"common-activations",part:"class-1",layout:"table",eyebrow:"Class 1 · Common activations",
+    title:"Different layers use different activation functions",
+    definition:"An activation function shapes a layer's output for its job, either inside hidden layers or at the final prediction layer.",
+    columns:["Activation","Where it is used","What it outputs"],
+    rows:[
+      ["ReLU","Hidden layers of MLPs and CNNs","Zero for negative numbers, unchanged for positive numbers."],
+      ["Sigmoid","Final layer for binary yes/no tasks","One probability between 0 and 1, such as 0.87 for spam."],
+      ["Softmax","Final layer for multi-class tasks","Probabilities across all classes that add up to 1.0."],
+      ["GELU","Hidden layers of modern Transformers","A smooth version of ReLU used in GPT and BERT models."],
+    ],
+    takeaway:"ReLU and GELU help hidden layers learn curves. Sigmoid and Softmax turn raw scores into readable probabilities.",
+    notes:"Remind students that PyTorch's CrossEntropyLoss already applies softmax internally, so we pass raw logits during training and apply softmax only when displaying probabilities."
+  },
+  {
     id:"parameters-scale",part:"class-1",layout:"explain",eyebrow:"Class 1 · From a toy model to an LLM",
     title:"A parameter is one learned number",
     definition:"A parameter is a numeric value inside a model that training adjusts to improve its predictions.",
@@ -313,23 +327,31 @@ export const slides: Slide[] = [
     ],
     callout:"requires_grad=True tracks how the loss depends on this weight. With L(w) = w² and w = 1, backward() gives a gradient of 2. Gradient descent subtracts 0.1 × 2, so the updated weight is 0.8. no_grad() keeps the manual update outside gradient tracking. item() prints a regular Python number.",
     notes:"Run demo_3_scalar_gradient_step() in the Chapter 1 lesson. Ask students to predict the output before executing it." },
+  {
+    id:"backpropagation",part:"class-1",layout:"sequence",eyebrow:"Class 1 · Backpropagation",
+    title:"Backpropagation sends error feedback through every layer",
+    definition:"Backpropagation is the algorithm that calculates the gradient for every weight and bias in a multi-layer network by working backward from the loss to the first layer.",
+    steps:[
+      {label:"1 · Forward pass",text:"Inputs move forward through hidden layers to the output layer, producing predictions and a single loss number."},
+      {label:"2 · Output layer gradients",text:"First, measure how changing the final layer's weights would change the loss."},
+      {label:"3 · Pass blame backward (chain rule)",text:"Each layer passes a sensitivity signal to the layer before it, so earlier hidden weights learn how much they contributed to the error."},
+      {label:"4 · PyTorch automates it",text:"Calling loss.backward() runs backpropagation across all layers automatically using PyTorch's autograd engine."},
+    ],
+    takeaway:"Forward propagation makes a prediction. Backpropagation assigns credit or blame to every parameter so the optimizer knows how to update it.",
+    notes:"Run demo_4_backprop_two_layers() in 04_training_loop.py so students see gradients appear on both hidden and output layers after one loss.backward() call." },
 
   {
-    id:"optimizers",part:"class-1",layout:"compare",eyebrow:"Class 1 · Optimizers",
-    title:"SGD and Adam apply gradients in different ways",
-    definition:"An optimizer is the part of the training process that uses gradients to change the model's weights and biases. Different optimizers use different rules for choosing those updates.",
-    leftTitle:"SGD",left:[
-      "Uses the current gradient to update each parameter.",
-      "A learning rate controls the step size.",
-      "Momentum can smooth updates across batches."
+    id:"optimizers",part:"class-1",layout:"table",eyebrow:"Class 1 · Optimizers",
+    title:"SGD, Adam and AdamW update weights using different rules",
+    definition:"An optimizer uses the gradients from backpropagation to update weights and biases. Modern deep learning relies heavily on adaptive optimizers like AdamW.",
+    columns:["Optimizer","How it updates weights","When to use it"],
+    rows:[
+      ["SGD","Moves every weight using the same learning rate; optional momentum smooths noisy batches.","Simple baseline and classic CNN training with tuned schedules."],
+      ["Adam","Adapts the step size for each weight using moving averages of past gradients and squared gradients.","Fast convergence when starting a new experiment (e.g. lr=0.001)."],
+      ["AdamW","Like Adam, but applies weight decay cleanly outside the adaptive gradient step.","Default choice for modern neural networks, CNNs and Transformers."],
     ],
-    rightTitle:"Adam / AdamW",right:[
-      "Tracks moving averages of gradients and squared gradients.",
-      "Often works well with a sensible default learning rate.",
-      "AdamW applies weight decay separately from the gradient update."
-    ],
-    takeaway:"There is no optimizer that wins on every task. Compare settings on the same validation split.",
-    notes:"Do not derive optimizer equations. The aim is to understand what an optimizer does and how to run a controlled comparison." },
+    takeaway:"AdamW is the standard starting optimizer in PyTorch because it adapts step sizes per parameter and regularizes large weights cleanly.",
+    notes:"Run demo_5_compare_optimizers() in 04_training_loop.py to compare SGD, Adam and AdamW on the same problem. Do not derive optimizer equations." },
   {
     id:"device-seed",part:"class-1",layout:"code",eyebrow:"Class 1 · Device and reproducibility",
     title:"Choose a device and set a random seed",lang:"python",window:"device.py",
@@ -491,7 +513,7 @@ export const slides: Slide[] = [
       "checkpoint = torch.load(",
       "    checkpoint_path, map_location=\"cpu\", weights_only=True",
       ")",
-      "model.load_state_dict(checkpoint[\"model_state_dict\"])",
+      "model.load_state_dict(checkpoint[\"state_dict\"])",
       "model.eval()",
       "print(\"Best epoch:\", checkpoint[\"epoch\"])",
     ],
@@ -507,7 +529,7 @@ export const slides: Slide[] = [
       "Record train loss, validation loss and validation accuracy.",
       "Inspect at least five incorrect predictions and describe a pattern.",
     ],
-    notes:"The experiment template is in week4/day1/02_training_and_generalization. Keep the test set sealed." },
+    notes:"The experiment template is in week4/day1/02_training_and_generalization/07_mini_experiment.py. Keep the test set sealed." },
   { id:"class3",part:"class-3",layout:"section",eyebrow:"2:00 PM · Class 3",
     title:"Teach a computer to see",
     subtitle:"Move from fully connected layers to convolutional neural networks. Learn how filters detect visual patterns, how feature maps represent those patterns, and how transfer learning can reuse a pretrained image model.",
