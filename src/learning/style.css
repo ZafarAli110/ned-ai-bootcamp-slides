@@ -93,6 +93,22 @@
 #revisionDialog select {
   width: 100%;
 }
+#revisionDialog .rev-field-label {
+  display: grid;
+  gap: 5px;
+  font: 600 13px/1.3 var(--sans);
+  color: var(--ink);
+}
+#revisionDialog .rev-text-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 14px/1.35 var(--sans);
+}
 #revisionDialog button:active:not(:disabled),
 .revisionLinks button:active:not(:disabled) {
   transform: scale(0.97) translateY(0.5px);

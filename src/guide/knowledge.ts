@@ -131,6 +131,36 @@ const examples: [string, string, string, RegExp][] = [
     "ml#foundations-7",
     /^(?:data|target) leakage$/,
   ],
+  [
+    "What is forward propagation?",
+    "Forward propagation (the forward pass) sends input values forward through every layer of a neural network to produce predictions (raw logits) and a single loss number. It makes a prediction, but does not update any weights yet.",
+    "dl#neuron",
+    /^(?:forward propagation|forward pass)$/,
+  ],
+  [
+    "What is backpropagation?",
+    "Backpropagation works backward from the loss to the first layer using the chain rule so every weight and bias learns how much it contributed to the error. In PyTorch, calling `loss.backward()` runs backpropagation automatically across all layers, then `optimizer.step()` updates the weights.",
+    "dl#backprop",
+    /^(?:back ?propagation|backprop)$/,
+  ],
+  [
+    "What is AdamW?",
+    "AdamW is the standard starting optimizer in modern PyTorch. Like Adam, it adapts the learning step size per parameter using moving averages of past gradients; unlike plain Adam, AdamW applies weight decay cleanly outside the gradient step to gently shrink large weights and reduce overfitting.",
+    "dl#backprop",
+    /^(?:adamw|adam vs adamw|sgd vs adam|optimizers?)$/,
+  ],
+  [
+    "What is transfer learning?",
+    "Transfer learning starts from a model already trained on a large dataset (such as ResNet18 trained on 1.2M ImageNet photos) instead of random weights. You freeze the early feature layers (`requires_grad = False`), replace the final classifier head for your new classes, and optionally fine-tune the last block with a smaller learning rate.",
+    "dl#cnn",
+    /^(?:transfer learning|fine[- ]tuning|frozen backbone)$/,
+  ],
+  [
+    "What is a Transformer?",
+    "In Deep Learning (Module 4), a Transformer is a neural-network architecture built from self-attention and feed-forward blocks that processes all tokens in a sequence in parallel and lets each token attend to earlier context using Query, Key, and Value (Q/K/V) weights. (Note: in Module 3 scikit-learn, the lowercase word 'transformer' refers to a preprocessing step like `SimpleImputer` or `StandardScaler` with `.fit()` and `.transform()`, which is a different concept.)",
+    "dl#attention",
+    /^(?:a )?transformers?(?: architecture| model)?$/,
+  ],
 ];
 export const concepts: Entry[] = examples.map(
   ([title, answer, lab, match]) => ({ title, answer, lab, match }),

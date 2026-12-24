@@ -1,5 +1,7 @@
 import { installGuide } from "../guide/ui";
 import { concepts, findAnswer, labEntries } from "../guide/knowledge";
+import { course } from "../guide/course";
+import classes from "../guide/classes.json";
 import bank from "../../worker/src/dto/learning.json";
 type Topic = (typeof bank.topics)[number];
 type Question = (typeof bank.questions)[number];
@@ -442,14 +444,116 @@ function home(selected: Topic | null = lookup(host.current()) ?? null) {
       );
     }
   } else {
-    // Mode B: Clean overview when no topic is selected.
+    // Mode B: Simplified Revision home — pick ANY topic from synced modules (Modules 1 to 4).
+    const SYNCED_MODULES = [1, 2, 3, 4];
+    const moduleMatch = (
+      document.title +
+      " " +
+      window.location.pathname
+    ).match(/module[- ]?0?([1-4])/i);
+    let selectedModule = moduleMatch ? Number(moduleMatch[1]) : 4;
+
+    const customSection = element(body, "section", "", "rev-custom-section");
+    const customHead = element(customSection, "div", "", "rev-section-head");
+    element(customHead, "h3", "Revise any synced topic");
+    element(
+      customHead,
+      "small",
+      "Choose a module and topic (or type your own) to start a guided revision or 3-question quiz.",
+    );
+
+    const moduleLabel = element(customSection, "label", "Module", "rev-field-label");
+    const moduleSelect = document.createElement("select");
+    moduleSelect.setAttribute("aria-label", "Select module to revise");
+    for (const modNum of SYNCED_MODULES) {
+      const modInfo = course.find((m) => m.n === modNum);
+      const opt = document.createElement("option");
+      opt.value = String(modNum);
+      opt.textContent = modInfo
+        ? `Module ${modInfo.n} · ${modInfo.title}`
+        : `Module ${modNum}`;
+      if (modNum === selectedModule) opt.selected = true;
+      moduleSelect.append(opt);
+    }
+    moduleLabel.append(moduleSelect);
+
+    const topicLabel = element(customSection, "label", "Topic", "rev-field-label");
+    const topicSelect = document.createElement("select");
+    topicSelect.setAttribute("aria-label", "Select topic to revise");
+    topicLabel.append(topicSelect);
+
+    const customInputLabel = element(
+      customSection,
+      "label",
+      "Or type a custom topic (optional)",
+      "rev-field-label",
+    );
+    const customInput = document.createElement("input");
+    customInput.type = "text";
+    customInput.className = "rev-text-input";
+    customInput.placeholder = "e.g. Backpropagation, AdamW, SQL joins, K-Means...";
+    customInputLabel.append(customInput);
+
+    function populateTopics(modNum: number) {
+      topicSelect.innerHTML = "";
+      const modClasses = classes[modNum - 1] ?? [];
+      for (const cls of modClasses) {
+        if (!cls.topics.length) continue;
+        const group = document.createElement("optgroup");
+        group.label = cls.title;
+        for (const topicText of cls.topics) {
+          const opt = document.createElement("option");
+          opt.value = topicText;
+          opt.textContent = topicText;
+          group.append(opt);
+        }
+        topicSelect.append(group);
+      }
+    }
+    populateTopics(selectedModule);
+    moduleSelect.onchange = () => {
+      selectedModule = Number(moduleSelect.value);
+      populateTopics(selectedModule);
+    };
+
+    const getChosenTopic = () => {
+      const typed = customInput.value.trim();
+      return typed || topicSelect.value || "Core concepts";
+    };
+    const getModuleTitle = () => {
+      const modInfo = course.find((m) => m.n === selectedModule);
+      return modInfo ? `Module ${modInfo.n} (${modInfo.title})` : `Module ${selectedModule}`;
+    };
+
+    const customActions = row(customSection);
+    customActions.className = "row rev-primary-actions";
+    button(
+      customActions,
+      "Revise with AI Tutor",
+      () => {
+        const chosen = getChosenTopic();
+        host.ask(
+          `Walk me through a short revision of "${chosen}" from ${getModuleTitle()}. Start with a plain-English recap, one tiny concrete example, and then ask me 1 quick check question before moving on.`,
+          chosen,
+        );
+      },
+      true,
+    );
+    button(customActions, "Quiz me (3 questions)", () => {
+      const chosen = getChosenTopic();
+      host.ask(
+        `Quiz me with 3 short check questions on "${chosen}" from ${getModuleTitle()}. Ask one question at a time and wait for my answer before giving feedback.`,
+        chosen,
+      );
+    });
+
     const topicsSection = element(body, "section", "", "rev-topics-section");
     const topicsHead = element(topicsSection, "div", "", "rev-section-head");
-    element(topicsHead, "h3", "Pick a topic to practice");
+    element(topicsHead, "h3", "Interactive walkthroughs (0 AI tokens)");
     element(
       topicsHead,
       "small",
-      "Choose a Module 3 topic for a short interactive walkthrough and quiz.",
+      "Hands-on Module 3 mini-labs and diagnostic check that run completely offline.",
     );
     const topicList = element(topicsSection, "div", "", "rev-topic-list");
     for (const t of bank.topics) {
