@@ -610,14 +610,14 @@ export const slides: Slide[] = [
     notes:"Ask students to identify the dataset source and licence before using it. Public access is not the same as unrestricted permission." },
   { id:"class3-lab",part:"class-3",layout:"exercise",eyebrow:"Class 3 · Mini-project",
     title:"Build an image classifier with a CNN",
-    prompt:"Use a small image-classification dataset to compare a basic CNN with a pretrained image model. Focus on understanding the pipeline, not chasing a leaderboard score.",
+    prompt:"Use the provided CIFAR-10 transfer-learning script to adapt pretrained ResNet18. Compare its validation result with the simple majority-class baseline; focus on understanding the workflow, not chasing a leaderboard score.",
     items:[
       "Inspect a batch and identify its batch, channel, height and width dimensions.",
-      "Train or run a small CNN and identify its convolution, activation and classifier stages.",
-      "Inspect a feature map and explain what it represents.",
+      "Load pretrained ResNet18 and identify its feature-extraction backbone and final classifier.",
+      "Inspect a feature map from the convolution lesson and explain what it represents.",
       "Prepare images with the transforms recommended for the selected pretrained weights.",
       "Freeze the pretrained backbone first; optionally fine-tune selected layers.",
-      "Compare validation accuracy and per-class results; inspect a confusion matrix.",
+      "Compare validation accuracy with the baseline, inspect per-class results and a confusion matrix, and record training time.",
       "Record image size, batch size, device and any GPU-memory limitations.",
       "Document dataset source, licence, label mapping and privacy considerations."
     ],
