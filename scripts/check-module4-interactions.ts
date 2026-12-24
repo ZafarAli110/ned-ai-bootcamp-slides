@@ -10,17 +10,32 @@ try {
   const neuron = await day1.evaluate(() => {
     const panel = document.querySelector<HTMLElement>("[data-neuron-demo]");
     if (!panel) throw new Error("Neuron playground is missing.");
-    const input = panel.querySelector<HTMLInputElement>("[data-x2]")!;
-    input.value = "3";
-    input.dispatchEvent(new Event("input", { bubbles: true }));
+    const x1 = panel.querySelector<HTMLInputElement>("[data-x1]")!;
+    const x2 = panel.querySelector<HTMLInputElement>("[data-x2]")!;
+    const x3 = panel.querySelector<HTMLInputElement>("[data-x3]")!;
+    const initial = {
+      weighted: panel.querySelector("[data-weighted-sum]")?.textContent,
+      biased: panel.querySelector("[data-pre-activation]")?.textContent,
+      output: panel.querySelector("[data-neuron-output]")?.textContent,
+    };
+
+    // Set a valid input combination that makes the value before ReLU negative.
+    x1.value = "0";
+    x2.value = "4";
+    x3.value = "0";
+    x2.dispatchEvent(new Event("input", { bubbles: true }));
     return {
+      initial,
       weighted: panel.querySelector("[data-weighted-sum]")?.textContent,
       biased: panel.querySelector("[data-pre-activation]")?.textContent,
       output: panel.querySelector("[data-neuron-output]")?.textContent,
     };
   });
-  if (neuron.weighted !== "Weighted sum = -0.25" ||
-      neuron.biased !== "After bias = -0.15" ||
+  if (neuron.initial.weighted !== "Weighted sum = 0.75" ||
+      neuron.initial.biased !== "After bias = 0.85" ||
+      neuron.initial.output !== "ReLU output = 0.85" ||
+      neuron.weighted !== "Weighted sum = -1.00" ||
+      neuron.biased !== "After bias = -0.90" ||
       neuron.output !== "ReLU output = 0.00") {
     throw new Error("Neuron slider calculation did not update correctly: " + JSON.stringify(neuron));
   }
