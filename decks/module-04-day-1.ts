@@ -409,7 +409,7 @@ export const slides: Slide[] = [
   {
     id:"learning-rate-schedule",part:"class-2",layout:"sequence",eyebrow:"Class 2 · Learning-rate scheduling",
     title:"A learning-rate scheduler can make updates smaller later in training",
-    definition:"The learning rate is how far the optimizer moves a parameter on each update. A scheduler changes that step size as training progresses."
+    definition:"The learning rate is how far the optimizer moves a parameter on each update. A scheduler changes that step size as training progresses.",
     steps:[
       {label:"Start",text:"Begin with a learning rate of 0.001 so the model can make useful early progress."},
       {label:"Watch validation",text:"Measure validation loss after each epoch."},
@@ -421,7 +421,7 @@ export const slides: Slide[] = [
   {
     id:"experiment-tracking",part:"class-2",layout:"table",eyebrow:"Class 2 · Reproducible experiments",
     title:"Change one setting and record what happens",
-    definition:"An experiment log is a simple record of what you changed, what you expected to happen, and what the results showed. Keep the data split the same so comparisons are fair."
+    definition:"An experiment log is a simple record of what you changed, what you expected to happen, and what the results showed. Keep the data split the same so comparisons are fair.",
     columns:["Run","One change","What to record"],
     rows:[
       ["Baseline","No dropout; no weight decay","Train loss, validation loss and validation accuracy"],
