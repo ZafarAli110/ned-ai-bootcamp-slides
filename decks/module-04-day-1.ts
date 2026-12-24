@@ -386,6 +386,21 @@ export const slides: Slide[] = [
     rightTitle:"Overfitting",right:["Training loss keeps falling.","Validation loss stops improving or starts rising.","The model is memorizing details of the training examples that do not help on new examples."],
     takeaway:"A low training loss alone does not show that a model will work on new data.",
     notes:"Ask students to sketch both patterns before showing any real curve." },
+  { id:"underfitting-overfitting",part:"class-2",layout:"compare",eyebrow:"Class 2 · Diagnose model fit",
+    title:"Underfitting and overfitting describe two different learning problems",
+    definition:"A model should learn useful patterns from the training examples and carry those patterns over to new examples.",
+    leftTitle:"Underfitting · Not enough learning",left:[
+      "Training loss remains high: the model has not learned the training patterns well.",
+      "Validation loss is also high: performance on new examples is poor too.",
+      "Possible causes: a model that is too simple, too much regularization or too little training."
+    ],
+    rightTitle:"Overfitting · Memorizing the training set",right:[
+      "Training loss becomes low: the model fits the training examples well.",
+      "Validation loss stays high or rises: performance on new examples does not improve.",
+      "Possible causes: a model that is too complex, too little data or training for too long."
+    ],
+    takeaway:"The goal is not the lowest training loss at any cost. Look for a model that learns the training data and also performs well on validation data.",
+    notes:"Connect the two patterns to the previous learning-curve slide. Ask students which setting they would change for each problem, then measure the validation result." },
   { id:"regularize",part:"class-2",layout:"table",eyebrow:"Class 2 · Improve generalization",
     title:"Ways to help a model avoid memorizing its training examples",
     definition:"Overfitting happens when a model performs well on training examples but poorly on new ones. Regularization methods try to reduce this problem.",
