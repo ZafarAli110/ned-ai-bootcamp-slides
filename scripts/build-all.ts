@@ -67,7 +67,7 @@ export const DECKS: DeckEntry[] = [
     day: "Day 1 · Saturday",
     title: "Neural Networks, Training & CNNs",
     summary: "Classes 1 to 3: PyTorch foundations, training and generalization, CNNs, transfer learning, image preprocessing, class-wise evaluation and responsible image data.",
-    slidesCount: 53,
+    slidesCount: 54,
   },
   {
     slug: "module-04-day-2",
