@@ -269,7 +269,7 @@ export const slides: Slide[] = [
       "# Use those gradients to update the model parameters.",
       "optimizer.step()",
     ],
-    callout:"Assume model, images, labels, loss_fn and optimizer have already been created. The model makes predictions; the loss function scores them; backward() calculates gradients; and step() updates the weights and biases. This is one training update for one batch.",
+    callout:"This snippet runs one update for one batch. It assumes model is the neural network, images is a batch of input tensors, labels contains the correct class IDs, loss_fn is a classification loss such as nn.CrossEntropyLoss(), and optimizer is an object such as torch.optim.Adam(model.parameters(), lr=0.001). model(images) performs the forward pass and returns raw class scores (logits). loss_fn compares those scores with labels. zero_grad() clears gradients left from the previous batch; backward() calculates new gradients; step() changes the model parameters. Repeat these steps for every batch and epoch.",
     notes:"Read the five lines aloud. Explain that zero_grad clears gradients from the previous batch." },
   {
     id:"gradient-step",part:"class-1",layout:"sequence",eyebrow:"Class 1 · Gradient descent",
@@ -295,7 +295,7 @@ export const slides: Slide[] = [
       "    weight -= learning_rate * weight.grad",
       "print(weight.item())  # 0.8",
     ],
-    callout:"At weight 1.0, the gradient is 2.0. The update is 1.0 − (0.1 × 2.0) = 0.8.",
+    callout:"requires_grad=True tells PyTorch to track how this weight affects the loss. loss = weight ** 2 creates the toy loss L(w) = w². loss.backward() calculates the derivative, so weight.grad is 2.0 when weight is 1.0. Gradient descent subtracts learning_rate × gradient: 1.0 − (0.1 × 2.0) = 0.8. torch.no_grad() prevents this manual parameter update from being added to the gradient-tracking calculation. item() prints the single number as a regular Python value.",
     notes:"Run demo_3_scalar_gradient_step() in the Chapter 1 lesson. Ask students to predict the output before executing it." },
 
   {
@@ -478,7 +478,7 @@ export const slides: Slide[] = [
   { id:"class3",part:"class-3",layout:"section",eyebrow:"2:00 PM · Class 3",
     title:"Teach a computer to see",
     subtitle:"Move from fully connected layers to convolutional neural networks. Learn how filters detect visual patterns, how feature maps represent those patterns, and how transfer learning can reuse a pretrained image model.",
-    notes:"Connect this class to the digit classifier from Classes 1, 2 and 3. Explain why image structure matters before introducing convolution." },
+    notes:"Connect this class to the MLP digit classifier from Classes 1 and 2. Explain why image structure matters before introducing convolution." },
   { id:"cnn-motivation",part:"class-3",layout:"explain",eyebrow:"Class 3 · Why CNNs?",
     title:"Images have spatial structure",
     definition:"Nearby pixels are related: together they form edges, curves, textures and shapes. A convolutional neural network (CNN) is designed to learn from these local image patterns.",
