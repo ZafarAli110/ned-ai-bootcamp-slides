@@ -69,6 +69,22 @@ const steps: Record<Mini, [string, string]> = {
     "Find `train_save_and_audit`. Recall measures how many truly late orders we caught out of all truly late orders. If a zone had five late orders and we spotted four, what fraction did we catch?",
     "Make separate rows for North and South. In each, count actual late orders and those correctly flagged. Which zone misses a larger share?",
   ],
+  "Handwritten Digit Classifier": [
+    "Find `DigitMLP` in the linked file. A 28 by 28 grayscale digit enters as 784 pixel values and leaves as 10 raw scores. Why do we pass those raw logits directly to `CrossEntropyLoss` instead of applying softmax first?",
+    "Check the 5-line training step in `main`. What happens to the gradients if you forget `optimizer.zero_grad()` before `loss.backward()`?",
+  ],
+  "Controlled MNIST Experiments": [
+    "Find `configurations` in `main`. We run baseline, dropout_only and weight_decay_only on the exact same train/validation split. Why do we reset `torch.manual_seed(42)` before each run?",
+    "Compare training loss and validation loss across epochs. If training loss keeps dropping while validation loss starts rising, what is happening?",
+  ],
+  "CIFAR-10 Transfer Learning": [
+    "Find where `resnet18(weights=weights)` is loaded in `main`. Why do we freeze the pretrained backbone (`requires_grad = False`) before training our new 10-class `model.fc` layer?",
+    "Check `training_transform` vs `evaluation_transform`. Why do we apply `RandomHorizontalFlip` only to training images and never to validation or test images?",
+  ],
+  "Ghost-text Autocomplete": [
+    "Run `train.py` and launch `app.py` to compare Prefix lookup, N-gram counts and Tiny GRU on the same phrase. Which engine handles a prompt it has not seen verbatim?",
+    "Check how `temperature`, `top_k` and `top_p` change the next-token probabilities. Does raising temperature add new knowledge to the model or only change sampling variety?",
+  ],
 };
 export function wantsSubmission(q: string) {
   if (

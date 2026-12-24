@@ -25,6 +25,7 @@ const INCLUDE_ROOTS = [
   "week1",
   "week2",
   "week3",
+  "week4",
   "playground/ml",
   "playground/vectors",
 ];

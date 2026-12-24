@@ -128,7 +128,7 @@ test("unrelated matches and fabricated quotes confer no confidence", async () =>
   expect(
     (
       await search.retrieveAsync("how does a computer learn from its mistakes")
-    ).some((x) => x.path.includes("loss function")),
+    ).some((x) => /loss function|backpropagation|gradient/i.test(x.path)),
   ).toBe(true);
   const quote = matches[0]!.snippet.slice(0, 44).trim();
   expect(assessAnswer("Example.\nSOURCE 1: " + quote, matches)).toMatchObject({

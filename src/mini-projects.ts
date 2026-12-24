@@ -16,4 +16,8 @@ export const miniProjects = [
   ["Messy Loan Pipeline", "week3/day2/05_features_pipelines_and_tuning/03_mini_loan_pipeline.py", "loan pipeline"],
   ["Shopper Segmenter", "week3/day2/06_kmeans_clustering/02_mini_shopper_segments.py", "shopper segments"],
   ["Saved Pipeline and Fairness Audit", "week3/day2/07_inference_and_responsible_ml/03_mini_responsible_audit.py", "fairness audit"],
+  ["Handwritten Digit Classifier", "week4/day1/01_neural_networks/05_mini_digit_classifier.py", "digit classifier"],
+  ["Controlled MNIST Experiments", "week4/day1/02_training_and_generalization/07_mini_experiment.py", "mnist experiments"],
+  ["CIFAR-10 Transfer Learning", "week4/day1/03_cnns/05_mini_cifar10_transfer.py", "cifar10 transfer"],
+  ["Ghost-text Autocomplete", "week4/day2/01_transformers_and_inference/web/README.md", "ghost text"],
 ] as const;

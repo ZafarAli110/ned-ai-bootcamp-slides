@@ -618,4 +618,322 @@ export const miniEntries = [
     title: "Saved Pipeline and Fairness Audit",
     snippet: 'if __name__ == "__main__":\n    main()',
   },
+  {
+    path: "week4/day1/01_neural_networks/05_mini_digit_classifier.py#L1-L32",
+    title: "Handwritten Digit Classifier",
+    snippet:
+      '"""\nWeek 4, Chapter 1 Mini-project: Handwritten Digit Classifier\n============================================================\nPROBLEM STATEMENT:\nA postal sorting office needs a small, reproducible neural network to classify\n28x28 grayscale handwritten digits (0 to 9) and beat a simple majority-class\nbaseline.\n\nWHAT WE ARE TRYING TO ACHIEVE:\n- Build a PyTorch MLP (nn.Module) and train it with a clean train/val loop.\n- Compare against a majority-class baseline on the exact same split.\n- Plot learning curves, save the best validation checkpoint, and evaluate the\n  reserved MNIST test set once at the end.\n\nRun from the repository root (with week4/.venv active):\n  python week4/day1/01_neural_networks/05_mini_digit_classifier.py\n"""\n\nfrom pathlib import Path\nimport json\nimport random\nimport zipfile\n\nimport matplotlib.pyplot as plt\nimport numpy as np\nimport torch\nfrom torch import nn\nfrom torch.utils.data import DataLoader, TensorDataset, random_split\n\n\nHERE = Path(__file__).resolve().parent\nDATA_DIR = HERE / "data"',
+  },
+  {
+    path: "week4/day1/01_neural_networks/05_mini_digit_classifier.py#L33-L48",
+    title: "Handwritten Digit Classifier",
+    snippet:
+      'ARTIFACT_DIR = HERE / "artifacts"\n\n\n# A `class` is a blueprint for a neural network. Writing `(nn.Module)` means `DigitMLP`\n# inherits from PyTorch\'s base model class so PyTorch can track all weights, move the model\n# to CPU/GPU with `.to(device)`, and save/load weights with `.state_dict()`.\nclass DigitMLP(nn.Module):\n    """A small fully connected neural network for 28 by 28 digit images."""\n\n    # `__init__` (double underscores = "dunder" method) runs automatically when you create the\n    # model: `model = DigitMLP(...)`. `self` refers to THIS model instance storing its layers.\n    def __init__(self, hidden_size: int = 128, dropout_rate: float = 0.0):\n        # `super().__init__()` runs the parent `nn.Module` setup first (required in PyTorch\n        # before attaching layers to `self`).\n        super().__init__()\n        self.flatten = nn.Flatten()                         # Turn [1, 28, 28] image into 784 numbers',
+  },
+  {
+    path: "week4/day1/01_neural_networks/05_mini_digit_classifier.py#L49-L63",
+    title: "Handwritten Digit Classifier",
+    snippet:
+      'self.hidden = nn.Linear(28 * 28, hidden_size)       # 784 pixels -> hidden_size learned features\n        self.activation = nn.ReLU()                         # Zero out negatives so the model learns curves\n        self.dropout = nn.Dropout(dropout_rate)             # Randomly mute neurons during training only\n        self.output = nn.Linear(hidden_size, 10)            # hidden_size features -> 10 raw digit scores (logits)\n\n    # PyTorch calls `forward()` automatically whenever you run `model(images)`.\n    def forward(self, images: torch.Tensor) -> torch.Tensor:\n        """Turn a batch of images into ten raw class scores per image."""\n        values = self.flatten(images)\n        values = self.hidden(values)\n        values = self.activation(values)\n        values = self.dropout(values)\n        return self.output(values)',
+  },
+  {
+    path: "week4/day1/01_neural_networks/05_mini_digit_classifier.py#L64-L71",
+    title: "Handwritten Digit Classifier",
+    snippet:
+      'def set_seed(seed: int = 42) -> None:\n    """Make the split and model initialisation repeatable."""\n    random.seed(seed)\n    torch.manual_seed(seed)\n    if torch.cuda.is_available():\n        torch.cuda.manual_seed_all(seed)',
+  },
+  {
+    path: "week4/day1/01_neural_networks/05_mini_digit_classifier.py#L72-L92",
+    title: "Handwritten Digit Classifier",
+    snippet:
+      'def evaluate(model, data_loader, loss_function, device):\n    """Return average loss and accuracy without updating model parameters."""\n    model.eval()\n    total_loss = 0.0\n    correct = 0\n    total = 0\n\n    with torch.no_grad():\n        for images, labels in data_loader:\n            images = images.to(device)\n            labels = labels.to(device)\n            scores = model(images)\n            loss = loss_function(scores, labels)\n\n            total_loss += loss.item() * labels.size(0)\n            correct += (scores.argmax(dim=1) == labels).sum().item()\n            total += labels.size(0)\n\n    return total_loss / total, correct / total',
+  },
+  {
+    path: "week4/day1/01_neural_networks/05_mini_digit_classifier.py#L93-L112",
+    title: "Handwritten Digit Classifier",
+    snippet:
+      'def main() -> None:\n    """Train, select the best validation checkpoint and evaluate the test set."""\n    set_seed()\n    ARTIFACT_DIR.mkdir(parents=True, exist_ok=True)\n\n    # PyTorch uses a device to decide where tensors and model parameters live.\n    # CPU works everywhere; CUDA is selected automatically when available.\n    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")\n    print("Training device:", device)\n\n    # Auto-unzip the committed classroom MNIST subset (works offline on Windows, macOS, and Linux).\n    zip_path = DATA_DIR / "mnist_classroom_subset.zip"\n    npz_path = DATA_DIR / "mnist_subset.npz"\n    if not npz_path.exists():\n        with zipfile.ZipFile(zip_path, "r") as archive:\n            archive.extractall(DATA_DIR)\n\n    # Load uint8 pixel arrays and scale to float32 in [0.0, 1.0] with channel dim [N, 1, 28, 28].\n    bundle = np.load(npz_path, allow_pickle=False)\n    train_images = torch.from_numpy(bundle["train_images"]).unsqueeze(1).float() / 255.0',
+  },
+  {
+    path: "week4/day1/01_neural_networks/05_mini_digit_classifier.py#L113-L132",
+    title: "Handwritten Digit Classifier",
+    snippet:
+      'train_targets = torch.from_numpy(bundle["train_labels"]).long()\n    test_images = torch.from_numpy(bundle["test_images"]).unsqueeze(1).float() / 255.0\n    test_targets = torch.from_numpy(bundle["test_labels"]).long()\n\n    full_training_data = TensorDataset(train_images, train_targets)\n    test_data = TensorDataset(test_images, test_targets)\n\n    # Split before training (10,000 train / 2,000 validation). Validation rows never update weights.\n    validation_size = 2_000\n    training_size = len(full_training_data) - validation_size\n    training_data, validation_data = random_split(\n        full_training_data,\n        [training_size, validation_size],\n        generator=torch.Generator().manual_seed(42),\n    )\n\n    # DataLoader groups examples into batches. Shuffle training rows each epoch;\n    # keep validation and test order stable so repeated checks are comparable.\n    train_loader = DataLoader(training_data, batch_size=128, shuffle=True)\n    validation_loader = DataLoader(validation_data, batch_size=512)',
+  },
+  {
+    path: "week4/day1/01_neural_networks/05_mini_digit_classifier.py#L133-L153",
+    title: "Handwritten Digit Classifier",
+    snippet:
+      'test_loader = DataLoader(test_data, batch_size=512)\n\n    # A majority-class baseline is deliberately simple. It predicts the most\n    # common training label for every image, without looking at pixel values.\n    training_labels = train_targets[training_data.indices]\n    label_counts = torch.bincount(training_labels, minlength=10)\n    majority_label = int(label_counts.argmax())\n    validation_labels = train_targets[validation_data.indices]\n    baseline_accuracy = (validation_labels == majority_label).float().mean().item()\n    print(f"Validation majority baseline: {baseline_accuracy:.2%}")\n\n    model = DigitMLP(hidden_size=128, dropout_rate=0.1).to(device)\n    loss_function = nn.CrossEntropyLoss()\n    optimizer = torch.optim.AdamW(model.parameters(), lr=0.001, weight_decay=0.0001)\n    scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(\n        optimizer, mode="min", factor=0.5, patience=1\n    )\n\n    training_losses = []\n    validation_losses = []\n    best_validation_accuracy = 0.0',
+  },
+  {
+    path: "week4/day1/01_neural_networks/05_mini_digit_classifier.py#L154-L181",
+    title: "Handwritten Digit Classifier",
+    snippet:
+      'best_checkpoint = ARTIFACT_DIR / "mnist_mlp_best.pt"\n    patience = 2\n    epochs_without_improvement = 0\n\n    for epoch in range(5):\n        model.train()\n        total_training_loss = 0.0\n        total_training_rows = 0\n\n        for images, labels in train_loader:\n            images = images.to(device)\n            labels = labels.to(device)\n\n            # Forward pass: the model produces ten scores for each image.\n            scores = model(images)\n            loss = loss_function(scores, labels)\n\n            # Backpropagation calculates gradients. The optimizer uses them\n            # to update the model\'s weights and biases.\n            optimizer.zero_grad()\n            loss.backward()\n            optimizer.step()\n\n            total_training_loss += loss.item() * labels.size(0)\n            total_training_rows += labels.size(0)\n\n        average_training_loss = total_training_loss / total_training_rows\n        validation_loss, validation_accuracy = evaluate(',
+  },
+  {
+    path: "week4/day1/01_neural_networks/05_mini_digit_classifier.py#L182-L205",
+    title: "Handwritten Digit Classifier",
+    snippet:
+      'model, validation_loader, loss_function, device\n        )\n        scheduler.step(validation_loss)\n\n        training_losses.append(average_training_loss)\n        validation_losses.append(validation_loss)\n        current_lr = optimizer.param_groups[0]["lr"]\n        print(\n            f"epoch {epoch + 1}: train_loss={average_training_loss:.4f}, "\n            f"validation_loss={validation_loss:.4f}, "\n            f"validation_accuracy={validation_accuracy:.2%}, lr={current_lr:.5f}"\n        )\n\n        # Keep the checkpoint with the best validation accuracy, not simply\n        # the weights from the last epoch.\n        if validation_accuracy > best_validation_accuracy:\n            best_validation_accuracy = validation_accuracy\n            epochs_without_improvement = 0\n            torch.save(\n                {\n                    "state_dict": model.state_dict(),\n                    "hidden_size": 128,\n                    "dropout_rate": 0.1,\n                    "class_names": list(range(10)),',
+  },
+  {
+    path: "week4/day1/01_neural_networks/05_mini_digit_classifier.py#L206-L232",
+    title: "Handwritten Digit Classifier",
+    snippet:
+      '"seed": 42,\n                },\n                best_checkpoint,\n            )\n        else:\n            epochs_without_improvement += 1\n\n        if epochs_without_improvement >= patience:\n            print("Early stopping: validation accuracy did not improve.")\n            break\n\n    # Save the curve so students can compare the two lines after training.\n    plt.figure(figsize=(7, 4))\n    plt.plot(training_losses, label="Training loss")\n    plt.plot(validation_losses, label="Validation loss")\n    plt.xlabel("Epoch")\n    plt.ylabel("Cross-entropy loss")\n    plt.title("MNIST MLP learning curve")\n    plt.legend()\n    plt.tight_layout()\n    curve_path = ARTIFACT_DIR / "learning_curve.png"\n    plt.savefig(curve_path)\n    plt.close()\n\n    # Test rows are opened once, after the validation checkpoint is selected.\n    checkpoint = torch.load(best_checkpoint, map_location=device, weights_only=True)\n    model.load_state_dict(checkpoint["state_dict"])',
+  },
+  {
+    path: "week4/day1/01_neural_networks/05_mini_digit_classifier.py#L233-L256",
+    title: "Handwritten Digit Classifier",
+    snippet:
+      'test_loss, test_accuracy = evaluate(model, test_loader, loss_function, device)\n    test_baseline = (test_targets == majority_label).float().mean().item()\n\n    print(f"Test majority baseline: {test_baseline:.2%}")\n    print(f"Test model accuracy: {test_accuracy:.2%}")\n    print(f"Test model loss: {test_loss:.4f}")\n    print("Saved checkpoint:", best_checkpoint)\n    print("Saved learning curve:", curve_path)\n\n    configuration = {\n        "seed": 42,\n        "device": str(device),\n        "epochs_completed": len(training_losses),\n        "best_validation_accuracy": best_validation_accuracy,\n        "test_accuracy": test_accuracy,\n        "test_loss": test_loss,\n        "majority_baseline_test_accuracy": test_baseline,\n    }\n    (ARTIFACT_DIR / "run_config.json").write_text(\n        json.dumps(configuration, indent=2), encoding="utf-8"\n    )\n\n\nmain()',
+  },
+  {
+    path: "week4/day1/02_training_and_generalization/07_mini_experiment.py#L1-L27",
+    title: "Controlled MNIST Experiments",
+    snippet:
+      '"""\nWeek 4, Chapter 2 Mini-project: Controlled MNIST Experiments\n============================================================\nPROBLEM STATEMENT:\nOn a small 10,000-image training set, a plain neural network quickly memorizes\ntraining examples while validation loss stalls. We need controlled, single-change\nexperiments to measure whether dropout or weight decay genuinely improves\ngeneralization.\n\nWHAT WE ARE TRYING TO ACHIEVE:\n- Compare baseline, dropout_only, and weight_decay_only on the exact same\n  training and validation rows with the same random seed.\n- Track train/val curves, apply LR scheduling and early stopping, and save the\n  winning validation checkpoint without touching the reserved test set.\n\nRun from the repository root (with week4/.venv active):\n  python week4/day1/02_training_and_generalization/07_mini_experiment.py\n"""\nfrom pathlib import Path\nimport csv\nimport random\nimport zipfile\n\nimport matplotlib.pyplot as plt\nimport numpy as np\nimport torch\nfrom torch import nn',
+  },
+  {
+    path: "week4/day1/02_training_and_generalization/07_mini_experiment.py#L28-L47",
+    title: "Controlled MNIST Experiments",
+    snippet:
+      'from torch.utils.data import DataLoader, TensorDataset, random_split\n\nHERE = Path(__file__).resolve().parent\nARTIFACTS = HERE / "artifacts"\n\n\n# Inheriting from `nn.Module` lets PyTorch automatically track every layer\'s learned weights\n# when we pass `model.parameters()` to an optimizer or call `model.state_dict()`.\nclass ExperimentMLP(nn.Module):\n    """A small classifier with optional dropout between hidden layers."""\n\n    # `__init__` is Python\'s constructor ("dunder" method with `__` on both sides).\n    # It runs once when we call `ExperimentMLP(dropout_rate)`. `self` is this model object.\n    def __init__(self, dropout_rate: float):\n        # Always call `super().__init__()` first so PyTorch initializes the parent `nn.Module`.\n        super().__init__()\n        # Flatten turns each [1, 28, 28] grayscale image into a 784-number row.\n        self.flatten = nn.Flatten()\n        # Sequential runs each layer in order: Linear -> ReLU -> Dropout -> Linear.\n        self.layers = nn.Sequential(',
+  },
+  {
+    path: "week4/day1/02_training_and_generalization/07_mini_experiment.py#L48-L59",
+    title: "Controlled MNIST Experiments",
+    snippet:
+      'nn.Linear(784, 128),        # 784 pixels in -> 128 hidden features out\n            nn.ReLU(),                  # Zero out negative numbers so the model can learn curves\n            nn.Dropout(dropout_rate),   # Randomly mute neurons during training to reduce overfitting\n            nn.Linear(128, 10),         # 128 hidden features -> 10 raw digit scores (logits)\n        )\n\n    # PyTorch calls `forward()` automatically when we run `model(images)`.\n    def forward(self, images):\n        """Return ten class scores for each image."""\n        return self.layers(self.flatten(images))',
+  },
+  {
+    path: "week4/day1/02_training_and_generalization/07_mini_experiment.py#L60-L79",
+    title: "Controlled MNIST Experiments",
+    snippet:
+      'def evaluate(model, loader, loss_function, device):\n    """Measure loss and accuracy without changing the model."""\n    # eval() turns off dropout so every neuron contributes during validation.\n    model.eval()\n    loss_total = 0.0\n    correct = 0\n    row_count = 0\n    # no_grad() skips gradient tracking: faster and uses less memory at validation time.\n    with torch.no_grad():\n        for images, labels in loader:\n            images = images.to(device)\n            labels = labels.to(device)\n            # Forward pass: images [B, 1, 28, 28] -> raw class scores [B, 10].\n            scores = model(images)\n            loss = loss_function(scores, labels)\n            # Multiply batch average loss by batch size so every row is weighted equally.\n            loss_total += loss.item() * labels.size(0)\n            # argmax(1) picks the digit index (0..9) with the highest score for each image.\n            correct += (scores.argmax(1) == labels).sum().item()\n            row_count += labels.size(0)',
+  },
+  {
+    path: "week4/day1/02_training_and_generalization/07_mini_experiment.py#L80-L99",
+    title: "Controlled MNIST Experiments",
+    snippet:
+      'return loss_total / row_count, correct / row_count\n\n\ndef train_one_configuration(name, dropout_rate, weight_decay,\n                            train_loader, validation_loader, device):\n    """Train one configuration and keep its best validation checkpoint."""\n    # Reset the random seed before every run so all configurations start from identical weights.\n    torch.manual_seed(42)\n    model = ExperimentMLP(dropout_rate).to(device)\n    # CrossEntropyLoss compares raw scores (logits) against true integer class labels (0..9).\n    loss_function = nn.CrossEntropyLoss()\n    # AdamW updates weights using gradients and gently shrinks large weights via weight_decay.\n    optimizer = torch.optim.AdamW(\n        model.parameters(), lr=0.001, weight_decay=weight_decay\n    )\n    # ReduceLROnPlateau halves the learning rate if validation loss stops falling.\n    scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(\n        optimizer, mode="min", factor=0.5, patience=1\n    )\n    training_history = []',
+  },
+  {
+    path: "week4/day1/02_training_and_generalization/07_mini_experiment.py#L100-L123",
+    title: "Controlled MNIST Experiments",
+    snippet:
+      "training_accuracy_history = []\n    validation_history = []\n    best_accuracy = 0.0\n    best_state = None\n    patience_count = 0\n\n    for epoch in range(4):\n        # train() re-enables dropout for the training pass.\n        model.train()\n        total_loss = 0.0\n        total_correct = 0\n        total_rows = 0\n        for images, labels in train_loader:\n            images = images.to(device)\n            labels = labels.to(device)\n            # 1. Clear old gradients from the previous batch (PyTorch accumulates by default).\n            optimizer.zero_grad()\n            # 2. Forward pass: compute predicted scores for this batch.\n            scores = model(images)\n            # 3. Compute how wrong the predictions are.\n            loss = loss_function(scores, labels)\n            total_correct += (scores.argmax(dim=1) == labels).sum().item()\n            # 4. Backward pass: compute gradients for every weight and bias.\n            loss.backward()",
+  },
+  {
+    path: "week4/day1/02_training_and_generalization/07_mini_experiment.py#L124-L145",
+    title: "Controlled MNIST Experiments",
+    snippet:
+      '# 5. Optimizer step: nudge weights in the direction that lowers loss.\n            optimizer.step()\n            total_loss += loss.item() * labels.size(0)\n            total_rows += labels.size(0)\n\n        train_loss = total_loss / total_rows\n        train_accuracy = total_correct / total_rows\n        validation_loss, validation_accuracy = evaluate(\n            model, validation_loader, loss_function, device\n        )\n        # Tell the learning-rate scheduler the latest validation loss.\n        scheduler.step(validation_loss)\n        training_history.append(train_loss)\n        training_accuracy_history.append(train_accuracy)\n        validation_history.append(validation_loss)\n        print(\n            f"{name} epoch {epoch + 1}: "\n            f"train_loss={train_loss:.4f}, train_accuracy={train_accuracy:.2%}, "\n            f"validation_loss={validation_loss:.4f}, "\n            f"validation_accuracy={validation_accuracy:.2%}"\n        )',
+  },
+  {
+    path: "week4/day1/02_training_and_generalization/07_mini_experiment.py#L146-L173",
+    title: "Controlled MNIST Experiments",
+    snippet:
+      '# Save a CPU copy of the weights whenever validation accuracy reaches a new high.\n        if validation_accuracy > best_accuracy:\n            best_accuracy = validation_accuracy\n            best_state = {\n                key: value.detach().cpu().clone()\n                for key, value in model.state_dict().items()\n            }\n            patience_count = 0\n        else:\n            patience_count += 1\n\n        # Early stopping: stop training if validation accuracy did not improve for 2 epochs.\n        if patience_count >= 2:\n            print(name, "early stopping")\n            break\n\n    return {\n        "name": name,\n        "dropout": dropout_rate,\n        "weight_decay": weight_decay,\n        "best_validation_accuracy": best_accuracy,\n        "training_history": training_history,\n        "training_accuracy_history": training_accuracy_history,\n        "validation_history": validation_history,\n        "best_state": best_state,\n    }',
+  },
+  {
+    path: "week4/day1/02_training_and_generalization/07_mini_experiment.py#L174-L194",
+    title: "Controlled MNIST Experiments",
+    snippet:
+      'def main() -> None:\n    """Run a baseline and two controlled regularization experiments."""\n    random.seed(42)\n    torch.manual_seed(42)\n    ARTIFACTS.mkdir(parents=True, exist_ok=True)\n    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")\n    print("device:", device)\n\n    # Auto-unzip the committed classroom MNIST subset (works offline on Windows, macOS, and Linux).\n    data_dir = HERE / "data"\n    zip_path = data_dir / "mnist_classroom_subset.zip"\n    npz_path = data_dir / "mnist_subset.npz"\n    if not npz_path.exists():\n        with zipfile.ZipFile(zip_path, "r") as archive:\n            archive.extractall(data_dir)\n\n    # Load 12,000 digit images scaled to float32 [0.0, 1.0] and use the exact same 10k/2k split.\n    bundle = np.load(npz_path, allow_pickle=False)\n    all_images = torch.from_numpy(bundle["train_images"]).unsqueeze(1).float() / 255.0\n    all_targets = torch.from_numpy(bundle["train_labels"]).long()\n    small_dataset = TensorDataset(all_images, all_targets)',
+  },
+  {
+    path: "week4/day1/02_training_and_generalization/07_mini_experiment.py#L195-L218",
+    title: "Controlled MNIST Experiments",
+    snippet:
+      'train_data, validation_data = random_split(\n        small_dataset, [10_000, 2_000],\n        generator=torch.Generator().manual_seed(42)\n    )\n    train_loader = DataLoader(train_data, batch_size=128, shuffle=True)\n    validation_loader = DataLoader(validation_data, batch_size=256)\n\n    # Compute the majority-class baseline from training labels only.\n    training_labels = all_targets[train_data.indices]\n    validation_labels = all_targets[validation_data.indices]\n    majority_label = int(torch.bincount(training_labels).argmax())\n    majority_baseline_accuracy = (\n        validation_labels == majority_label\n    ).float().mean().item()\n    print(f"Validation majority baseline: {majority_baseline_accuracy:.2%}")\n\n    configurations = [\n        ("baseline", 0.0, 0.0),\n        ("dropout_only", 0.2, 0.0),\n        ("weight_decay_only", 0.0, 0.0001),\n    ]\n    results = []\n    for name, dropout_rate, weight_decay in configurations:\n        result = train_one_configuration(',
+  },
+  {
+    path: "week4/day1/02_training_and_generalization/07_mini_experiment.py#L219-L242",
+    title: "Controlled MNIST Experiments",
+    snippet:
+      'name, dropout_rate, weight_decay,\n            train_loader, validation_loader, device\n        )\n        results.append(result)\n\n    table_path = ARTIFACTS / "experiment_results.csv"\n    with table_path.open("w", newline="", encoding="utf-8") as csv_file:\n        writer = csv.DictWriter(\n            csv_file,\n            fieldnames=["name", "dropout", "weight_decay", "best_validation_accuracy", "majority_baseline_accuracy"]\n        )\n        writer.writeheader()\n        for result in results:\n            writer.writerow({\n                "name": result["name"],\n                "dropout": result["dropout"],\n                "weight_decay": result["weight_decay"],\n                "best_validation_accuracy": result["best_validation_accuracy"],\n                "majority_baseline_accuracy": majority_baseline_accuracy,\n            })\n\n    figure, axes = plt.subplots(1, 3, figsize=(12, 4))\n    for axis, result in zip(axes, results):\n        axis.plot(result["training_history"], label="Training")',
+  },
+  {
+    path: "week4/day1/02_training_and_generalization/07_mini_experiment.py#L243-L270",
+    title: "Controlled MNIST Experiments",
+    snippet:
+      'axis.plot(result["validation_history"], label="Validation")\n        axis.set_title(result["name"])\n        axis.set_xlabel("Epoch")\n        axis.set_ylabel("Loss")\n        axis.legend()\n    figure.tight_layout()\n    figure.savefig(ARTIFACTS / "experiment_curves.png")\n    plt.close(figure)\n\n    # Choose a configuration by validation accuracy, not by test results.\n    best_result = max(results, key=lambda item: item["best_validation_accuracy"])\n    torch.save(\n        {\n            "state_dict": best_result["best_state"],\n            "configuration": {\n                "name": best_result["name"],\n                "dropout": best_result["dropout"],\n                "weight_decay": best_result["weight_decay"],\n            },\n        },\n        ARTIFACTS / "best_experiment.pt",\n    )\n    for result in results:\n        print(\n            result["name"],\n            f"best validation accuracy={result[\'best_validation_accuracy\']:.2%}"\n        )\n    print("Selected checkpoint:", best_result["name"])',
+  },
+  {
+    path: "week4/day1/02_training_and_generalization/07_mini_experiment.py#L271-L275",
+    title: "Controlled MNIST Experiments",
+    snippet:
+      'print("Saved results:", table_path)\n    print("Saved curves:", ARTIFACTS / "experiment_curves.png")\n\n\nmain()',
+  },
+  {
+    path: "week4/day1/03_cnns/05_mini_cifar10_transfer.py#L1-L18",
+    title: "CIFAR-10 Transfer Learning",
+    snippet:
+      '"""\nWeek 4, Chapter 3 Mini-project: CIFAR-10 Transfer Learning\n=========================================================\nWHAT IS CIFAR-10?\nCIFAR-10 (Canadian Institute For Advanced Research, 10 classes) is a classic\ncomputer-vision dataset of 60,000 tiny 32x32 RGB color photos across 10 everyday\nobject categories: airplane, automobile, bird, cat, deer, dog, frog, horse,\nship, and truck.\n- Because 32x32 photos have 3 color channels (Red, Green, Blue) and real-world\n  backgrounds, they are much harder than 28x28 grayscale MNIST digits.\n- In class we use a balanced offline classroom subset (120 train/val + 30 test\n  images per class = 1,500 images total) so it runs offline in seconds on CPU.\n- Pretrained ResNet18 expects 224x224 RGB images, so our transforms resize each\n  32x32 CIFAR-10 photo up to 224x224 before feeding it to the network.\n\nPROBLEM STATEMENT:\nA logistics warehouse wants to classify photos into 10 object categories\n(CIFAR-10) using a small labeled subset and a CPU laptop, where training a',
+  },
+  {
+    path: "week4/day1/03_cnns/05_mini_cifar10_transfer.py#L19-L49",
+    title: "CIFAR-10 Transfer Learning",
+    snippet:
+      'deep CNN from scratch would overfit and take hours.\n\nWHAT WE ARE TRYING TO ACHIEVE:\n- Freeze a pretrained ResNet18 backbone and train a new 10-class linear head\n  (with optional --fine-tune to unfreeze layer4).\n- Compare against a majority-class baseline, inspect class-wise metrics and a\n  confusion matrix, and save the best validation checkpoint for Class 5.\n\nRun from the repository root (with week4/.venv active):\n  python week4/day1/03_cnns/05_mini_cifar10_transfer.py\n  python week4/day1/03_cnns/05_mini_cifar10_transfer.py --fine-tune\n"""\n\nfrom pathlib import Path\nimport argparse\nimport csv\nimport random\nimport zipfile\n\nimport matplotlib.pyplot as plt\nimport numpy as np\nfrom PIL import Image\nimport torch\nfrom torch import nn\nfrom torch.utils.data import DataLoader, Dataset, Subset\nfrom torchvision import transforms\nfrom torchvision.models import ResNet18_Weights, resnet18\nfrom sklearn.metrics import classification_report, confusion_matrix, ConfusionMatrixDisplay\n\n\nHERE = Path(__file__).resolve().parent',
+  },
+  {
+    path: "week4/day1/03_cnns/05_mini_cifar10_transfer.py#L50-L68",
+    title: "CIFAR-10 Transfer Learning",
+    snippet:
+      'DATA_DIR = HERE / "data"\nARTIFACTS = HERE / "artifacts"\nCLASS_NAMES = [\n    "airplane", "automobile", "bird", "cat", "deer",\n    "dog", "frog", "horse", "ship", "truck",\n]\n\n\n# A `class` is a blueprint for creating custom objects that bundle data and functions together.\n# Writing `(Dataset)` means our class inherits from PyTorch\'s `Dataset` base class so that\n# `DataLoader` knows how to batch, shuffle, and iterate over our images automatically.\nclass ArrayImageDataset(Dataset):\n    """Wrap NumPy RGB image arrays so torchvision PIL transforms work identically offline."""\n\n    # Methods with double underscores (`__name__`, called "dunder" methods) are special hooks\n    # that Python and PyTorch call automatically behind the scenes.\n    # - `__init__` runs automatically once when you create a new object: ArrayImageDataset(...).\n    # - `self` refers to THIS specific object being created so it can store its own data.\n    def __init__(self, images: np.ndarray, targets: list[int], transform):',
+  },
+  {
+    path: "week4/day1/03_cnns/05_mini_cifar10_transfer.py#L69-L85",
+    title: "CIFAR-10 Transfer Learning",
+    snippet:
+      "# Store the inputs on `self` (as attributes) so other methods can access them later.\n        self.images = images\n        self.targets = targets\n        self.transform = transform\n\n    # `__len__` is another Python dunder hook: Python calls it automatically when someone runs\n    # `len(dataset)` or when PyTorch's `DataLoader` asks how many total examples exist.\n    def __len__(self) -> int:\n        return len(self.targets)\n\n    # `__getitem__` is Python's indexing hook: Python calls it automatically when someone runs\n    # `dataset[index]` or when `DataLoader` fetches one image+label pair to build a batch.\n    def __getitem__(self, index: int):\n        # Convert the raw NumPy pixel array into a PIL Image so torchvision transforms work.\n        image = Image.fromarray(self.images[index])\n        # Apply the image preprocessing transform (resize, tensor conversion, normalization)\n        # and return both the transformed image tensor and its integer class label.",
+  },
+  {
+    path: "week4/day1/03_cnns/05_mini_cifar10_transfer.py#L86-L107",
+    title: "CIFAR-10 Transfer Learning",
+    snippet:
+      'return self.transform(image), self.targets[index]\n\n\ndef load_offline_cifar10():\n    """Auto-unzip the committed classroom CIFAR-10 subset (Windows, macOS, Linux safe)."""\n    zip_path = DATA_DIR / "cifar10_classroom_subset.zip"\n    npz_path = DATA_DIR / "cifar10_subset.npz"\n    # Only unzip the first time; skip if the extracted .npz file already exists.\n    if not npz_path.exists():\n        with zipfile.ZipFile(zip_path, "r") as archive:\n            archive.extractall(DATA_DIR)\n    # np.load reads the compressed NumPy bundle (containing 4 arrays: train/test images & labels).\n    bundle = np.load(npz_path, allow_pickle=False)\n    # .tolist() converts NumPy integer arrays into plain Python lists of ints (0..9).\n    return (\n        bundle["train_images"],\n        bundle["train_labels"].tolist(),\n        bundle["test_images"],\n        bundle["test_labels"].tolist(),\n    )',
+  },
+  {
+    path: "week4/day1/03_cnns/05_mini_cifar10_transfer.py#L108-L122",
+    title: "CIFAR-10 Transfer Learning",
+    snippet:
+      'def choose_balanced_indices(labels, per_class, seed):\n    """Choose the exact same number of row indices from every class (0..9)."""\n    # Create a dedicated random generator with a fixed seed so every run picks the same rows.\n    random_generator = random.Random(seed)\n    selected = []\n    # Loop over all 10 class IDs (0 = airplane, 1 = automobile, ..., 9 = truck).\n    for class_id in range(len(CLASS_NAMES)):\n        # List comprehension: find every row position (`index`) whose label matches `class_id`.\n        # `enumerate(labels)` yields pairs of (position, label), e.g. (0, 3), (1, 0), (2, 3)...\n        class_indices = [\n            index for index, label in enumerate(labels) if label == class_id\n        ]\n        # `random_generator.sample(list, k)` picks `k` unique items at random without repeats.\n        # `list.extend(items)` adds each item individually into `selected` (making one flat list).\n        # Note: `.append(items)` would put a list inside a list; `.extend()` merges them flat!',
+  },
+  {
+    path: "week4/day1/03_cnns/05_mini_cifar10_transfer.py#L123-L141",
+    title: "CIFAR-10 Transfer Learning",
+    snippet:
+      'selected.extend(random_generator.sample(class_indices, per_class))\n    # Mix the selected indices so classes are not grouped in order (0,0,0..., 1,1,1...).\n    random_generator.shuffle(selected)\n    return selected\n\n\ndef evaluate(model, loader, device):\n    """Run predictions on validation or test data without updating any model weights."""\n    # Switch model to evaluation mode: turns OFF dropout and freezes BatchNorm running stats.\n    model.eval()\n    actual_labels = []\n    predicted_labels = []\n    # `torch.no_grad()` disables gradient tracking (faster and uses much less memory).\n    with torch.no_grad():\n        for images, labels in loader:\n            # Move images to CPU/GPU and run the forward pass -> raw class scores [batch, 10].\n            scores = model(images.to(device))\n            # `argmax(dim=1)` picks the column (0..9) with the highest score for each image.\n            # `.cpu()` moves the tensor back to CPU so we can convert it to a Python list.',
+  },
+  {
+    path: "week4/day1/03_cnns/05_mini_cifar10_transfer.py#L142-L154",
+    title: "CIFAR-10 Transfer Learning",
+    snippet:
+      "predictions = scores.argmax(dim=1).cpu()\n            # `.extend(list)` appends every item from this batch into our flat result lists.\n            actual_labels.extend(labels.tolist())\n            predicted_labels.extend(predictions.tolist())\n    # `zip(a, b)` pairs up each true label with its matching predicted label.\n    # In Python, `True` counts as 1 and `False` counts as 0, so `sum(...)` counts correct rows.\n    correct = sum(\n        actual == predicted\n        for actual, predicted in zip(actual_labels, predicted_labels)\n    )\n    return actual_labels, predicted_labels, correct / len(actual_labels)",
+  },
+  {
+    path: "week4/day1/03_cnns/05_mini_cifar10_transfer.py#L155-L170",
+    title: "CIFAR-10 Transfer Learning",
+    snippet:
+      'def main():\n    """Train a pretrained vision model and inspect class-wise errors."""\n    # `argparse` reads optional flags passed in the terminal, e.g. `--per-class 10 --fine-tune`.\n    parser = argparse.ArgumentParser()\n    parser.add_argument("--per-class", type=int, default=30)   # Base unit of images per class\n    parser.add_argument("--epochs", type=int, default=2)       # Number of passes over training data\n    # `action="store_true"` means this flag is False by default, and True when `--fine-tune` is passed.\n    parser.add_argument("--fine-tune", action="store_true")\n    args = parser.parse_args()\n\n    # Fix random seeds so shuffling and initial head weights are repeatable across runs.\n    random.seed(42)\n    torch.manual_seed(42)\n    # Create the `artifacts/` folder if it does not exist yet (`exist_ok=True` avoids errors if it does).\n    ARTIFACTS.mkdir(parents=True, exist_ok=True)\n    # Use an NVIDIA GPU (`cuda`) if available; otherwise run on CPU.',
+  },
+  {
+    path: "week4/day1/03_cnns/05_mini_cifar10_transfer.py#L171-L187",
+    title: "CIFAR-10 Transfer Learning",
+    snippet:
+      'device = torch.device("cuda" if torch.cuda.is_available() else "cpu")\n    print("device:", device)\n\n    # Loading ResNet18\'s pretrained weights also gives us the exact preprocessing (resize + normalize)\n    # that ResNet18 was originally trained on (ImageNet mean and standard deviation per RGB channel).\n    weights = ResNet18_Weights.DEFAULT\n    preprocessing = weights.transforms()\n    mean = preprocessing.mean\n    standard_deviation = preprocessing.std\n\n    # `transforms.Compose([...])` chains image steps in order (like a factory assembly line).\n    # Training images get light random augmentation so the model sees slightly different views\n    # each epoch and is less likely to memorize the exact training photos:\n    training_transform = transforms.Compose([\n        # 1. Scale the tiny 32x32 CIFAR-10 photo up so its shorter side is 256 pixels.\n        transforms.Resize(256),\n        # 2. Cut out a random slightly zoomed/shifted 224x224 square (ResNet18 expects 224x224).',
+  },
+  {
+    path: "week4/day1/03_cnns/05_mini_cifar10_transfer.py#L188-L200",
+    title: "CIFAR-10 Transfer Learning",
+    snippet:
+      "#    Cropping from 256 down to 224 gives small position/zoom variety every epoch.\n        transforms.RandomResizedCrop(224),\n        # 3. Randomly mirror the image left-to-right (50% chance). A flipped car or bird is\n        #    still a car or bird, so the label stays valid while doubling visual variety.\n        transforms.RandomHorizontalFlip(),\n        # 4. Convert the PIL image (height x width x 3, integers 0..255) into a PyTorch float\n        #    tensor with shape [3, 224, 224] and pixel values scaled to 0.0..1.0.\n        transforms.ToTensor(),\n        # 5. Standardize each RGB channel using `(pixel - mean) / std` with ImageNet's mean and\n        #    standard deviation so pretrained ResNet18 receives the exact number scale it expects.\n        transforms.Normalize(mean, standard_deviation),\n    ])\n    # Validation and test images use ResNet18's official clean transform (deterministic resize to 256,",
+  },
+  {
+    path: "week4/day1/03_cnns/05_mini_cifar10_transfer.py#L201-L215",
+    title: "CIFAR-10 Transfer Learning",
+    snippet:
+      "# center crop to 224x224, ToTensor, and Normalize, with NO random flipping or random cropping).\n    evaluation_transform = weights.transforms()\n\n    # Load the committed offline CIFAR-10 classroom subset (120 train/val + 30 test per class).\n    # Unpack the 4 returned values into 4 separate variables.\n    train_imgs, train_lbls, test_imgs, test_lbls = load_offline_cifar10()\n\n    # Wrap the raw arrays in our `ArrayImageDataset` class so transforms run automatically on each image.\n    # Notice we wrap `train_imgs` TWICE with different transforms:\n    # - `training_dataset` applies random augmentation (used for training rows only).\n    # - `evaluation_training_dataset` applies clean transforms (used for validation rows only).\n    training_dataset = ArrayImageDataset(train_imgs, train_lbls, training_transform)\n    evaluation_training_dataset = ArrayImageDataset(train_imgs, train_lbls, evaluation_transform)\n    test_dataset = ArrayImageDataset(test_imgs, test_lbls, evaluation_transform)",
+  },
+  {
+    path: "week4/day1/03_cnns/05_mini_cifar10_transfer.py#L216-L232",
+    title: "CIFAR-10 Transfer Learning",
+    snippet:
+      "# Pick a balanced pool of row numbers from the training data: `per_class * 4` images per class.\n    # Example (default per_class=30): 30 * 4 = 120 images per class (1,200 total across 10 classes).\n    # We will split those 4 parts into 3 parts for training (90/class) and 1 part for validation (30/class).\n    all_training_indices = choose_balanced_indices(\n        training_dataset.targets, args.per_class * 4, seed=42\n    )\n    train_indices = []\n    validation_indices = []\n    # Split each class separately (stratified split) so both train and validation stay perfectly balanced.\n    for class_id in range(10):\n        # Collect only the row indices belonging to this `class_id`.\n        class_indices = [\n            index for index in all_training_indices\n            if training_dataset.targets[index] == class_id\n        ]\n        # List slicing:\n        # - `[: args.per_class * 3]` takes the first 3/4 of this class's rows for training.",
+  },
+  {
+    path: "week4/day1/03_cnns/05_mini_cifar10_transfer.py#L233-L249",
+    title: "CIFAR-10 Transfer Learning",
+    snippet:
+      "# - `[args.per_class * 3 :]` takes the remaining 1/4 of this class's rows for validation.\n        # `.extend(...)` adds every index from the slice directly into the flat list.\n        train_indices.extend(class_indices[: args.per_class * 3])\n        validation_indices.extend(class_indices[args.per_class * 3 :])\n\n    # Pick a balanced set of held-out test row indices (default: 30 images per class = 300 total).\n    test_indices = choose_balanced_indices(\n        test_dataset.targets, args.per_class, seed=99\n    )\n\n    # `Subset(dataset, indices)` creates a lightweight view containing ONLY the chosen row numbers,\n    # without copying image arrays in memory.\n    train_subset = Subset(training_dataset, train_indices)\n    validation_subset = Subset(evaluation_training_dataset, validation_indices)\n    test_subset = Subset(test_dataset, test_indices)\n\n    # `DataLoader` groups individual images into mini-batches (16 for training, 32 for eval).",
+  },
+  {
+    path: "week4/day1/03_cnns/05_mini_cifar10_transfer.py#L250-L266",
+    title: "CIFAR-10 Transfer Learning",
+    snippet:
+      '# `shuffle=True` randomizes training batch order every epoch; eval loaders stay in fixed order.\n    train_loader = DataLoader(train_subset, batch_size=16, shuffle=True)\n    validation_loader = DataLoader(validation_subset, batch_size=32)\n    test_loader = DataLoader(test_subset, batch_size=32)\n\n    # Because each of the 10 classes has the exact same number of examples, a dumb baseline\n    # that always guesses one class gets 1 / 10 = 10% accuracy.\n    baseline_accuracy = 1.0 / len(CLASS_NAMES)\n    print(f"Balanced majority baseline: {baseline_accuracy:.2%}")\n\n    # Load pretrained ResNet18 (already trained on 1.2M ImageNet photos to detect edges, shapes, textures).\n    model = resnet18(weights=weights)\n    # "Freeze" every pretrained weight by setting `requires_grad = False` so backpropagation\n    # skips them and we don\'t destroy the pretrained visual features.\n    for parameter in model.parameters():\n        parameter.requires_grad = False',
+  },
+  {
+    path: "week4/day1/03_cnns/05_mini_cifar10_transfer.py#L267-L285",
+    title: "CIFAR-10 Transfer Learning",
+    snippet:
+      "# Replace the final fully-connected (`fc`) layer (originally 1,000 ImageNet classes)\n    # with a brand-new linear layer for our 10 CIFAR-10 classes.\n    # New layers have `requires_grad = True` by default, so this head WILL be trained.\n    model.fc = nn.Linear(model.fc.in_features, len(CLASS_NAMES))\n\n    # Optional `--fine-tune` mode also unfreezes ResNet18's last convolutional block (`layer4`)\n    # so high-level visual features can adapt slightly to CIFAR-10.\n    if args.fine_tune:\n        for parameter in model.layer4.parameters():\n            parameter.requires_grad = True\n\n    # Move the model onto CPU or GPU (`device`).\n    model = model.to(device)\n    # Collect ONLY the unfrozen parameters (`requires_grad == True`) to pass to the optimizer.\n    trainable_parameters = [\n        parameter for parameter in model.parameters()\n        if parameter.requires_grad\n    ]\n    # AdamW is our optimizer: it uses gradients to update only `trainable_parameters`.",
+  },
+  {
+    path: "week4/day1/03_cnns/05_mini_cifar10_transfer.py#L286-L308",
+    title: "CIFAR-10 Transfer Learning",
+    snippet:
+      'optimizer = torch.optim.AdamW(trainable_parameters, lr=0.0005)\n    # CrossEntropyLoss compares raw class scores (logits) against true integer labels (0..9).\n    loss_function = nn.CrossEntropyLoss()\n\n    best_validation_accuracy = 0.0\n    best_checkpoint = ARTIFACTS / "resnet18_cifar10_best.pt"\n    training_losses = []\n    validation_accuracies = []\n\n    for epoch in range(args.epochs):\n        model.train()\n        # Keep the frozen backbone in evaluation mode so its batch-normalization\n        # running statistics do not drift when only the classifier head is trained.\n        if not args.fine_tune:\n            model.eval()\n            model.fc.train()\n\n        total_loss = 0.0\n        total_rows = 0\n        for images, labels in train_loader:\n            images = images.to(device)\n            labels = labels.to(device)\n            optimizer.zero_grad()               # 1. Clear old gradients from the previous batch',
+  },
+  {
+    path: "week4/day1/03_cnns/05_mini_cifar10_transfer.py#L309-L323",
+    title: "CIFAR-10 Transfer Learning",
+    snippet:
+      "scores = model(images)              # 2. Forward pass: images -> 10 raw class scores\n            loss = loss_function(scores, labels)  # 3. Compute cross-entropy loss for this batch\n            loss.backward()                     # 4. Backpropagation: compute gradients for trainable weights\n            optimizer.step()                    # 5. AdamW updates weights to reduce the loss\n            # Multiply batch mean loss by batch size so every image is weighted equally.\n            total_loss += loss.item() * labels.size(0)\n            total_rows += labels.size(0)\n\n        # Measure accuracy on the untouched validation split after each epoch.\n        # Underscores (`_, _`) ignore the first two returned lists (actual/predicted labels) for now.\n        _, _, validation_accuracy = evaluate(model, validation_loader, device)\n        average_loss = total_loss / total_rows\n        training_losses.append(average_loss)\n        validation_accuracies.append(validation_accuracy)\n        print(",
+  },
+  {
+    path: "week4/day1/03_cnns/05_mini_cifar10_transfer.py#L324-L345",
+    title: "CIFAR-10 Transfer Learning",
+    snippet:
+      'f"epoch {epoch + 1}: train_loss={average_loss:.4f}, "\n            f"validation_accuracy={validation_accuracy:.2%}"\n        )\n\n        # Save a checkpoint ONLY when validation accuracy reaches a new high.\n        if validation_accuracy > best_validation_accuracy:\n            best_validation_accuracy = validation_accuracy\n            torch.save(\n                {\n                    "state_dict": model.state_dict(),  # Dictionary of all learned weight tensors\n                    "class_names": CLASS_NAMES,\n                    "fine_tune": args.fine_tune,\n                    "per_class_training_examples": args.per_class * 3,\n                    "weights_name": "ResNet18_Weights.DEFAULT",\n                    "mean": mean,\n                    "std": standard_deviation,\n                },\n                best_checkpoint,\n            )\n\n    # Plot training loss (left y-axis) and validation accuracy (right y-axis via `twinx()`)\n    # on one chart so students can inspect both curves together.',
+  },
+  {
+    path: "week4/day1/03_cnns/05_mini_cifar10_transfer.py#L346-L366",
+    title: "CIFAR-10 Transfer Learning",
+    snippet:
+      'figure, loss_axis = plt.subplots(figsize=(7, 4))\n    loss_axis.plot(training_losses, label="Training loss")\n    loss_axis.set_xlabel("Epoch")\n    loss_axis.set_ylabel("Training loss")\n    accuracy_axis = loss_axis.twinx()\n    accuracy_axis.plot(validation_accuracies, label="Validation accuracy")\n    accuracy_axis.set_ylabel("Validation accuracy")\n    figure.tight_layout()\n    figure.savefig(ARTIFACTS / "learning_curve.png")\n    plt.close(figure)\n\n    # Open the reserved test set ONCE at the very end using the best validation checkpoint.\n    checkpoint = torch.load(best_checkpoint, map_location=device, weights_only=True)\n    model.load_state_dict(checkpoint["state_dict"])\n    actual, predicted, test_accuracy = evaluate(model, test_loader, device)\n\n    print(f"Test accuracy: {test_accuracy:.2%}")\n    print("\\nClass-wise evaluation:")\n    # Print precision, recall, and F1 score for each of the 10 classes individually.\n    print(classification_report(\n        actual, predicted, labels=list(range(10)),',
+  },
+  {
+    path: "week4/day1/03_cnns/05_mini_cifar10_transfer.py#L367-L386",
+    title: "CIFAR-10 Transfer Learning",
+    snippet:
+      'target_names=CLASS_NAMES, zero_division=0\n    ))\n\n    # Build and save a 10x10 confusion matrix showing which classes get confused with each other.\n    matrix = confusion_matrix(actual, predicted, labels=list(range(10)))\n    display = ConfusionMatrixDisplay(matrix, display_labels=CLASS_NAMES)\n    display.plot(xticks_rotation=45, cmap="Blues", colorbar=False)\n    plt.tight_layout()\n    plt.savefig(ARTIFACTS / "confusion_matrix.png")\n    plt.close()\n\n    # Save row-by-row test predictions to CSV so students can inspect individual mistakes.\n    predictions_path = ARTIFACTS / "test_predictions.csv"\n    with predictions_path.open("w", newline="", encoding="utf-8") as csv_file:\n        writer = csv.writer(csv_file)\n        writer.writerow(["actual_label", "predicted_label", "correct"])\n        for actual_label, predicted_label in zip(actual, predicted):\n            writer.writerow([\n                CLASS_NAMES[actual_label],\n                CLASS_NAMES[predicted_label],',
+  },
+  {
+    path: "week4/day1/03_cnns/05_mini_cifar10_transfer.py#L387-L396",
+    title: "CIFAR-10 Transfer Learning",
+    snippet:
+      'actual_label == predicted_label,\n            ])\n\n    print("Saved checkpoint:", best_checkpoint)\n    print("Saved curve:", ARTIFACTS / "learning_curve.png")\n    print("Saved confusion matrix:", ARTIFACTS / "confusion_matrix.png")\n    print("Saved predictions:", predictions_path)\n\n\nmain()',
+  },
+  {
+    path: "week4/day2/01_transformers_and_inference/web/README.md#L1-L10",
+    title: "Ghost-text Autocomplete",
+    snippet:
+      "# Chapter 4 Mini-project · Ghost-text Autocomplete\n\n## Problem Statement\n> Modern coding and writing tools suggest the next few words as faint ghost text while you type, without taking over your cursor. To understand how next-token prediction actually works under the hood before building LLM apps in Module 5, your team builds one shared autocomplete UI and swaps the prediction engine from simple lookup rules up to a trained neural model and a pretrained Transformer.\n\n## What We Are Trying to Achieve\n- Compare four prediction engines behind the exact same UI: prefix lookup, n-gram counts, a small trained PyTorch character model, and an optional pretrained `sshleifer/tiny-gpt2` Transformer.\n- Inspect token IDs, input/output tensor shapes, temperature sampling, latency, and real failure cases (such as out-of-domain prompts).\n- Practice serving pretrained model inference behind an optional FastAPI endpoint (`POST /complete`) and a Streamlit UI.",
+  },
+  {
+    path: "week4/day2/01_transformers_and_inference/web/README.md#L11-L19",
+    title: "Ghost-text Autocomplete",
+    snippet:
+      "For the guided student exercise, see [lab4_attention_and_inference.md](../lab4_attention_and_inference.md).\n\n## Prediction stages\n\n1. **Prefix lookup:** find a known teaching sentence that begins with the typed text. This is a lookup baseline, not a trained language model.\n2. **N-gram counts:** count which character most often follows the last character in the teaching corpus. This simple baseline uses very little context.\n3. **Tiny GRU:** train a neural model that embeds character IDs and uses a recurrent layer to score the next character from a fixed context window.\n4. **Pretrained tiny GPT-2:** optional inference-only demonstration using a pretrained causal language model.",
+  },
+  {
+    path: "week4/day2/01_transformers_and_inference/web/README.md#L20-L32",
+    title: "Ghost-text Autocomplete",
+    snippet:
+      "## Run the local character model\n\nFrom the repository root:\n\n```bash\npython week4/day2/01_transformers_and_inference/web/train.py\nstreamlit run week4/day2/01_transformers_and_inference/web/app.py\n```\n\nTraining uses the first eight synthetic sentences and reserves the remaining sentences for validation. It records training and validation loss, stops when validation loss stops improving, and saves the best checkpoint plus a learning curve under the ignored `artifacts/` folder.\n\nIn the app, select an engine, type a prefix and inspect the muted continuation. The suggestion is not inserted automatically, so the user must explicitly accept it.",
+  },
+  {
+    path: "week4/day2/01_transformers_and_inference/web/README.md#L33-L41",
+    title: "Ghost-text Autocomplete",
+    snippet:
+      "## Standalone keyboard interaction\n\nOpen `ghost_text.html` directly in a browser to try the prefix-lookup baseline without Python:\n\n- Type a phrase from the small teaching corpus.\n- Press **Tab** to accept the grey continuation.\n- Press **Esc** to dismiss it.\n- Use **Clear** to start again.",
+  },
+  {
+    path: "week4/day2/01_transformers_and_inference/web/README.md#L42-L63",
+    title: "Ghost-text Autocomplete",
+    snippet:
+      "## Optional pretrained inference and API\n\nInstall the optional packages:\n\n```bash\npython -m pip install -r week4/requirements-transformers.txt\n```\n\nRun the inference example:\n\n```bash\npython week4/day2/01_transformers_and_inference/web/pretrained_inference.py\n```\n\nStart the optional FastAPI service:\n\n```bash\nuvicorn api:app --app-dir week4/day2/01_transformers_and_inference/web --reload\n```\n\nThe first pretrained run downloads `sshleifer/tiny-gpt2`. The API exposes `GET /health` and `POST /complete`, returning a continuation, input/output tensor shapes, and latency. CPU is supported, and a GPU is optional.",
+  },
+  {
+    path: "week4/day2/01_transformers_and_inference/web/README.md#L64-L66",
+    title: "Ghost-text Autocomplete",
+    snippet:
+      "## Data and limitations\n\nThe GRU uses a short synthetic classroom corpus. It is intentionally too small to behave like a useful production language model. The pretrained model is a demonstration, not a production coding assistant. Outputs can be awkward, repetitive, factually wrong or inappropriate. Do not train on private student data. Prompt engineering and RAG are outside this class.",
+  },
 ];

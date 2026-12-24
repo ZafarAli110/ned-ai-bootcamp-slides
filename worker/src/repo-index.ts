@@ -765,4 +765,264 @@ export const REPO_INDEX: RepoEntry[] = [
     snippet:
       "Every basics script follows the Week 2 format: read the top docstring for setup + context, then uncomment one demo_ () function at a time inside main() . Open the [Day 2 playground](../../playground/ml/index.html feature",
   },
+  {
+    path: "week4/README.md",
+    title: "Week 4 · Deep Learning in Practice",
+    snippet:
+      "Learning objectives By the end of this week, students can: - Build a small neural network with PyTorch and explain its inputs, layers, predictions, loss and parameter updates. - Read training and validation curves and re",
+  },
+  {
+    path: "week4/day1/01_neural_networks/01_tensors.py",
+    title: "Week 4, Chapter 1, Lesson 1: Understanding Tensors",
+    snippet:
+      "APIs: backward | Symbols: demo_1_from_one_number_to_a_table, demo_2_tensor_vs_numpy_vs_pandas, demo_3_a_collection_of_tables, demo_4_image_shape | First-time setup (install Week 4 packages once before running): If you al",
+  },
+  {
+    path: "week4/day1/01_neural_networks/02_neurons_and_layers.py",
+    title: "Week 4, Chapter 1, Lesson 2: Neurons, Layers, Weights and Bias",
+    snippet:
+      "APIs: nn.Linear, ReLU, torch.no_grad | Symbols: demo_1_one_neuron_by_hand, demo_2_pytorch_linear_layer, demo_3_activation_function, main | WHAT IS A NEURON AND A LAYER? - A neuron takes several input numbers, multiplies ",
+  },
+  {
+    path: "week4/day1/01_neural_networks/03_forward_pass_and_loss.py",
+    title: "Week 4, Chapter 1, Lesson 3: Forward Pass, Logits and Loss",
+    snippet:
+      "APIs: CrossEntropyLoss, softmax | Symbols: demo_1_class_scores, demo_2_probabilities, demo_3_cross_entropy_loss, main | WHAT ARE LOGITS, SOFTMAX, AND LOSS? - Forward pass: feeding an input through the network t",
+  },
+  {
+    path: "week4/day1/01_neural_networks/04_training_loop.py",
+    title: "Week 4, Chapter 1, Lesson 4: Gradients and the Training Loop",
+    snippet:
+      "APIs: zero_grad, backward, optimizer.step, nn.Linear, ReLU | Symbols: demo_1_one_update, demo_2_repeat_updates, demo_3_scalar_gradient_step, demo_4_backprop_two_layers | WHAT IS BACKPROPAGATION AND GRADIENT DESCENT? - A ",
+  },
+  {
+    path: "week4/day1/01_neural_networks/05_mini_digit_classifier.py",
+    title: "Week 4, Chapter 1 Mini-project: Handwritten Digit Classifier",
+    snippet:
+      "APIs: zero_grad, backward, optimizer.step, nn.Module, DataLoader | Symbols: DigitMLP, set_seed, evaluate, main | PROBLEM STATEMENT: A postal sorting office needs a small, reproducible neural network to c",
+  },
+  {
+    path: "week4/day1/01_neural_networks/README.md",
+    title: "Chapter 1 · Neural Networks & PyTorch Foundations",
+    snippet:
+      "Learning outcome: explain tensors, shapes, dtypes, devices, neurons, layers, weights, bias, activations, forward pass, logits, loss, gradients and a basic PyTorch training loop. Before you start Use the Python environmen",
+  },
+  {
+    path: "week4/day1/01_neural_networks/data/README.md",
+    title: "Data Folder (MNIST Classroom Subset)",
+    snippet:
+      "Contains mnist_classroom_subset.zip ( 12,000 training digits + 2,000 test digits, compressed ~2.2 MB ). - 05_mini_digit_classifier.py automatically unzips this archive with Python's built-in zipfile module (works identic",
+  },
+  {
+    path: "week4/day1/01_neural_networks/web/app.py",
+    title:
+      "Week 4, Day 1, Chapter 1 Web App: Handwritten Digit Classifier Studio",
+    snippet:
+      "APIs: nn.Module, nn.Linear, ReLU, Dropout, state_dict | Symbols: DigitMLP, load_test_digits, load_trained_model, predict_digit | streamlit run week4/day1/01_neural_networks/web/app.py WHAT THIS APP SHOWS: - Loads the tr",
+  },
+  {
+    path: "week4/day1/02_training_and_generalization/01_train_validation.py",
+    title: "Lesson 1 · Training and validation data",
+    snippet:
+      "Why split the data? - Training examples are used to fit model parameters. - Validation exa",
+  },
+  {
+    path: "week4/day1/02_training_and_generalization/02_overfitting_demo.py",
+    title: "Lesson 2 · Underfitting and overfitting",
+    snippet:
+      "A decision tree is used here because its depth is easy to change: - Low training and valid",
+  },
+  {
+    path: "week4/day1/02_training_and_generalization/03_regularization.py",
+    title: "Lesson 3 · Dropout and training/evaluation mode",
+    snippet:
+      "APIs: backward, optimizer.step, nn.Linear, ReLU, Dropout | Dropout is a regularization technique. During training it randomly sets some activations t",
+  },
+  {
+    path: "week4/day1/02_training_and_generalization/04_checkpointing.py",
+    title: "Lesson 4 · Save and restore a model checkpoint",
+    snippet:
+      "APIs: nn.Linear, state_dict | A checkpoint is a saved snapshot of model parameters and useful configuration. Saving stat",
+  },
+  {
+    path: "week4/day1/02_training_and_generalization/05_batch_norm_augmentation_imbalance.py",
+    title:
+      "Week 4, Chapter 2, Lesson 5: Batch Norm, Augmentation and Class Imbalance",
+    snippet:
+      "APIs: BatchNorm | Symbols: demo_1_batch_normalization, demo_2_image_augmentation, demo_3_weighted_sampler, main | These short demonstrations show what each tool changes. They do not claim that every datas",
+  },
+  {
+    path: "week4/day1/02_training_and_generalization/06_learning_rate_scheduling.py",
+    title: "Week 4, Chapter 2, Lesson 6: Learning-Rate Scheduling",
+    snippet:
+      "APIs: optimizer.step, nn.Linear, AdamW, SGD | Symbols: demo_1_reduce_on_plateau, demo_2_step_schedule, main | A scheduler changes the optimizer's learning rate during training. It does not calculate g",
+  },
+  {
+    path: "week4/day1/02_training_and_generalization/07_mini_experiment.py",
+    title: "Week 4, Chapter 2 Mini-project: Controlled MNIST Experiments",
+    snippet:
+      "APIs: zero_grad, backward, optimizer.step, nn.Module, DataLoader | Symbols: ExperimentMLP, evaluate, train_one_configuration, main | PROBLEM STATEMENT: On a small 10,000-image training set, a plain neural network quickly",
+  },
+  {
+    path: "week4/day1/02_training_and_generalization/README.md",
+    title: "Chapter 2 · Deep Learning Training & Generalization",
+    snippet:
+      "Learning outcome: diagnose underfitting and overfitting, improve training stability, and select a model using validation data rather than the test set. Key ideas - Training set: examples used to calculate gradients and u",
+  },
+  {
+    path: "week4/day1/02_training_and_generalization/data/README.md",
+    title: "Data Folder (MNIST Classroom Subset)",
+    snippet:
+      "Contains mnist_classroom_subset.zip ( 12,000 training digits, compressed ~2.2 MB ). - 07_mini_experiment.py automatically unzips this archive with Python's built-in zipfile module (works identically on Windows, macOS, an",
+  },
+  {
+    path: "week4/day1/02_training_and_generalization/web/app.py",
+    title:
+      "Week 4, Day 1, Chapter 2 Web App: Training, Optimizer & Regularization Lab",
+    snippet:
+      "APIs: zero_grad, backward, optimizer.step, nn.Module, DataLoader | Symbols: LabMLP, load_split_tensors, build_optimizer, run_experiment | streamlit run week4/day1/02_training_and_generalization/web/app.py WHAT THIS APP S",
+  },
+  {
+    path: "week4/day1/03_cnns/01_image_tensors.py",
+    title:
+      "Week 4, Chapter 3, Lesson 1: Image Tensors, Channels and Normalization",
+    snippet:
+      "Symbols: demo_1_rgb_shape, demo_2_normalization, demo_3_batching, main | WHAT IS A CNN (Convolutional Neural Network)? - In Chapter 1, an MLP flattened a 28x28 ima",
+  },
+  {
+    path: "week4/day1/03_cnns/02_convolutions.py",
+    title: "Week 4, Chapter 3, Lesson 2: Convolution Filters",
+    snippet:
+      "APIs: nn.Conv2d, ReLU | Symbols: demo_1_convolution_shape, demo_2_stride_and_padding, demo_3_activation, main | WHAT IS A CONVOLUTION? - A convolution slides a tiny grid of learned weights (a filter / k",
+  },
+  {
+    path: "week4/day1/03_cnns/03_feature_maps.py",
+    title: "Week 4, Chapter 3, Lesson 3: Feature Maps and Pooling",
+    snippet:
+      "APIs: nn.Conv2d, nn.Linear, ReLU | Symbols: demo_1_feature_map_shapes, demo_2_max_pooling, demo_3_flatten_for_classifier, main | WHAT ARE FEATURE MAPS AND POOLING? - When a convolution filter scans an image, its output",
+  },
+  {
+    path: "week4/day1/03_cnns/04_transfer_learning.py",
+    title:
+      "Week 4, Chapter 3, Lesson 4: Pretrained Models and Transfer Learning",
+    snippet:
+      "APIs: nn.Linear | Symbols: demo_1_load_pretrained_model, demo_2_freeze_backbone, demo_3_unfreeze_last_block, main | WHAT IS TRANSFER LEARNING? - Training a deep CNN like ResNet18 (11 million parameters) fro",
+  },
+  {
+    path: "week4/day1/03_cnns/05_mini_cifar10_transfer.py",
+    title: "Week 4, Chapter 3 Mini-project: CIFAR-10 Transfer Learning",
+    snippet:
+      "APIs: zero_grad, backward, optimizer.step, DataLoader, nn.Linear | Symbols: ArrayImageDataset, load_offline_cifar10, choose_balanced_indices, evaluate | WHAT IS CIFAR-10? CIFAR-10 (Canadian Institute For Advanced Researc",
+  },
+  {
+    path: "week4/day1/03_cnns/README.md",
+    title: "Chapter 3 · CNNs, Transfer Learning & Pretrained Models",
+    snippet:
+      "Learning outcome: explain image tensor shapes, convolution, stride, padding, pooling and feature hierarchies; adapt a pretrained vision model to a small supervised task. Key ideas - Channels: separate image planes, such ",
+  },
+  {
+    path: "week4/day1/03_cnns/data/README.md",
+    title: "Data Folder (CIFAR-10 Classroom Subset)",
+    snippet:
+      "Contains cifar10_classroom_subset.zip (balanced 1,200 train/val images + 300 held-out test images across all 10 CIFAR-10 classes, compressed ~3.5 MB ). - 05_mini_cifar10_transfer.py automatically unzips this archive with",
+  },
+  {
+    path: "week4/day2/01_transformers_and_inference/01_tokenization.py",
+    title: "Week 4, Chapter 4, Lesson 1: Tokenization and Sequence Length",
+    snippet:
+      "Symbols: demo_1_character_tokens, demo_2_decode_tokens, demo_3_sequence_length, main | WHAT IS TOKENIZATION? - Neural networks only understand numbers, not raw text strings. - A",
+  },
+  {
+    path: "week4/day2/01_transformers_and_inference/02_next_token_prediction.py",
+    title: "Week 4, Chapter 4, Lesson 2: Predict the Next Token",
+    snippet:
+      "Symbols: build_next_character_counts, demo_1_count_following_characters, demo_2_predict_from_context, demo_3_limitations | WHAT IS NEXT-TOKEN PREDICTION? - Every modern LLM (like GPT or Gemini) is trained on one c",
+  },
+  {
+    path: "week4/day2/01_transformers_and_inference/03_embeddings.py",
+    title: "Week 4, Chapter 4, Lesson 3: Embeddings",
+    snippet:
+      'Symbols: demo_1_lookup_vectors, demo_2_same_id_same_vector, demo_3_sequence_of_embeddings, main | WHAT IS AN EMBEDDING? - Token IDs like 1, 4, and 9 are arbitrary labels: ID 9 is not "bigg',
+  },
+  {
+    path: "week4/day2/01_transformers_and_inference/04_attention.py",
+    title:
+      "Week 4, Chapter 4, Lesson 4: Queries, Keys, Values and Multi-Head Attention",
+    snippet:
+      'APIs: attention, softmax | Symbols: demo_1_scaled_dot_product_attention, demo_2_multi_head_attention, main | WHAT IS SELF-ATTENTION (Q, K, V)? - Words change meaning depending on surrounding words ("',
+  },
+  {
+    path: "week4/day2/01_transformers_and_inference/05_tiny_transformer.py",
+    title:
+      "Week 4, Chapter 4, Lesson 5: Position and Causal Transformer Blocks",
+    snippet:
+      "APIs: attention | Symbols: demo_1_positional_information, demo_2_causal_attention_mask, demo_3_transformer_encoder_shape, main | WHAT IS A TRANSFORMER? - A Transformer stacks repeated blocks of Multi-Head Self-Attention",
+  },
+  {
+    path: "week4/day2/01_transformers_and_inference/06_pretrained_inference.py",
+    title: "Week 4, Chapter 4, Lesson 6: Pretrained Transformer Inference",
+    snippet:
+      "APIs: torch.no_grad | Symbols: demo_1_pretrained_model, main | Install the optional packages: pip install -r week4/requirements-transformers.txt WHAT IS",
+  },
+  {
+    path: "week4/day2/01_transformers_and_inference/README.md",
+    title: "Chapter 4 · Attention, Transformers & Model Inference",
+    snippet:
+      "Learning outcome: explain tokenization, embeddings, positional information, Q/K/V, self-attention and Transformer blocks at a high level; inspect a pretrained model's input/output and failure cases. Key ideas - Tokenizat",
+  },
+  {
+    path: "week4/day2/01_transformers_and_inference/web/README.md",
+    title: "Chapter 4 Mini-project · Ghost-text Autocomplete",
+    snippet:
+      "Problem Statement Modern coding and writing tools suggest the next few words as faint ghost text while you type, without taking over your cursor. To understand how next-token prediction actually works under the hood befo",
+  },
+  {
+    path: "week4/day2/01_transformers_and_inference/web/api.py",
+    title: "Optional FastAPI endpoint for pretrained Transformer inference.",
+    snippet:
+      "APIs: FastAPI, Pydantic | Symbols: CompletionRequest, get_model_bundle, health, complete | uvicorn api:app --app-dir week4/day2/01_transformers_and_inference/web --reload Install op",
+  },
+  {
+    path: "week4/day2/01_transformers_and_inference/web/app.py",
+    title: "Week 4, Chapter 4 Mini-project: Ghost-Text Autocomplete",
+    snippet:
+      "APIs: state_dict, torch.no_grad, softmax, Streamlit | Symbols: load_neural_model, cached_neural_model, cached_pretrained_model, prefix_completion | streamlit run week4/day2/01_transformers_and_inference/web/app.py Choose",
+  },
+  {
+    path: "week4/day2/01_transformers_and_inference/web/model.py",
+    title:
+      "Shared model definition and tiny teaching corpus for the autocomplete project.",
+    snippet:
+      "APIs: nn.Module, nn.Linear, state_dict, attention | Symbols: TinyCharModel, make_context_pairs",
+  },
+  {
+    path: "week4/day2/01_transformers_and_inference/web/pretrained_inference.py",
+    title: "Optional pretrained Transformer inference demo.",
+    snippet:
+      "APIs: torch.no_grad | Symbols: load_pretrained_model, generate_completion, main | Install the optional dependencies first: The first run downloads sshleifer/tiny-gpt2. It i",
+  },
+  {
+    path: "week4/day2/01_transformers_and_inference/web/train.py",
+    title: "Week 4, Chapter 4 Mini-project: Train a Tiny Next-Character Model",
+    snippet:
+      "APIs: zero_grad, backward, optimizer.step, DataLoader, AdamW | Symbols: evaluate, main | PROBLEM STATEMENT: Before building LLM apps in Module 5, we want to see how next-token pre",
+  },
+  {
+    path: "week4/day2/02_prediction_studio_starter/README.md",
+    title: "Class 5 · Deep Learning Prediction Demo",
+    snippet:
+      "Build a small, reproducible deep-learning model and make its predictions available through a Streamlit interface. Choose either a small PyTorch neural network or a transfer-learning model. The starter uses a pretrained R",
+  },
+  {
+    path: "week4/day2/02_prediction_studio_starter/app.py",
+    title: "Class 5 · Deep Learning Prediction Demo",
+    snippet:
+      "APIs: Streamlit | Symbols: get_model_bundle | streamlit run week4/day2/02_prediction_studio_starter/app.py The app loads a saved image c",
+  },
+  {
+    path: "week4/day2/02_prediction_studio_starter/vision.py",
+    title: "Class 5 · Image inference helper",
+    snippet:
+      "APIs: nn.Linear, state_dict, softmax | Symbols: validate_image_upload, load_vision_model, predict_image | This file connects the trained Chapter 3 checkpoint to the Streamlit app. Follow the three",
+  },
 ];

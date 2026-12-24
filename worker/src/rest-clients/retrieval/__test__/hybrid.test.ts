@@ -62,10 +62,12 @@ test("malformed embeddings, stale identifiers and weak neighbors do not become e
   }
   expect(new Set(courseEntries.map(passageId)).size).toBe(courseEntries.length);
   expect(
-    courseEntries.some((x) =>
-      /instructor-solutions|^week4\/|slides\/module-04|roster/.test(x.path),
-    ),
+    courseEntries.some((x) => /instructor-solutions|roster/.test(x.path)),
   ).toBe(false);
+  expect(
+    courseEntries.some((x) => x.path.startsWith("slides/module-04-day-2#")),
+  ).toBe(true);
+  expect(courseEntries.some((x) => x.path.startsWith("week4/"))).toBe(true);
 });
 test("a vector outage and unavailable reranker preserve exact keyword retrieval", async () => {
   const down = {

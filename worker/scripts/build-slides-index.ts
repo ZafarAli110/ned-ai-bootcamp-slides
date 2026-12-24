@@ -1,4 +1,4 @@
-// Builds a compact, searchable index of published bootcamp slides (Modules 1-3)
+// Builds a compact, searchable index of published bootcamp slides (Modules 1-4)
 // and curriculum entries (Modules 1-13) for the Slide AI Tutor Worker.
 // Run: bun worker/scripts/build-slides-index.ts
 
@@ -87,7 +87,7 @@ function extractSlideSnippet(slide: Slide): string {
 
 const entries: SlideIndexEntry[] = [];
 const deckFiles = readdirSync(DECKS_DIR)
-  .filter((name) => /^module-0[1-3]-day-\d+\.ts$/.test(name))
+  .filter((name) => /^module-0[1-4]-day-\d+\.ts$/.test(name))
   .toSorted();
 
 for (const file of deckFiles) {

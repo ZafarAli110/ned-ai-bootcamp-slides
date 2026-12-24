@@ -9,22 +9,28 @@ export const SLIDES_INDEX: readonly RepoEntry[] = [
       "Module 1, Day 1 (Saturday): Classes 1 to 3 covering Python basics, control flow, files, OOP, and venv.",
   },
   {
-    path: "slides/module-01-day-1#bootcamp-outline",
-    title: "M1 D1 · AI Engineering Curriculum Outline (Modules 1 to 6)",
+    path: "slides/module-01-day-1#code-repository",
+    title: "M1 D1 · Open the bootcamp code repository",
     snippet:
-      "Prepare students for AI Engineering roles through practical software engineering, ML, GenAI, deployment, and industry projects. | Press A anytime to jump back to this bootcamp agenda; next slide covers Modules 7 to 13. |",
+      "Open the code repository in your browser, then keep the relevant lesson folder open in VS Code as we work. | Use the code repository for lesson scripts, datasets and exercises. The slides are already open here. | NED AI ",
+  },
+  {
+    path: "slides/module-01-day-1#bootcamp-outline",
+    title: "M1 D1 · Modules 1 to 6 · From Python to AI",
+    snippet:
+      "Learn to write code, work with data and build an assistant that cites its sources. | Open Guide for class activities, practice questions and links to Microsoft Learn. | 1 Python & Software Engineering Build a task tracke",
   },
   {
     path: "slides/module-01-day-1#bootcamp-outline-2",
-    title: "M1 D1 · AI Engineering Curriculum Outline (Modules 7 to 13)",
+    title: "M1 D1 · Modules 7 to 13 · Build and deploy",
     snippet:
-      "From retrieval and agents to production APIs, MLOps, Azure deployment, capstone, and career readiness. | Module 1 builds the Python, Git, FastAPI, SQL, and testing base used across Modules 6 to 12. | 7 RAG & Retrieval Ch",
+      "Connect an assistant to tools, deploy it and prepare for Azure AI-103. | Use Guide to check your skills before the Module 12 mock assessment. | 7 Agentic AI Engineering Connect tools and require approval for sensitive ac",
   },
   {
     path: "slides/module-01-day-1#ai103-orientation",
     title: "M1 D1 · Bootcamp goal and weekend domain",
     snippet:
-      "Module 1 builds the Python, testing, API, and Git habits that later AI agent modules depend on. | Every exercise today grows the exact Ticket Tracker you will ship on Sunday. | 13-week target Build production AI apps and",
+      "Module 1 builds the Python, testing, API, and Git habits that later AI agent modules depend on. | Every exercise today grows the exact Ticket Tracker you will ship on Sunday. | 13-module goal Build production AI apps and",
   },
   {
     path: "slides/module-01-day-1#schedule",
@@ -447,6 +453,12 @@ export const SLIDES_INDEX: readonly RepoEntry[] = [
       "Turn messy real-world data into clean tables, honest charts, and AI-ready numeric vectors.",
   },
   {
+    path: "slides/module-02-day-1#code-repository",
+    title: "M2 D1 · Open the bootcamp code repository",
+    snippet:
+      "Open the code repository in your browser, then keep the relevant lesson folder open in VS Code as we work. | Use the code repository for lesson scripts, datasets and exercises. The slides are already open here. | NED AI ",
+  },
+  {
     path: "slides/module-02-day-1#why-data-matters",
     title:
       "M2 D1 · Garbage in, garbage out: bad data breaks every system built on it.",
@@ -759,6 +771,12 @@ export const SLIDES_INDEX: readonly RepoEntry[] = [
     title: "M3 D1 · Machine learning",
     snippet:
       "Machine learning is a branch of artificial intelligence in which computers learn patterns from data and use those patterns to make predictions or decisions about new cases.",
+  },
+  {
+    path: "slides/module-03-day-1#code-repository",
+    title: "M3 D1 · Open the bootcamp code repository",
+    snippet:
+      "Use this repository for lesson scripts, datasets and exercises. Keep the relevant lesson folder open in VS Code. | The slides are already open here; use the code repository for the hands-on work. | NED AI Bootcamp · Code",
   },
   {
     path: "slides/module-03-day-1#module-outline",
@@ -1425,6 +1443,507 @@ export const SLIDES_INDEX: readonly RepoEntry[] = [
     title: "M3 D2 · Can you explain your DeliveryIQ prediction?",
     snippet:
       "Next weekend we explore neural networks. Press A for the bootcamp outline or O for Sunday’s schedule. | Show one order. Which facts were available at checkout?; Trace a missing value through the saved pipeline.; Explain ",
+  },
+  {
+    path: "slides/module-04-day-1#cover",
+    title: "M4 D1 · Deep learning, built from examples",
+    snippet:
+      "Train small neural networks, inspect their predictions, and learn why a model improves, or fails to improve.",
+  },
+  {
+    path: "slides/module-04-day-1#code-repository",
+    title: "M4 D1 · Open the bootcamp code repository",
+    snippet:
+      "Open the code repository in your browser, then keep the relevant lesson folder open in VS Code as we work. | Use the code repository for lesson scripts, datasets and exercises. The slides are already open here. | NED AI ",
+  },
+  {
+    path: "slides/module-04-day-1#day1-roadmap",
+    title: "M4 D1 · Three classes, one deep-learning journey",
+    snippet:
+      "Use a handwritten-digit classifier to connect tensors, layers, loss and training. | Explain what the model learned, not only its final score. | 9:00 AM – 11:00 AM Class 1 · Neural Networks PyTorch, layers, forward pass a",
+  },
+  {
+    path: "slides/module-04-day-1#question",
+    title:
+      "M4 D1 · What does a computer actually receive when it sees a handwritten 7?",
+    snippet:
+      "We see a digit. The computer receives a grid of pixel values. We will follow those numbers through a neural network to see how it chooses between digits 0 to 9.",
+  },
+  {
+    path: "slides/module-04-day-1#class1",
+    title: "M4 D1 · PyTorch tensors, neurons and the forward pass",
+    snippet:
+      "Create and inspect image tensors. Understand weights, bias and ReLU. Follow a digit image through network layers, then calculate loss, gradients and one parameter update.",
+  },
+  {
+    path: "slides/module-04-day-1#tensor-definition",
+    title: "M4 D1 · A tensor stores numbers in a shaped array",
+    snippet:
+      "A tensor is a container for numeric values arranged along one or more dimensions. | Shapes tell you what each dimension means. Read them before passing tensors into a model. | A single grayscale image A 28 × 28 image con",
+  },
+  {
+    path: "slides/module-04-day-1#tensor-matrix",
+    title: "M4 D1 · A matrix is a 2D tensor",
+    snippet:
+      "Tensor is the general name for numerical data arranged across zero or more dimensions. A matrix is the 2D case. | Every matrix is a 2D tensor. A tensor can have more than two dimensions, so not every tensor is a matrix. ",
+  },
+  {
+    path: "slides/module-04-day-1#tensor-libraries",
+    title:
+      "M4 D1 · NumPy, Pandas and PyTorch can hold similar values, but they are built for different job",
+    snippet:
+      "The same student-marks data can be represented in all three. The useful differences are the tools each library provides around that data. | They are not interchangeable in every workflow. Pandas is convenient for tables,",
+  },
+  {
+    path: "slides/module-04-day-1#why-tensors",
+    title:
+      "M4 D1 · Neural-network training needs more than a place to store numbers",
+    snippet:
+      "A neural network repeatedly calculates predictions, measures errors, computes gradients and updates learned parameters. | We use PyTorch tensors because they connect data, model calculations, GPU execution and gradient-b",
+  },
+  {
+    path: "slides/module-04-day-1#image-batch-shape",
+    title: "M4 D1 · One image has three dimensions. A batch adds a fourth",
+    snippet:
+      "A grayscale image is a grid of pixel intensities. PyTorch commonly stores a group of images in the order [batch, channels, height, width]. | The shape (32, 1, 28, 28) describes 32 grayscale images, each 28 pixels high an",
+  },
+  {
+    path: "slides/module-04-day-1#week4-env-setup",
+    title: "M4 D1 · Install Week 4 packages and activate .venv",
+    snippet:
+      "Always activate week4/.venv before running Week 4 scripts so Python finds PyTorch, torchvision, Matplotlib, and Streamlit.",
+  },
+  {
+    path: "slides/module-04-day-1#tensor-code",
+    title: "M4 D1 · Create and inspect a batch",
+    snippet:
+      "Shape tells us how the data is arranged. dtype tells us the number format (here, 32-bit floating point). device tells us where it is stored (here, CPU). For real 8-bit pixels, 0 → 0.0, 128 → about 0.502 and 255 → 1.0.",
+  },
+  {
+    path: "slides/module-04-day-1#neuron",
+    title: "M4 D1 · A neuron combines inputs using learned values",
+    snippet:
+      "A neuron is a small calculation unit. It combines input numbers, adds a bias, and then may pass the result through an activation function. | A neuron performs a repeatable calculation. During training, its weights and bi",
+  },
+  {
+    path: "slides/module-04-day-1#activation-function",
+    title:
+      "M4 D1 · An activation function gives a network more expressive power",
+    snippet:
+      "After a neuron calculates its weighted sum and adds its bias, an activation function transforms that number before it is passed to the next layer. | ReLU does not calculate the weighted sum. It is a separate step applied",
+  },
+  {
+    path: "slides/module-04-day-1#common-activations",
+    title: "M4 D1 · Different layers use different activation functions",
+    snippet:
+      "An activation function shapes a layer's output for its job, either inside hidden layers or at the final prediction layer. | ReLU and GELU help hidden layers learn curves. Sigmoid and Softmax turn raw scores into readable",
+  },
+  {
+    path: "slides/module-04-day-1#parameters-scale",
+    title: "M4 D1 · A parameter is one learned number",
+    snippet:
+      "A parameter is a numeric value inside a model that training adjusts to improve its predictions. | The same idea scales from a few thousand learned values to billions. More parameters alone do not guarantee better results",
+  },
+  {
+    path: "slides/module-04-day-1#neuron-worked-example",
+    title: "M4 D1 · Calculate one neuron's output by hand",
+    snippet:
+      "A neuron multiplies each input by its matching weight, adds a bias, then applies an activation. | The same calculation is performed for many neurons and many examples. Training changes the weights and bias. | Inputs Use ",
+  },
+  {
+    path: "slides/module-04-day-1#neuron-playground",
+    title: "M4 D1 · Change one input and watch the neuron",
+    snippet:
+      "Keep the weights and bias fixed. What happens to the output when the second input changes? | At the starting values, the weighted sum is 0.75, the value after bias is 0.85, and ReLU outputs 0.85. Because x₂ has a negativ",
+  },
+  {
+    path: "slides/module-04-day-1#layer",
+    title: "M4 D1 · A layer is many neurons working together",
+    snippet:
+      "A layer is a group of neurons that perform their calculations on the same input. Each neuron has its own weights and bias. | A model is a sequence of transformations. Its architecture determines the shapes and number of ",
+  },
+  {
+    path: "slides/module-04-day-1#forward",
+    title: "M4 D1 · The forward pass turns an image into scores",
+    snippet:
+      "A forward pass is the calculation that carries input values through the model to produce an output. | The forward pass makes a prediction. It does not update the model. | 1 · Flatten the image The 1 × 28 × 28 image is re",
+  },
+  {
+    path: "slides/module-04-day-1#loss",
+    title: "M4 D1 · Loss gives training a number to improve",
+    snippet:
+      "Loss is a number that tells us how far a model's prediction is from the correct answer. The training process tries to make this number smaller. | Accuracy tells us how often the model is right. Loss gives training a more",
+  },
+  {
+    path: "slides/module-04-day-1#one-step",
+    title: "M4 D1 · One batch, one parameter update",
+    snippet:
+      "This is one update for one batch. model is the network, images are input tensors, and labels are the correct class IDs. loss_fn (for example, nn.CrossEntropyLoss()) compares raw class scores with labels. Optimizer (for e",
+  },
+  {
+    path: "slides/module-04-day-1#gradient-step",
+    title: "M4 D1 · A gradient tells the optimizer which way to move",
+    snippet:
+      "A gradient is a number that tells us how the loss would change if we changed one model parameter slightly. It gives the optimizer a direction for improving the model. | Gradient descent moves parameters opposite the grad",
+  },
+  {
+    path: "slides/module-04-day-1#gradient-code",
+    title: "M4 D1 · Apply one gradient-descent update",
+    snippet:
+      "requires_grad=True tracks how the loss depends on this weight. With L(w) = w² and w = 1, backward() gives a gradient of 2. Gradient descent subtracts 0.1 × 2, so the updated weight is 0.8. no_grad() keeps the manual upda",
+  },
+  {
+    path: "slides/module-04-day-1#backpropagation",
+    title: "M4 D1 · Backpropagation sends error feedback through every layer",
+    snippet:
+      "Backpropagation is the algorithm that calculates the gradient for every weight and bias in a multi-layer network by working backward from the loss to the first layer. | Forward propagation makes a prediction. Backpropaga",
+  },
+  {
+    path: "slides/module-04-day-1#optimizers",
+    title: "M4 D1 · SGD, Adam and AdamW update weights using different rules",
+    snippet:
+      "An optimizer uses the gradients from backpropagation to update weights and biases. Modern deep learning relies heavily on adaptive optimizers like AdamW. | AdamW is the standard starting optimizer in PyTorch because it a",
+  },
+  {
+    path: "slides/module-04-day-1#device-seed",
+    title: "M4 D1 · Choose a device and set a random seed",
+    snippet:
+      "A device is where a tensor or model runs: CPU or a supported GPU. CUDA is the software interface PyTorch uses for NVIDIA GPUs. The model and its input tensors must be on the same device. A fixed random seed helps make ex",
+  },
+  {
+    path: "slides/module-04-day-1#dataloader",
+    title: "M4 D1 · A DataLoader supplies batches to the training loop",
+    snippet:
+      "A dataset is the full collection of examples. A DataLoader groups examples into batches. Each image has a matching label: the correct digit from 0 to 9. ToTensor() converts each MNIST image to a float tensor and scales i",
+  },
+  {
+    path: "slides/module-04-day-1#training-terms",
+    title: "M4 D1 · Batch size, epoch and learning rate",
+    snippet:
+      "Training repeats parameter updates over examples so the model can reduce its loss. | These settings affect training speed and behaviour. Change one at a time and record the result. | Batch size Examples used for one upda",
+  },
+  {
+    path: "slides/module-04-day-1#class2",
+    title: "M4 D1 · Training & generalization",
+    snippet:
+      "A model should learn patterns that work on new examples, not simply memorise its training set.",
+  },
+  {
+    path: "slides/module-04-day-1#splits",
+    title: "M4 D1 · Keep training and validation examples separate",
+    snippet:
+      "Generalization means performing well on new examples, not only on the examples used to train the model. Separate data splits help us check this fairly. | Do not choose hyperparameters by repeatedly checking the test set.",
+  },
+  {
+    path: "slides/module-04-day-1#curves",
+    title:
+      "M4 D1 · Training loss and validation loss answer different questions",
+    snippet:
+      "A learning curve is a graph of loss over time (often one point per epoch). Training loss is measured on examples used to update the model. Validation loss is measured on separate examples. | A low training loss alone doe",
+  },
+  {
+    path: "slides/module-04-day-1#underfitting-overfitting",
+    title:
+      "M4 D1 · Underfitting and overfitting describe two different learning problems",
+    snippet:
+      "A model should learn useful patterns from the training examples and carry those patterns over to new examples. | The goal is not the lowest training loss at any cost. Look for a model that learns the training data and al",
+  },
+  {
+    path: "slides/module-04-day-1#regularize",
+    title:
+      "M4 D1 · Ways to help a model avoid memorizing its training examples",
+    snippet:
+      "Overfitting happens when a model performs well on training examples but poorly on new ones. Regularization methods try to reduce this problem. | Regularization is not a magic switch. Measure whether it helps validation p",
+  },
+  {
+    path: "slides/module-04-day-1#batchnorm-augmentation",
+    title:
+      "M4 D1 · Other techniques can stabilize learning or balance the examples",
+    snippet:
+      "Batch normalization changes the scale of values inside the network. Data augmentation creates varied training examples. Class weighting changes how strongly different examples affect the loss. | These methods can help, b",
+  },
+  {
+    path: "slides/module-04-day-1#learning-rate-schedule",
+    title:
+      "M4 D1 · A learning-rate scheduler can make updates smaller later in training",
+    snippet:
+      "The learning rate is how far the optimizer moves a parameter on each update. A scheduler changes that step size as training progresses. | The scheduler uses validation feedback to change a training setting. It does not r",
+  },
+  {
+    path: "slides/module-04-day-1#experiment-tracking",
+    title: "M4 D1 · Change one setting and record what happens",
+    snippet:
+      "An experiment log is a simple record of what you changed, what you expected to happen, and what the results showed. Keep the data split the same so comparisons are fair. | A model is not improved just because its trainin",
+  },
+  {
+    path: "slides/module-04-day-1#checkpoint",
+    title: "M4 D1 · Save a model when validation accuracy improves",
+    snippet:
+      "A checkpoint is a saved snapshot of training. validation_accuracy is correct validation predictions divided by all validation examples. 93 out of 100 is 0.93. best_accuracy tracks the highest score so far. Save only when",
+  },
+  {
+    path: "slides/module-04-day-1#restore-checkpoint",
+    title: "M4 D1 · Load the best model before using it",
+    snippet:
+      'Recreate the same model architecture first. The checkpoint stores its parameter values, not the class. load_state_dict() restores weights and biases. map_location="cpu" allows loading without a GPU. eval() switches dropo',
+  },
+  {
+    path: "slides/module-04-day-1#mini-project",
+    title: "M4 D1 · Improve the digit classifier",
+    snippet:
+      "Run three controlled experiments using the same train/validation split. Change one factor at a time. | Baseline: hidden size 128, dropout 0, weight decay 0.; Smaller model: hidden size 64, keep other settings fixed.; Reg",
+  },
+  {
+    path: "slides/module-04-day-1#class3",
+    title: "M4 D1 · Teach a computer to see",
+    snippet:
+      "Move from fully connected layers to convolutional neural networks. Learn how filters detect visual patterns, how feature maps represent those patterns, and how transfer learning can reuse a pretrained image model.",
+  },
+  {
+    path: "slides/module-04-day-1#cnn-motivation",
+    title: "M4 D1 · Images have spatial structure",
+    snippet:
+      "Nearby pixels are related: together they form edges, curves, textures and shapes. A convolutional neural network (CNN) is designed to learn from these local image patterns. | A CNN does not simply treat an image as an un",
+  },
+  {
+    path: "slides/module-04-day-1#convolution-filter",
+    title: "M4 D1 · A filter looks for a small visual pattern",
+    snippet:
+      "A filter (also called a kernel) is a small grid of learned numbers. A convolution slides this grid across an image and calculates a response at each position. | Filter size, stride and padding determine which image regio",
+  },
+  {
+    path: "slides/module-04-day-1#feature-maps",
+    title: "M4 D1 · The filter's responses form a feature map",
+    snippet:
+      "A feature map is the grid of values produced when a filter is applied across an image. Large responses indicate locations where the filter found a pattern it responds to. | Feature maps show where learned visual patterns",
+  },
+  {
+    path: "slides/module-04-day-1#pooling-cnn",
+    title: "M4 D1 · Pooling can reduce the size of feature maps",
+    snippet:
+      "Pooling summarizes a small neighbourhood of values, often reducing the height and width of a feature map. | Pooling changes the spatial size of feature maps. It does not learn class labels by itself. | Max pooling Takes ",
+  },
+  {
+    path: "slides/module-04-day-1#cnn-pipeline",
+    title: "M4 D1 · A CNN turns pixels into an image prediction",
+    snippet:
+      "A typical image classifier repeatedly extracts visual features, then uses those features to produce class scores. | The CNN changes how image features are extracted. The basic training process, forward pass, loss, backwa",
+  },
+  {
+    path: "slides/module-04-day-1#transfer-learning",
+    title: "M4 D1 · Transfer learning reuses features learned by another model",
+    snippet:
+      "Transfer learning starts with a model that has already been trained on a large image dataset, then adapts it to a new image task. | Pretrained weights provide a useful starting point. The new model still needs evaluation",
+  },
+  {
+    path: "slides/module-04-day-1#image-preprocessing",
+    title: "M4 D1 · Prepare images in the format the model expects",
+    snippet:
+      "Preprocessing converts image files into tensors with the size, channel order and value scale expected by a model. | Use consistent preprocessing for training, validation and prediction. Augmentation is different: it deli",
+  },
+  {
+    path: "slides/module-04-day-1#pretrained-transforms",
+    title: "M4 D1 · Match the image transforms to the pretrained weights",
+    snippet:
+      "A pretrained model was trained with a particular image-preparation pipeline. Its weights and recommended inference transforms belong together. | Do not guess preprocessing for a pretrained model. Use the transform config",
+  },
+  {
+    path: "slides/module-04-day-1#classwise-evaluation",
+    title: "M4 D1 · Look at each class, not only the overall accuracy",
+    snippet:
+      "Overall accuracy can hide a model that performs well on common classes but poorly on less common ones. | Use validation results for model choices. Keep held-out test data for final evaluation, and include class-wise resu",
+  },
+  {
+    path: "slides/module-04-day-1#compute-tradeoffs",
+    title: "M4 D1 · Image size and batch size affect GPU memory",
+    snippet:
+      "During training, the GPU stores input images, model parameters, intermediate feature maps, gradients and optimizer state. | Start with a small batch and suitable image size. If GPU memory runs out, reduce batch size or r",
+  },
+  {
+    path: "slides/module-04-day-1#data-responsibility",
+    title: "M4 D1 · Check image licences and protect people's privacy",
+    snippet:
+      "An image being publicly downloadable does not automatically mean it is free to reuse. | Choose an appropriate dataset, follow its terms and avoid collecting or sharing personal images unnecessarily. | Licence and terms C",
+  },
+  {
+    path: "slides/module-04-day-1#class3-lab",
+    title: "M4 D1 · Adapt a pretrained CNN to a new image task",
+    snippet:
+      "Use the CIFAR-10 transfer-learning script. Compare ResNet18 with the majority-class baseline. | Inspect a batch and identify batch, channel, height and width.; Inspect a feature map and explain what its values represent.",
+  },
+  {
+    path: "slides/module-04-day-1#day1-exit",
+    title: "M4 D1 · Can you explain a model from input to prediction?",
+    snippet:
+      "Next: attention, transformers and inference, then the TA-led project. | I can explain tensor shapes, logits, loss and a training update.; I can distinguish training, validation and test data.; I can spot underfitting and",
+  },
+  {
+    path: "slides/module-04-day-2#cover",
+    title: "M4 D2 · Transformers, inference and a reproducible model demo",
+    snippet:
+      "Understand attention and pretrained-model inference, then apply deep-learning foundations in a reproducible prediction project.",
+  },
+  {
+    path: "slides/module-04-day-2#day2-roadmap",
+    title: "M4 D2 · One trainer-led class and a TA project sprint",
+    snippet:
+      "The morning completes Transformer and inference foundations. The afternoon is a separate, TA-led deep-learning project. | Class 4 explains Transformer inference. Class 5 applies the week’s deep-learning workflow in a sma",
+  },
+  {
+    path: "slides/module-04-day-2#class4",
+    title: "M4 D2 · Attention, Transformers & model inference",
+    snippet:
+      "Follow text from token IDs through embeddings and attention, then inspect a pretrained model’s inputs, outputs, latency and failure cases.",
+  },
+  {
+    path: "slides/module-04-day-2#ghost-text",
+    title: "M4 D2 · The model suggests. The user stays in control",
+    snippet:
+      "What should happen when someone types a partial sentence? | Autocomplete should never silently replace what the user typed. Show a suggestion, make acceptance explicit and let the user ignore it. | I am interested in mac",
+  },
+  {
+    path: "slides/module-04-day-2#autocomplete-engines",
+    title: "M4 D2 · Keep the interface. Improve the prediction engine",
+    snippet:
+      "Autocomplete predicts a likely continuation from the text already entered. It is a simple way to observe next-token prediction. | Keep the interface fixed so you can compare the prediction engines. | 1 · Prefix lookup Fi",
+  },
+  {
+    path: "slides/module-04-day-2#tokens",
+    title: "M4 D2 · A model reads token IDs, not raw text",
+    snippet:
+      "Tokenization converts text into a sequence of discrete units that a model can process. | Tokenization determines the model's basic units and affects sequence length and vocabulary size. | Character tokens Each character ",
+  },
+  {
+    path: "slides/module-04-day-2#next-char",
+    title: "M4 D2 · Training examples teach the model what comes next",
+    snippet:
+      "A language model learns to predict the next token from the tokens that came before it. | Training uses known next characters. At inference time the model uses its own predictions to continue. | Context Take a short text ",
+  },
+  {
+    path: "slides/module-04-day-2#embeddings",
+    title: "M4 D2 · An embedding gives each token a learned vector",
+    snippet:
+      "An embedding is a trainable lookup table that maps a token ID to a vector of numbers. | The token ID is a label. The embedding vector is the learned numeric representation. | Lookup An integer ID selects one row from the",
+  },
+  {
+    path: "slides/module-04-day-2#attention",
+    title: "M4 D2 · Attention lets a token use earlier context",
+    snippet:
+      "Self-attention calculates how strongly each position should use information from other positions in the same sequence. | A causal language model masks future positions so a prediction cannot look at the answer it is supp",
+  },
+  {
+    path: "slides/module-04-day-2#sampling",
+    title: "M4 D2 · Sampling chooses one possible next token",
+    snippet:
+      "Sampling selects a next token from the model's probability distribution instead of always taking the highest score. | Temperature and sampling settings change variety, not the model's underlying learned knowledge. | Alwa",
+  },
+  {
+    path: "slides/module-04-day-2#tiny-model",
+    title: "M4 D2 · Train once, then suggest while typing",
+    snippet:
+      "Run the commands from the repository root after installing the Week 4 requirements. The first training run creates a checkpoint. Streamlit then loads it. Compare the simple prefix baseline with the trained GRU using the ",
+  },
+  {
+    path: "slides/module-04-day-2#position-info",
+    title: "M4 D2 · Position tells a Transformer where a token appears",
+    snippet:
+      "Positional information gives the model a representation of each token's place in the sequence. | Without position information, attention alone does not distinguish the order of the same tokens. | Token identity An embedd",
+  },
+  {
+    path: "slides/module-04-day-2#multi-head",
+    title: "M4 D2 · Multiple attention heads can learn different relationships",
+    snippet:
+      "Multi-head attention runs several attention calculations in parallel and combines their results. | The heads are not manually assigned jobs. Training learns how each head contributes. | One head Can focus on one kind of ",
+  },
+  {
+    path: "slides/module-04-day-2#encoder-decoder",
+    title: "M4 D2 · Encoder and decoder blocks have different roles",
+    snippet:
+      "A Transformer is a neural-network architecture built from attention and feed-forward blocks. Different variants use encoder blocks, decoder blocks, or both. | Learn the architecture roles. Do not implement a full Transfo",
+  },
+  {
+    path: "slides/module-04-day-2#sequence-length",
+    title: "M4 D2 · Sequence length counts the tokens the model receives",
+    snippet:
+      "Sequence length is the number of tokens in the input sequence after tokenization. | Always inspect token IDs and input shape. The visible character count is not the same as token count. | Token count The tokenizer may sp",
+  },
+  {
+    path: "slides/module-04-day-2#pretrained-inference",
+    title: "M4 D2 · Run a tiny pretrained language model",
+    snippet:
+      "Install week4/requirements-transformers.txt. The first run downloads the small checkpoint. Tokenization turns the prompt into integer IDs shaped [batch, sequence]. generate() reuses learned weights. It does not train the",
+  },
+  {
+    path: "slides/module-04-day-2#inference-cost",
+    title: "M4 D2 · Batch size and sequence length affect inference cost",
+    snippet:
+      "Inference runs a trained model on new inputs without changing its learned parameters. Latency is the time for one request. Throughput is how many requests or tokens the system processes in a given time. | Measure latency",
+  },
+  {
+    path: "slides/module-04-day-2#failure-cases",
+    title: "M4 D2 · Inspect successful and failed continuations",
+    snippet:
+      "Run the same model on several prompts. Keep the model and generation settings fixed while you compare inputs. | A familiar prefix that appears in the teaching corpus.; A prefix that ends in an uncommon word.; A very shor",
+  },
+  {
+    path: "slides/module-04-day-2#fastapi-intro",
+    title: "M4 D2 · Expose model inference through a FastAPI endpoint",
+    snippet:
+      'This excerpt assumes FastAPI, BaseModel and Field are imported, app = FastAPI() is created, and get_model_bundle() loads the model once. A JSON request such as {"prompt":"A neural network learns"} is validated before inf',
+  },
+  {
+    path: "slides/module-04-day-2#fastapi-run",
+    title: "M4 D2 · Start the server and send a prediction request",
+    snippet:
+      "Uvicorn starts the FastAPI application on your computer. The POST request sends JSON with a prompt to /complete. FastAPI validates the request, calls the already-loaded model and returns a continuation with input/output ",
+  },
+  {
+    path: "slides/module-04-day-2#privacy",
+    title: "M4 D2 · Suggestions can reveal patterns in their training data",
+    snippet:
+      "A language model learns statistical patterns from the examples used to train it. | A model's fluent output is not proof that it is correct, private or appropriate. | Use suitable data Use synthetic or approved text for c",
+  },
+  {
+    path: "slides/module-04-day-2#ghost-text-playground",
+    title: "M4 D2 · Type a prefix and accept only what you want",
+    snippet:
+      "Try the same autocomplete interaction used in the mini-project. | The model proposes a continuation. The user decides whether it becomes part of the text. | Type here Accept suggestion · Tab Dismiss · Esc Grey text is a ",
+  },
+  {
+    path: "slides/module-04-day-2#streamlit-inference",
+    title: "M4 D2 · Give the prediction a simple user interface",
+    snippet:
+      "A model interface accepts an input, prepares it for inference and displays the model's output. | Keep the interface separate from training. The app validates an input, applies the model’s preprocessing, loads a saved mod",
+  },
+  {
+    path: "slides/module-04-day-2#class5",
+    title: "M4 D2 · Build a small deep-learning prediction app",
+    snippet:
+      "Complete a reproducible neural-network or transfer-learning experiment, evaluate it honestly, and expose predictions through Streamlit.",
+  },
+  {
+    path: "slides/module-04-day-2#capstone-architecture",
+    title: "M4 D2 · Move from a dataset to a working prediction",
+    snippet:
+      "Record the data, model, settings and evaluation so another person can reproduce the result. | The project is one complete, reproducible deep-learning workflow, not a requirement to combine unrelated models. | 1 · Prepare",
+  },
+  {
+    path: "slides/module-04-day-2#capstone-criteria",
+    title: "M4 D2 · What every team must deliver",
+    snippet:
+      "A small working model with a reproducible experiment and honest limitations meets the brief better than an elaborate app with unverified predictions. | Dataset, labels, source, licence, split and baseline are documented.",
+  },
+  {
+    path: "slides/module-04-day-2#ta-rubric",
+    title: "M4 D2 · How the deep-learning project is assessed",
+    snippet:
+      "Assessment rewards a correct, reproducible experiment, meaningful evaluation and a usable prediction interface. | The project can be a small neural network or a transfer-learning demo. FastAPI is an optional extension. S",
+  },
+  {
+    path: "slides/module-04-day-2#day2-exit",
+    title: "M4 D2 · Explain your model from data to prediction",
+    snippet:
+      "In pairs, explain your project so someone who did not attend the class could reproduce and evaluate it. | What data, labels and split did you use?; What baseline did you compare against?; What do the learning curves and ",
   },
   {
     path: "curriculum/module-01",
