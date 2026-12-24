@@ -69,6 +69,18 @@ export const slides: Slide[] = [
     takeaway:"Every matrix is a 2D tensor. A tensor can have more than two dimensions, so not every tensor is a matrix.",
     notes:"Use the marks example from 01_tensors.py. Emphasise that 'matrix' describes two dimensions, while 'tensor' covers the broader family."
   },
+
+  {
+    id: "code-repository",
+    part: "kickoff",
+    layout: "workshop",
+    eyebrow: "Course materials",
+    title: "Open the bootcamp code repository",
+    question: "Open the code repository in your browser, then keep the relevant lesson folder open in VS Code as we work.",
+    panelHtml: '<div style="max-width:680px"><a href="https://github.com/ZafarAli110/ned-ai-bootcamp" target="_blank" rel="noopener" style="display:block;padding:18px;border:1px solid var(--rule);border-radius:8px;color:var(--cyan2)">NED AI Bootcamp · Code repository ↗</a></div>',
+    conclusion: "Use the code repository for lesson scripts, datasets and exercises. The slides are already open here.",
+    notes: "Give students the single code-repository link. Do not direct them to the slides source repository.",
+  },
   {
     id:"tensor-libraries",part:"class-1",layout:"table",eyebrow:"Class 1 · Three Python libraries",
     title:"NumPy, Pandas and PyTorch can hold similar values—but they are built for different jobs",
@@ -95,13 +107,6 @@ export const slides: Slide[] = [
     takeaway:"We use PyTorch tensors because they connect data, model calculations, GPU execution and gradient-based learning in one workflow—not because NumPy or Pandas are unsuitable for their own jobs.",
     notes:"Run the small requires_grad=True example in the Python lesson. Explain that Pandas and NumPy remain useful earlier in a project for preparing and exploring the dataset."
   },
-  {
-    id:"materials",part:"class-1",layout:"workshop",eyebrow:"Class 1 · Open the lab",
-    title:"Open the code and slide repositories",
-    question:"Keep the lesson script open in VS Code while we work through the first tensor example.",
-    panelHtml:'<div style="display:grid;gap:14px;max-width:680px"><a href="https://github.com/ZafarAli110/ned-ai-bootcamp/tree/feature/module-4-deep-learning/week4" target="_blank" rel="noopener" style="padding:16px;border:1px solid var(--rule);border-radius:8px;color:var(--cyan2)">Bootcamp code repository · Week 4</a><a href="https://github.com/ZafarAli110/ned-ai-bootcamp-slides/tree/feature/module-4-deep-learning" target="_blank" rel="noopener" style="padding:16px;border:1px solid var(--rule);border-radius:8px;color:var(--cyan2)">Slides repository · Module 4 decks</a></div>',
-    conclusion:"Run one numbered lesson at a time. Predict the output before you run the file.",
-    notes:"Give students the branch links for the current review. After the changes are approved and merged, the main-branch links become the stable classroom links." },
   { id:"tensor-code",part:"class-1",layout:"code",eyebrow:"Class 1 · Python",
     title:"Inspect a batch before training",lang:"python",window:"01_tensors.py",
     code:[
