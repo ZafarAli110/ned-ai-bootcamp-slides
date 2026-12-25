@@ -248,7 +248,7 @@ const aboutTutor = `<details class="ai-about">
     </ul>
     <p>Tell the tutor what you tried and ask a follow-up in the same chat. Choose <strong>New chat</strong> to change topics. Check answers against the linked course files and run code yourself. AI can make mistakes.</p>
     <h4>Access and privacy</h4>
-    <p>Use your LMS Trainee ID or ask your instructor for a guest PIN. A PIN expires 12 hours after issue. Each day you can get up to 200 fresh AI answers, subject to shared capacity. Course hints and guide answers are free.</p>
+    <p>Use your LMS Trainee ID or ask your instructor for a guest PIN. A PIN expires up to 24 hours after issue. Each day you can get up to 200 fresh AI answers, subject to shared capacity. Course hints and guide answers are free.</p>
     <p>We count usage and log technical details such as the model used. Our server does not keep a personal chat history. AI providers process your messages, so leave out personal or confidential information.</p>
     <p>Student chat history is saved only in this browser by default. On a shared computer, open <strong>History</strong> and turn off <strong>Save on this device</strong> before chatting. Delete any saved chats and sign out in <strong>Settings</strong> when you finish. Guest chats are not saved in History.</p>
   </div>
@@ -299,7 +299,7 @@ ${sections}
     </div>
     ${aboutTutor}
 ${localControls ? `    <label>Worker URL <input id="aiUrlInput" type="url" placeholder="https://ned-ai-slides-tutor...workers.dev" /></label>
-    <label>Guest / Instructor PIN (optional) <input id="aiPinInput" type="password" placeholder="Leave blank if using Trainee ID" /></label>
+    <label>Guest / Instructor PIN (optional) <div class="ai-pin-field"><input id="aiPinInput" type="password" placeholder="Leave blank if using Trainee ID" autocapitalize="off" autocorrect="off" spellcheck="false" /><button id="aiPinReveal" type="button" class="ai-pin-reveal" aria-label="Show PIN" aria-pressed="false" title="Show or hide PIN">Show</button></div></label>
     <button id="aiSaveSettings" type="button">Save in browser</button>` : ""}
   </div>
   <form id="aiAuthGate" class="ai-pin-gate ai-auth-gate" aria-labelledby="aiSignInTitle" hidden>
@@ -322,10 +322,13 @@ ${localControls ? `    <label>Worker URL <input id="aiUrlInput" type="url" place
         </div>
       </div>
       <div id="aiPinMode" hidden>
-        <p>Ask your instructor for a PIN. It expires 12 hours after issue. Guest chats are not saved in History.</p>
+        <p>Ask your instructor for a PIN. It expires up to 24 hours after issue. Guest chats are not saved in History.</p>
         <label class="ai-auth-label" for="aiPinGateInput">Guest PIN</label>
         <div class="ai-pin-row">
-          <input id="aiPinGateInput" type="password" placeholder="Enter guest PIN" autocomplete="off" />
+          <div class="ai-pin-field">
+            <input id="aiPinGateInput" type="password" placeholder="Enter guest PIN" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" />
+            <button id="aiPinGateReveal" type="button" class="ai-pin-reveal" aria-label="Show PIN" aria-pressed="false" title="Show or hide PIN">Show</button>
+          </div>
           <button id="aiUnlockBtn" type="submit" class="ai-primary">Unlock</button>
         </div>
       </div>

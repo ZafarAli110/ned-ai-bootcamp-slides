@@ -88,7 +88,7 @@ function acceptGuest(pin:string, expires:string) {
     authEnforcedByServer = true;
     showAuthGate(true,"pin");
     setAuthFeedback("Your guest PIN expired. Ask your instructor for a new one.","error");
-  },Math.min(remaining,43200000));
+  },Math.min(remaining,86400000));
   return true;
 }
 try {
@@ -2245,7 +2245,11 @@ aiAuthGate?.addEventListener("submit", async (event) => {
     }
     if (unlocked) {
       clearAuthFeedback();
-      if (aiPinGateInput) aiPinGateInput.value = "";
+      if (aiPinGateInput) {
+        aiPinGateInput.value = "";
+        aiPinGateInput.type = "password";
+      }
+      resetPinReveal("aiPinGateReveal");
       appendAiMessage("bot", "Welcome! Ask about a bootcamp lesson, lab or project.");
       aiInput?.focus();
     } else {
@@ -2260,6 +2264,28 @@ aiAuthGate?.addEventListener("submit", async (event) => {
     }
   }
 });
+function resetPinReveal(btnId: string): void {
+  const btn = document.getElementById(btnId) as HTMLButtonElement | null;
+  if (!btn) return;
+  btn.textContent = "Show";
+  btn.setAttribute("aria-pressed", "false");
+  btn.setAttribute("aria-label", "Show PIN");
+}
+function wirePinReveal(inputId: string, btnId: string): void {
+  const input = document.getElementById(inputId) as HTMLInputElement | null;
+  const btn = document.getElementById(btnId) as HTMLButtonElement | null;
+  if (!input || !btn) return;
+  btn.addEventListener("click", () => {
+    const showing = input.type === "text";
+    input.type = showing ? "password" : "text";
+    btn.textContent = showing ? "Show" : "Hide";
+    btn.setAttribute("aria-pressed", showing ? "false" : "true");
+    btn.setAttribute("aria-label", showing ? "Show PIN" : "Hide PIN");
+    input.focus();
+  });
+}
+wirePinReveal("aiPinGateInput", "aiPinGateReveal");
+wirePinReveal("aiPinInput", "aiPinReveal");
 document.querySelectorAll<HTMLButtonElement>("[data-ai-preset]").forEach((btn) => {
   btn.addEventListener("click", () => {
     const action = btn.dataset.follow as keyof typeof tutorActions | undefined;

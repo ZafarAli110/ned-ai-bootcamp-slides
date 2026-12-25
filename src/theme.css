@@ -207,6 +207,9 @@ body.ai-resizing{user-select:none;cursor:ew-resize}
 .ai-panel.auth-locked #aiSettingsBtn{display:none}
 .ai-pin-row{display:flex;gap:8px;align-items:center;min-width:0}
 .ai-pin-row input{flex:1;min-width:0}
+.ai-pin-field{display:flex;align-items:center;gap:6px;flex:1;min-width:0}
+.ai-pin-field input{flex:1;min-width:0}
+.ai-panel .ai-pin-reveal{flex:0 0 auto;width:auto;min-width:54px;padding:7px 10px;font-size:12px}
 .ai-presets{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px;border-bottom:1px solid var(--border-subtle);min-width:0;overflow-x:hidden}
 .ai-presets button{font:500 12px/1.2 var(--sans);padding:5px 10px;border-radius:999px;background:transparent;border:1px solid var(--border-subtle);color:var(--muted)}
 .ai-presets button:hover:not(:disabled){color:var(--btn-hover-ink);background:var(--btn-hover-bg);border-color:var(--rule)}
@@ -465,5 +468,5 @@ h1,h2,h3{text-wrap:balance}
 }
 @container ai-tutor (inline-size < 360px){
   .ai-pin-row{flex-wrap:wrap}
-  .ai-pin-row button{width:100%}
+  .ai-pin-row > button{width:100%}
 }
