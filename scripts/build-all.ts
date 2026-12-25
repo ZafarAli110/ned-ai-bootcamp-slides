@@ -129,7 +129,7 @@ const indexHtml = `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="color-scheme" content="light dark" />
   <script>try{const s=localStorage.getItem("color-scheme");if(s==="light"||s==="dark"){document.querySelector('meta[name="color-scheme"]').content=s;document.documentElement.dataset.theme=s;}}catch{}</script>
   <title>NED AI Engineering Bootcamp Slides</title>
@@ -170,7 +170,7 @@ const indexHtml = `<!doctype html>
     .wrap {
       max-width: 1180px;
       margin: 0 auto;
-      padding: 28px 24px 72px;
+      padding: max(20px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(56px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
     }
     .hero {
       position: relative;
@@ -276,10 +276,11 @@ const indexHtml = `<!doctype html>
       margin: 0 0 18px;
       font-family: var(--display);
       font-weight: 700;
-      font-size: 62px;
+      font-size: clamp(2.1rem, 1.3rem + 4vw, 3.85rem);
       line-height: .96;
       letter-spacing: -.04em;
       color: var(--heading);
+      text-wrap: balance;
     }
     .subtitle {
       margin: 0;
@@ -410,7 +411,7 @@ const indexHtml = `<!doctype html>
     }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
       gap: 18px;
     }
     .card {
@@ -525,8 +526,23 @@ const indexHtml = `<!doctype html>
     @media (max-width: 860px) {
       .hero { padding: 20px 24px 36px; min-height: 0; }
       .hero-copy { width: 100%; }
-      h1 { font-size: 42px; }
       .tech-art { display: none; }
+    }
+    @media (max-width: 640px) {
+      .chrome { flex-wrap: wrap; gap: 12px; margin-bottom: 28px; }
+      .chrome-right { flex-wrap: wrap; gap: 8px; }
+      .track-label { font-size: 12px; }
+      .section-head { flex-wrap: wrap; gap: 6px 12px; }
+      .hero-actions { flex-direction: column; align-items: stretch; }
+      .hero-actions :is(.primary-btn, .secondary-btn) { justify-content: center; text-align: center; }
+      .card { padding: 18px; }
+      .team-card { padding: 18px; }
+      .team-links a { overflow-wrap: anywhere; }
+      .subtitle { font-size: 17px; }
+      .hero { padding: 18px 18px 28px; }
+    }
+    @media (pointer: coarse) {
+      .theme-btn, .primary-btn, .secondary-btn { min-block-size: 44px; }
     }
   </style>
 </head>

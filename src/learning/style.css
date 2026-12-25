@@ -216,7 +216,7 @@
   border-color: color-mix(in oklab, var(--coral) 55%, var(--border-subtle));
   background: color-mix(in oklab, var(--coral) 12%, var(--paper));
 }
-#revisionDialog input {
+#revisionDialog input:is([type="checkbox"], [type="radio"]) {
   accent-color: var(--cyan);
   width: 18px;
   height: 18px;
@@ -364,12 +364,18 @@
   .ai-panel .ratingOptions button{padding:4px 8px;font-size:11px}
   .ratingOptions{gap:4px}
 }
-@media(pointer:coarse){.ai-panel .ai-presets button,.ai-panel .revisionLinks button{min-height:32px}}
+@media(max-width:640px), (max-height:520px){
+  .ai-panel .ai-presets{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .ai-panel .ai-presets::-webkit-scrollbar{display:none}
+  .ai-panel .ai-presets button{flex-shrink:0}
+}
+@media(pointer:coarse){.ai-panel .ai-presets button,.ai-panel .revisionLinks button{min-height:36px;flex-shrink:0}}
 
 /* Revision tab layout */
 #revisionDialog .rev-topbar {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
 }
 #revisionDialog .rev-topbar select {
@@ -698,8 +704,23 @@
 #revisionDialog .guide-team-card h3 {
   font: 700 15px/1.25 var(--sans);
 }
+@container ai-tutor (inline-size < 460px) {
+  #revisionDialog .guide-grid {
+    grid-template-columns: 1fr;
+  }
+}
 @media (max-width: 460px) {
   #revisionDialog .guide-grid {
     grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 640px), (pointer: coarse) {
+  #revisionDialog :is(input[type="search"], .rev-text-input, select) {
+    font-size: 16px;
+  }
+}
+@media (pointer: coarse) {
+  #revisionDialog :is(.rev-topbar button, .rev-option, .rev-topic-row, .guide-card) {
+    min-block-size: 44px;
   }
 }

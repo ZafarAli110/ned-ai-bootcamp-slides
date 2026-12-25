@@ -594,13 +594,27 @@ function clampDrawerWidth(px: number): number {
   return Math.round(Math.max(AI_DRAWER_MIN_W, Math.min(getMaxDrawerWidth(), px)));
 }
 
+function syncAiViewportHeight(): void {
+  if (!aiPanel) return;
+  if (aiPanel.classList.contains("show") && window.innerWidth <= 640 && window.visualViewport) {
+    aiPanel.style.setProperty("--ai-viewport-h", `${Math.round(window.visualViewport.height)}px`);
+  } else {
+    aiPanel.style.removeProperty("--ai-viewport-h");
+  }
+}
+
 function applyDrawerWidth(px: number, persist = false): number {
   const maxWidth = getMaxDrawerWidth();
   const clamped = clampDrawerWidth(px);
   currentDrawerWidth = clamped;
-  aiPanel?.style.setProperty("--ai-drawer-w", `${clamped}px`);
+  if (window.innerWidth <= 640) {
+    aiPanel?.style.removeProperty("--ai-drawer-w");
+  } else {
+    aiPanel?.style.setProperty("--ai-drawer-w", `${clamped}px`);
+  }
   aiResizeHandle?.setAttribute("aria-valuemax", String(maxWidth));
   aiResizeHandle?.setAttribute("aria-valuenow", String(clamped));
+  syncAiViewportHeight();
   if (persist) {
     try {
       localStorage.setItem(AI_WIDTH_KEY, String(clamped));
@@ -894,12 +908,15 @@ function toggleAiPanel(force?: boolean): void {
     if (!localConnectionControls && !getStudentToken() && !guestPin) {
       authEnforcedByServer = true;
       showAuthGate(true, "roster");
-      aiTraineeInput?.focus();
+      if (!matchMedia("(pointer: coarse)").matches && window.innerWidth > 640) {
+        aiTraineeInput?.focus();
+      }
     } else void syncAiQuota();
-    if (!authEnforcedByServer && !aiPanel.classList.contains("view-learning") && !aiPanel.classList.contains("view-history")) {
+    if (!authEnforcedByServer && !aiPanel.classList.contains("view-learning") && !aiPanel.classList.contains("view-history") && !matchMedia("(pointer: coarse)").matches && window.innerWidth > 640) {
       aiInput?.focus();
     }
   } else {
+    syncAiViewportHeight();
     window.dispatchEvent(new Event("learning-view-closed"));
   }
 }
@@ -1979,9 +1996,52 @@ addEventListener("scroll", () => {
 document.querySelectorAll<HTMLElement>("[data-go]").forEach((button) => {
   button.addEventListener("click", () => goTo(button.dataset.go ?? ""));
 });
+document.getElementById("prevSlideBtn")?.addEventListener("click", back);
+document.getElementById("nextSlideBtn")?.addEventListener("click", next);
 document.getElementById("themeToggle")?.addEventListener("click", toggleTheme);
 aiToggle?.addEventListener("click", () => toggleAiPanel());
 document.getElementById("aiClose")?.addEventListener("click", () => toggleAiPanel(false));
+
+window.visualViewport?.addEventListener("resize", syncAiViewportHeight);
+window.visualViewport?.addEventListener("scroll", syncAiViewportHeight);
+
+// Swipe left/right to step through reveal steps and slides on touch devices.
+let swipeStartX = 0;
+let swipeStartY = 0;
+let swipeTracking = false;
+document.addEventListener("touchstart", (event: TouchEvent) => {
+  if (event.touches.length !== 1) {
+    swipeTracking = false;
+    return;
+  }
+  if (aiPanel?.classList.contains("show") || helpPanel?.classList.contains("show")) {
+    swipeTracking = false;
+    return;
+  }
+  const target = event.target instanceof Element ? event.target : null;
+  if (target?.closest("input, textarea, select, button, a, pre, table, .ws-panel, .hud, .notes-panel")) {
+    swipeTracking = false;
+    return;
+  }
+  const touch = event.touches[0]!;
+  swipeStartX = touch.clientX;
+  swipeStartY = touch.clientY;
+  swipeTracking = true;
+}, { passive: true });
+document.addEventListener("touchend", (event: TouchEvent) => {
+  if (!swipeTracking || event.changedTouches.length !== 1) {
+    swipeTracking = false;
+    return;
+  }
+  swipeTracking = false;
+  const touch = event.changedTouches[0]!;
+  const dx = touch.clientX - swipeStartX;
+  const dy = touch.clientY - swipeStartY;
+  if (Math.abs(dx) >= 56 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    if (dx < 0) next();
+    else back();
+  }
+}, { passive: true });
 aiResizeHandle?.addEventListener("pointerdown", (event: PointerEvent) => {
   if (event.button !== 0 || !aiPanel) return;
   event.preventDefault();

@@ -258,7 +258,7 @@ const html = `<!doctype html>
 <html lang="${esc(deck.lang ?? "en")}">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <script>try{const s=localStorage.getItem("color-scheme");if(s==="light"||s==="dark"){document.querySelector('meta[name="color-scheme"]').content=s;document.documentElement.dataset.theme=s;}}catch{}</script>
 <title>${esc(deck.title)}</title>
@@ -273,7 +273,7 @@ ${themeVars ? `:root{${themeVars}}` : ""}
 <div class="progress" id="progress"></div>
 ${sections}
 <div class="navhint" id="navhint"><span><b>&rarr;</b> or <b>space</b> next</span><span><b>&larr;</b> back</span><span><b>O</b> overview</span>${outlineHint}<span><b>Q</b> ask AI</span><span><b>N</b> notes</span><span><b>T</b> theme</span><button id="hintclose" aria-label="Hide the shortcuts and buttons; H shows or hides them"><b>H</b> show / hide</button></div>
-<div class="hud"><button id="themeToggle" type="button" title="Toggle light or dark theme (T)"><span class="theme-to-light"><span aria-hidden="true">☀</span> Light</span><span class="theme-to-dark"><span aria-hidden="true">☾</span> Dark</span></button><button id="aiToggle" type="button" aria-controls="aiPanel" aria-expanded="false" title="Ask AI about this slide (Q)">✦ Ask AI</button><button data-go="${esc(deck.overview ?? slides[0]?.id ?? "")}">Overview</button>${outlineButton}<button id="help">? · keys</button></div>
+<div class="hud"><button id="prevSlideBtn" class="hud-nav" type="button" aria-label="Previous slide" title="Previous slide (←)">‹</button><button id="nextSlideBtn" class="hud-nav" type="button" aria-label="Next slide" title="Next slide (→)">›</button><button id="themeToggle" type="button" title="Toggle light or dark theme (T)"><span class="theme-to-light"><span aria-hidden="true">☀</span> Light</span><span class="theme-to-dark"><span aria-hidden="true">☾</span> Dark</span></button><button id="aiToggle" type="button" aria-controls="aiPanel" aria-expanded="false" title="Ask AI about this slide (Q)">✦ Ask AI</button><button data-go="${esc(deck.overview ?? slides[0]?.id ?? "")}">Overview</button>${outlineButton}<button id="help">? · keys</button></div>
 <div class="notes-panel" id="notesPanel" aria-live="polite"></div>
 <aside class="ai-panel" id="aiPanel" data-ai-url="${esc(aiUrl)}" aria-label="AI Tutor">
   <div id="aiResizeHandle" class="ai-resize-handle" role="separator" aria-orientation="vertical" aria-label="Resize AI tutor drawer" aria-valuemin="340" aria-valuemax="860" aria-valuenow="540" tabindex="0" title="Drag edge to resize (double-click to reset)"></div>
