@@ -1,0 +1,314 @@
+{
+  "neural-networks": {
+    "duration": "0:31",
+    "totalSec": 30.87,
+    "beats": [
+      {
+        "id": "neural-networks-0",
+        "start": 0.15,
+        "end": 6.03
+      },
+      {
+        "id": "neural-networks-1",
+        "start": 6.38,
+        "end": 13.91
+      },
+      {
+        "id": "neural-networks-2",
+        "start": 14.26,
+        "end": 22.51
+      },
+      {
+        "id": "neural-networks-3",
+        "start": 22.86,
+        "end": 30.47
+      }
+    ]
+  },
+  "gradient-descent": {
+    "duration": "0:30",
+    "totalSec": 29.65,
+    "beats": [
+      {
+        "id": "gradient-descent-0",
+        "start": 0.15,
+        "end": 6.4
+      },
+      {
+        "id": "gradient-descent-1",
+        "start": 6.75,
+        "end": 13.16
+      },
+      {
+        "id": "gradient-descent-2",
+        "start": 13.51,
+        "end": 20.92
+      },
+      {
+        "id": "gradient-descent-3",
+        "start": 21.27,
+        "end": 29.25
+      }
+    ]
+  },
+  "backpropagation": {
+    "duration": "0:28",
+    "totalSec": 28.1,
+    "beats": [
+      {
+        "id": "backpropagation-0",
+        "start": 0.15,
+        "end": 5.63
+      },
+      {
+        "id": "backpropagation-1",
+        "start": 5.98,
+        "end": 10.82
+      },
+      {
+        "id": "backpropagation-2",
+        "start": 11.17,
+        "end": 18.5
+      },
+      {
+        "id": "backpropagation-3",
+        "start": 18.85,
+        "end": 27.7
+      }
+    ]
+  },
+  "tokenizer": {
+    "duration": "0:30",
+    "totalSec": 29.71,
+    "beats": [
+      {
+        "id": "tokenizer-0",
+        "start": 0.15,
+        "end": 6.04
+      },
+      {
+        "id": "tokenizer-1",
+        "start": 6.39,
+        "end": 14.84
+      },
+      {
+        "id": "tokenizer-2",
+        "start": 15.19,
+        "end": 21.67
+      },
+      {
+        "id": "tokenizer-3",
+        "start": 22.02,
+        "end": 29.31
+      }
+    ]
+  },
+  "embeddings": {
+    "duration": "0:29",
+    "totalSec": 29.22,
+    "beats": [
+      {
+        "id": "embeddings-0",
+        "start": 0.15,
+        "end": 5.91
+      },
+      {
+        "id": "embeddings-1",
+        "start": 6.26,
+        "end": 14.23
+      },
+      {
+        "id": "embeddings-2",
+        "start": 14.58,
+        "end": 21.59
+      },
+      {
+        "id": "embeddings-3",
+        "start": 21.94,
+        "end": 28.82
+      }
+    ]
+  },
+  "attention": {
+    "duration": "0:28",
+    "totalSec": 27.58,
+    "beats": [
+      {
+        "id": "attention-0",
+        "start": 0.15,
+        "end": 5.67
+      },
+      {
+        "id": "attention-1",
+        "start": 6.02,
+        "end": 13.63
+      },
+      {
+        "id": "attention-2",
+        "start": 13.98,
+        "end": 20.1
+      },
+      {
+        "id": "attention-3",
+        "start": 20.45,
+        "end": 27.18
+      }
+    ]
+  },
+  "self-attention": {
+    "duration": "0:28",
+    "totalSec": 27.62,
+    "beats": [
+      {
+        "id": "self-attention-0",
+        "start": 0.15,
+        "end": 6.32
+      },
+      {
+        "id": "self-attention-1",
+        "start": 6.67,
+        "end": 12.75
+      },
+      {
+        "id": "self-attention-2",
+        "start": 13.1,
+        "end": 19.95
+      },
+      {
+        "id": "self-attention-3",
+        "start": 20.3,
+        "end": 27.22
+      }
+    ]
+  },
+  "transformer-architecture": {
+    "duration": "0:32",
+    "totalSec": 32.13,
+    "beats": [
+      {
+        "id": "transformer-architecture-0",
+        "start": 0.15,
+        "end": 8.39
+      },
+      {
+        "id": "transformer-architecture-1",
+        "start": 8.74,
+        "end": 14.66
+      },
+      {
+        "id": "transformer-architecture-2",
+        "start": 15.01,
+        "end": 23.13
+      },
+      {
+        "id": "transformer-architecture-3",
+        "start": 23.48,
+        "end": 31.73
+      }
+    ]
+  },
+  "next-word-prediction": {
+    "duration": "0:30",
+    "totalSec": 30.18,
+    "beats": [
+      {
+        "id": "next-word-prediction-0",
+        "start": 0.15,
+        "end": 7.4
+      },
+      {
+        "id": "next-word-prediction-1",
+        "start": 7.75,
+        "end": 15.55
+      },
+      {
+        "id": "next-word-prediction-2",
+        "start": 15.9,
+        "end": 23.19
+      },
+      {
+        "id": "next-word-prediction-3",
+        "start": 23.54,
+        "end": 29.78
+      }
+    ]
+  },
+  "rag": {
+    "duration": "0:32",
+    "totalSec": 31.54,
+    "beats": [
+      {
+        "id": "rag-0",
+        "start": 0.15,
+        "end": 8.24
+      },
+      {
+        "id": "rag-1",
+        "start": 8.59,
+        "end": 16.27
+      },
+      {
+        "id": "rag-2",
+        "start": 16.62,
+        "end": 23.58
+      },
+      {
+        "id": "rag-3",
+        "start": 23.93,
+        "end": 31.14
+      }
+    ]
+  },
+  "data-leakage": {
+    "duration": "0:28",
+    "totalSec": 27.54,
+    "beats": [
+      {
+        "id": "data-leakage-0",
+        "start": 0.15,
+        "end": 5.11
+      },
+      {
+        "id": "data-leakage-1",
+        "start": 5.46,
+        "end": 12.75
+      },
+      {
+        "id": "data-leakage-2",
+        "start": 13.1,
+        "end": 20.07
+      },
+      {
+        "id": "data-leakage-3",
+        "start": 20.42,
+        "end": 27.14
+      }
+    ]
+  },
+  "precision-recall": {
+    "duration": "0:25",
+    "totalSec": 25.14,
+    "beats": [
+      {
+        "id": "precision-recall-0",
+        "start": 0.15,
+        "end": 4.99
+      },
+      {
+        "id": "precision-recall-1",
+        "start": 5.34,
+        "end": 11.22
+      },
+      {
+        "id": "precision-recall-2",
+        "start": 11.57,
+        "end": 17.7
+      },
+      {
+        "id": "precision-recall-3",
+        "start": 18.05,
+        "end": 24.74
+      }
+    ]
+  }
+}

@@ -725,39 +725,90 @@
   }
 }
 
-/* Listen & Learn static audio briefings */
+/* Visual Explainers (60fps Canvas/3D + Chatterbox voice) */
 #revisionDialog .audio-list {
   display: grid;
-  gap: 12px;
+  gap: 10px;
 }
-#revisionDialog .audio-card {
-  gap: 8px;
-  padding: 14px;
+#revisionDialog .audio-picker-card {
+  width: 100%;
+  display: grid;
+  gap: 5px;
+  padding: 13px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: var(--panel);
+  text-align: left;
+}
+#revisionDialog .audio-picker-card strong {
+  font: 700 14.5px/1.28 var(--sans);
+  color: var(--ink);
+}
+#revisionDialog .audio-picker-card > small {
+  font: 400 12.5px/1.4 var(--sans);
+  color: var(--muted);
 }
 #revisionDialog .audio-meta {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  width: 100%;
 }
-#revisionDialog .audio-card h3 {
-  font: 700 15.5px/1.28 var(--sans);
+#revisionDialog .visual-player-card {
+  gap: 10px;
+  padding: 12px;
 }
-#revisionDialog .audio-card p {
-  font: 400 13.5px/1.45 var(--sans);
-  color: var(--muted);
+#revisionDialog .visual-canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--paper);
+}
+#revisionDialog .visual-caption {
+  padding: 8px 10px;
+  border-left: 3px solid var(--cyan);
+  border-radius: 4px;
+  background: var(--paper);
+  font: 500 13px/1.4 var(--sans);
+  color: var(--ink);
+}
+#revisionDialog .visual-beats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+#revisionDialog .visual-beat {
+  width: 100%;
+  min-block-size: 38px;
+  padding: 6px 9px;
+  font: 600 12px/1.25 var(--sans);
+  border-radius: 8px;
+}
+#revisionDialog button.visual-beat.is-active {
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-ink);
+  border-color: var(--btn-primary-bg);
 }
 #revisionDialog .audio-player {
   width: 100%;
   max-width: 100%;
   min-height: 44px;
 }
-#revisionDialog .audio-card details {
+#revisionDialog .visual-player-card details {
   padding: 8px 0 0;
   border: 0;
   border-top: 1px solid var(--border-subtle);
 }
-#revisionDialog .audio-card details p {
+#revisionDialog .visual-player-card details p {
   color: var(--ink);
   font-size: 13px;
+}
+@media (pointer: coarse) {
+  #revisionDialog .visual-beat,
+  #revisionDialog .audio-picker-card {
+    min-block-size: 44px;
+  }
 }

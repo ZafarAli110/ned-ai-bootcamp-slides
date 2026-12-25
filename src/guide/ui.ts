@@ -1,4 +1,5 @@
-import { audioBriefings } from "./audio-briefings";
+import { audioBriefings, type VisualExplainer } from "./audio-briefings";
+import { mountVisualStage } from "./visual-stage";
 import { course, team, guideUrl, intro } from "./course";
 import classes from "./classes.json";
 import {
@@ -155,9 +156,16 @@ export function installGuide(box: HTMLElement, host: Actions) {
   )!;
   const current = course[Number(number) - 1]!;
   const saved = new Set<number>();
-  const start = (label: string) => {
+  let stopStage: (() => void) | null = null;
+  const cleanupStage = () => {
+    stopStage?.();
+    stopStage = null;
+  };
+  const start = (label: string, showGuideBack = true) => {
+    cleanupStage();
     host.open(label);
-    if (label !== "Bootcamp Guide") btn(box, "‹ Bootcamp Guide", home);
+    if (showGuideBack && label !== "Bootcamp Guide")
+      btn(box, "‹ Bootcamp Guide", home);
   };
   function explain(parent: HTMLElement, entry: Entry) {
     if (entry.lab) labLink(parent, entry.lab);
@@ -341,15 +349,108 @@ export function installGuide(box: HTMLElement, host: Actions) {
         );
     };
   }
+  function playerPage(item: VisualExplainer) {
+    start(item.title, false);
+    btn(box, "‹ Visual Explainers", audioPage);
+    const wrap = add(box, "section");
+    wrap.className = "visual-player-card";
+
+    const meta = add(wrap, "div");
+    meta.className = "audio-meta";
+    const pill = add(meta, "span", "M" + item.module);
+    pill.className = "guide-mod-num";
+    add(meta, "small", item.duration + " · Chatterbox voice · 0 AI tokens");
+
+    const canvas = add(wrap, "canvas");
+    canvas.className = "visual-canvas";
+    canvas.setAttribute("role", "img");
+    canvas.setAttribute("aria-label", "Animated explanation: " + item.title);
+
+    const caption = add(wrap, "p", item.beats[0]?.caption ?? item.summary);
+    caption.className = "visual-caption";
+
+    const audio = add(wrap, "audio");
+    audio.className = "audio-player";
+    audio.controls = true;
+    audio.preload = "metadata";
+    audio.src = item.file;
+    audio.setAttribute("aria-label", item.title);
+
+    let activeBeat = 0;
+    let manualBeat: number | null = null;
+    const pills = add(wrap, "div");
+    pills.className = "visual-beats";
+    const beatButtons = item.beats.map((beat, idx) => {
+      const b = btn(pills, `${idx + 1} · ${beat.label}`, () => {
+        manualBeat = idx;
+        updateBeatUI(idx);
+        const slot = item.timeline[idx];
+        if (slot && Number.isFinite(audio.duration) && audio.duration > 0) {
+          audio.currentTime = slot.start;
+          void audio.play().catch(() => {});
+        }
+      });
+      b.className = idx === 0 ? "visual-beat is-active" : "visual-beat";
+      return b;
+    });
+    audio.addEventListener("play", () => {
+      manualBeat = null;
+    });
+
+    const updateBeatUI = (idx: number) => {
+      if (idx === activeBeat) return;
+      activeBeat = idx;
+      caption.textContent = item.beats[idx]?.caption ?? item.summary;
+      beatButtons.forEach((b, i) => {
+        b.classList.toggle("is-active", i === idx);
+      });
+    };
+
+    const getState = () => {
+      const t = audio.currentTime || 0;
+      let idx = 0;
+      if (manualBeat !== null && audio.paused) {
+        idx = manualBeat;
+      } else {
+        for (let i = 0; i < item.timeline.length; i++) {
+          if (t >= item.timeline[i]!.start) idx = i;
+        }
+      }
+      const slot = item.timeline[idx]!;
+      const span = Math.max(0.1, slot.end - slot.start);
+      const prog = Math.max(0, Math.min(1, (t - slot.start) / span));
+      updateBeatUI(idx);
+      const ambientTime = audio.paused ? performance.now() / 1000 : t;
+      return {
+        beatIndex: idx,
+        beatProgress: audio.paused ? 0.65 : prog,
+        time: ambientTime,
+        playing: !audio.paused,
+      };
+    };
+
+    stopStage = mountVisualStage(canvas, item.id, getState);
+    const tx = fold(wrap, "Read full transcript");
+    add(tx, "p", item.transcript);
+    const actions = add(wrap, "div");
+    actions.className = "row";
+    btn(actions, "Deep dive with AI", () =>
+      host.ask(
+        "Deep dive into " + item.title + " with curated resources.",
+        item.summary,
+      ),
+    );
+  }
   function audioPage() {
-    start("Listen & Learn");
+    start("Visual Explainers");
     const hero = add(box, "div");
     hero.className = "guide-hero";
-    add(hero, "h2", "Short audio briefings");
+    add(hero, "h2", "Animated visual explainers");
     add(
       hero,
       "small",
-      "8 concise, offline-ready explanations (~1 min each · 0 AI tokens). Current module topics appear first.",
+      audioBriefings.length +
+        " bootcamp-specific lessons synced to Chatterbox voice (0 AI tokens). Tap any topic to play.",
     );
     const list = add(box, "div");
     list.className = "audio-list";
@@ -359,31 +460,17 @@ export function installGuide(box: HTMLElement, host: Actions) {
       return aMatch - bMatch || a.module - b.module;
     });
     for (const item of sorted) {
-      const card = add(list, "section");
-      card.className = "audio-card";
+      const card = add(list, "button");
+      card.type = "button";
+      card.className = "audio-picker-card";
       const meta = add(card, "div");
       meta.className = "audio-meta";
       const pill = add(meta, "span", "M" + item.module);
       pill.className = "guide-mod-num";
       add(meta, "small", item.duration);
-      add(card, "h3", item.title);
-      add(card, "p", item.summary);
-      const audio = add(card, "audio");
-      audio.className = "audio-player";
-      audio.controls = true;
-      audio.preload = "none";
-      audio.src = item.file;
-      audio.setAttribute("aria-label", item.title);
-      const tx = fold(card, "Read transcript");
-      add(tx, "p", item.transcript);
-      const actions = add(card, "div");
-      actions.className = "row";
-      btn(actions, "Deep dive with AI", () =>
-        host.ask(
-          "Deep dive into " + item.title + " with curated resources.",
-          item.summary,
-        ),
-      );
+      add(card, "strong", item.title);
+      add(card, "small", item.summary);
+      card.onclick = () => playerPage(item);
     }
   }
   function home() {
@@ -423,12 +510,11 @@ export function installGuide(box: HTMLElement, host: Actions) {
     );
     guideCard(
       grid,
-      "Listen & Learn",
-      audioBriefings.length + " short audio briefings · 0 AI tokens",
+      "Visual Explainers",
+      audioBriefings.length + " animated lessons · Chatterbox voice · 0 AI tokens",
       [
-        "M3 18v-6a9 9 0 0 1 18 0v6",
-        "M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z",
-        "M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z",
+        "M2 6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6z",
+        "m10 9 5 3-5 3V9z",
       ],
       audioPage,
       false,
