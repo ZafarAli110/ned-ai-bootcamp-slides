@@ -6,6 +6,14 @@ export interface VivaHost {
   url: () => string;
   token: () => string;
   current: () => string;
+  askViva: (payload: {
+    question: string;
+    context: string;
+    slideId: string;
+    slideTitle: string;
+    slideText: string;
+    deckTitle: string;
+  }) => Promise<{ answer: string; latencyMs: number }>;
 }
 
 interface VivaTopic {
@@ -379,21 +387,6 @@ export function renderViva(
   const submitAnswer = async (answerText: string, myRun: number) => {
     const cleaned = answerText.trim();
     if (!cleaned || phase === "thinking" || phase === "done") return;
-    const baseUrl = host.url();
-    const token = host.token();
-    if (!baseUrl) {
-      addBubble("error", "No tutor endpoint configured.");
-      setPhase("idle", "No tutor endpoint configured");
-      return;
-    }
-    if (!token) {
-      addBubble(
-        "error",
-        "Sign in through the Chat tab with your Trainee ID or guest PIN first.",
-      );
-      setPhase("idle", "Sign in via Chat tab first");
-      return;
-    }
 
     retryBtn.hidden = true;
     setPhase("thinking");
@@ -419,45 +412,27 @@ export function renderViva(
         : `Viva Turn 2 examiner for: "${shortAnswer}". If the student is wrong, gently challenge with a 1-sentence counter-example and ask 1 concrete follow-up question. If right, probe beyond buzzwords with 1 question. Under 65 words, spoken plain English, no markdown.`
     ).slice(0, 480);
 
-    const started = performance.now();
     try {
-      const response = await fetch(baseUrl + "/ask", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-Student-Token": token,
-        },
-        body: JSON.stringify({
-          question,
-          context,
-          slideId: topic.slideId,
-          slideTitle: topic.title,
-          slideText: topic.scenario,
-          deckTitle: "Viva Check · Variant A",
-        }),
-        signal: AbortSignal.timeout(30_000),
+      const { answer, latencyMs } = await host.askViva({
+        question,
+        context,
+        slideId: topic.slideId,
+        slideTitle: topic.title,
+        slideText: topic.scenario,
+        deckTitle: "Viva Check · Variant A",
       });
-      const latencyMs = performance.now() - started;
-      const data = (await response.json()) as {
-        answer?: string;
-        detail?: string;
-        error?: string;
-      };
       if (destroyed || myRun !== runId) return;
-      if (!response.ok || !data.answer) {
-        throw new Error(data.detail || data.error || `HTTP ${response.status}`);
-      }
       lastLatencyMs = latencyMs;
       studentTurns.push(cleaned);
-      tutorReplies.push(data.answer);
+      tutorReplies.push(answer);
       lastFailedAnswer = "";
-      addBubble("tutor", data.answer, latencyMs);
+      addBubble("tutor", answer, latencyMs);
       if (isFinal) {
         logDetails.open = true;
-        speakThen(data.answer, myRun, () => setPhase("done"));
+        speakThen(answer, myRun, () => setPhase("done"));
         if (muted || !("speechSynthesis" in window)) setPhase("done");
       } else {
-        speakThen(data.answer, myRun, () => startListening(myRun));
+        speakThen(answer, myRun, () => startListening(myRun));
       }
     } catch (err) {
       if (destroyed || myRun !== runId) return;

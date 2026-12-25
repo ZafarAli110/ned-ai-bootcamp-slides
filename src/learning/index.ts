@@ -24,6 +24,14 @@ const host = (
       closeTutor: () => void;
       openLearning: (tabId: string) => void;
       closeLearning: () => void;
+      askViva: (payload: {
+        question: string;
+        context: string;
+        slideId: string;
+        slideTitle: string;
+        slideText: string;
+        deckTitle: string;
+      }) => Promise<{ answer: string; latencyMs: number }>;
     };
   }
 ).revisionHost;
