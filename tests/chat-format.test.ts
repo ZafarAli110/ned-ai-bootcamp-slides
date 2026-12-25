@@ -36,3 +36,13 @@ test("TeX cannot inject links or HTML and malformed formulas fall back to escape
   expect(html).not.toMatch(/<a\b|<img\b|<script\b/);
   expect(html).toContain("&lt;img");
 });
+test("Only https Markdown links render as safe external anchors", () => {
+  const html = formatAiReply(
+    "Watch [3Blue1Brown](https://www.youtube.com/watch?v=Ilg3gGewQ5U) and ignore [bad](javascript:alert(1)).",
+  );
+  expect(html).toContain(
+    '<a class="ai-inline-link" href="https://www.youtube.com/watch?v=Ilg3gGewQ5U" target="_blank" rel="noopener noreferrer">3Blue1Brown</a>',
+  );
+  expect(html).not.toMatch(/<a[^>]+javascript:/i);
+  expect(html).toContain("[bad](javascript:alert(1))");
+});

@@ -95,6 +95,13 @@ function matchFastPath(question: string): RoutingDecision | null {
   if (ERROR_TRACE_RE.test(q)) {
     return { tier: "complex", intent: "code_debug", source: "fast_path" };
   }
+  if (DEEP_DIVE_RE.test(q)) {
+    return {
+      tier: "complex",
+      intent: "concept_deep_dive",
+      source: "fast_path",
+    };
+  }
   return null;
 }
 

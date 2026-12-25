@@ -19,6 +19,10 @@ export function formatInlineAi(escaped: string): string {
     },
   );
   return withPlaceholders
+    .replace(
+      /\[([^\]]+)\]\((https:\/\/[^\s)<>"']+)\)/g,
+      '<a class="ai-inline-link" href="$2" target="_blank" rel="noopener noreferrer">$1</a>',
+    )
     .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
     .replace(/(?<!\*)\*(?!\s)([^*]+?)(?<!\s)\*(?!\*)/g, "<em>$1</em>")
     .replace(

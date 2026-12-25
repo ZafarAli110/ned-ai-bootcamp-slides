@@ -243,6 +243,8 @@ body.ai-resizing{user-select:none;cursor:ew-resize}
 .ai-source-link{color:var(--cyan2);font-family:var(--mono);font-size:10.5px;text-decoration:underline;text-underline-offset:2px}
 .ai-guide-source{background:transparent;border:0;padding:4px 0;cursor:pointer;text-align:left;white-space:normal;overflow-wrap:anywhere}
 .ai-source-link:hover{color:var(--cyan)}
+.ai-inline-link{color:var(--cyan2);text-decoration:underline;text-underline-offset:2px}
+.ai-inline-link:hover{color:var(--cyan)}
 .ai-meta-details summary{cursor:pointer;font:500 11px/1.2 var(--sans);color:var(--cyan2)}
 .ai-meta-details summary:hover{text-decoration:underline}
 .ai-meta-details[open]{flex-basis:100%;margin-top:2px}

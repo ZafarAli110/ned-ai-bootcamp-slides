@@ -135,17 +135,27 @@ describe("HybridDecisionRouterClient", () => {
     });
   });
 
-  test("Classifies deep-dive requests as complex concept_deep_dive", async () => {
-    const router = new HybridDecisionRouterClient(null, null);
+  test("Classifies deep-dive requests as complex concept_deep_dive on fast path before Granite", async () => {
+    let called = false;
+    const router = new HybridDecisionRouterClient(
+      {
+        run: async () => {
+          called = true;
+          return { response: '{"tier":"easy","intent":"concept"}' };
+        },
+      },
+      "gw",
+    );
     const decision = await router.classifyAsync(
-      "Give me a deeper intuition for backpropagation with curated resources",
-      "Backpropagation",
+      "Give me a deeper intuition for the previous concept with concrete examples and curated resources.",
+      "Activation functions",
     );
     expect(decision).toEqual({
       tier: "complex",
       intent: "concept_deep_dive",
-      source: "rule_fallback",
+      source: "fast_path",
     });
+    expect(called).toBe(false);
     expect(
       parseRouterJson('{"tier":"easy","intent":"concept_deep_dive"}'),
     ).toEqual({
