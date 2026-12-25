@@ -80,4 +80,31 @@ describe("BgeRepoRetrieverClient", () => {
     expect(deepResults.some((m) => m.path.startsWith("deep-dive/"))).toBe(true);
     expect(deepResults[0]?.collection).not.toBe("deep_dive");
   });
+
+  test("falls back to strong semantic matches when reranker filters everything out", async () => {
+    const { courseEntries, dimensions, embeddingModel, passageId } =
+      await import("#rest-clients/retrieval/course-corpus");
+    const tokenSlide = courseEntries.find(
+      (e) => e.path === "slides/module-04-day-2#tokens",
+    )!;
+    const retriever = new BgeRepoRetrieverClient(
+      {
+        run: async (model) =>
+          model === embeddingModel
+            ? { data: [Array(dimensions).fill(0.01)] }
+            : { response: [{ id: 0, score: 0.05 }] },
+      },
+      null,
+      13,
+      {
+        query: async () => ({
+          matches: [{ id: passageId(tokenSlide), score: 0.72 }],
+        }),
+      },
+    );
+    const results = await retriever.retrieveAsync("zzzz unmatched phrasing", 4);
+    expect(
+      results.some((m) => m.path === "slides/module-04-day-2#tokens"),
+    ).toBe(true);
+  });
 });

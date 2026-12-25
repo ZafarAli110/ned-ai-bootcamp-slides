@@ -252,24 +252,31 @@ export class BgeRepoRetrieverClient implements IRepoRetriever {
       const slide = entry.path.match(/^slides\/module-(\d+)/);
       return !slide || Number(slide[1]) <= this.publishedModules;
     };
-    const prioritize = (items: RepoMatch[]): RepoMatch[] => {
+    const prioritize = (
+      items: RepoMatch[],
+      pool: RepoMatch[] = [],
+    ): RepoMatch[] => {
       if (!includeDeepDive) return items.slice(0, limit);
       const courseAndPractical = items.filter(
         (m) => m.collection !== "deep_dive",
       );
       const deep = items.filter((m) => m.collection === "deep_dive");
-      if (!courseAndPractical.length || !deep.length) {
+      const anchor =
+        courseAndPractical[0] ?? pool.find((m) => m.collection !== "deep_dive");
+      if (!anchor || !deep.length) {
         return items.slice(0, limit);
       }
       // Keep authoritative course material first, then enrich with up to 2 deep-dive entries.
       const deepSlots = Math.min(2, deep.length, Math.max(1, limit - 1));
-      const head = courseAndPractical.slice(0, 1);
       const chosenDeep = deep.slice(0, deepSlots);
-      const rest = courseAndPractical.slice(
-        1,
-        Math.max(1, limit - chosenDeep.length),
+      const restSource = courseAndPractical.length
+        ? courseAndPractical.slice(1)
+        : [];
+      const rest = restSource.slice(
+        0,
+        Math.max(0, limit - 1 - chosenDeep.length),
       );
-      return [...head, ...chosenDeep, ...rest].slice(0, limit);
+      return [anchor, ...chosenDeep, ...rest].slice(0, limit);
     };
     const lexical = searchCourse(query, 24).filter(allowed);
     // Preserve the original wording for embeddings. Give the cross-encoder
@@ -360,7 +367,13 @@ export class BgeRepoRetrieverClient implements IRepoRetriever {
         .toSorted((a, b) => b.score - a.score)
         .map((entry) => entry.match);
 
-      return prioritize(reranked);
+      if (!reranked.length) {
+        const strongSemantic = semantic.filter((m) => (m.score ?? 0) >= 0.7);
+        const recovered = fuse(lexical, strongSemantic);
+        return prioritize(recovered, candidates);
+      }
+
+      return prioritize(reranked, candidates);
     } catch {
       return fallback;
     }
