@@ -300,24 +300,22 @@ export function renderViva(
     textarea.value = "";
     updateStatus();
 
-    const prompt = isFinal
+    const shortAnswer = cleaned.slice(0, 260);
+    const context = isFinal
       ? [
-          `You are running Turn 3 (final grading) of a 3-turn oral Viva check on "${topic.title}".`,
-          `Scenario asked: ${topic.scenario}`,
-          `Student Turn 1: ${studentTurns[0]}`,
-          `Your Turn 2 probe: ${tutorReplies[0] ?? ""}`,
-          `Student Turn 2: ${cleaned}`,
-          "Reply in plain English under 90 words using EXACTLY these 3 short lines:",
-          "Understanding: Strong (2/2) | Partial (1/2) | Needs review (0/2)",
-          "What you nailed: <1 short sentence>",
-          "One thing to watch: <1 short concrete misconception or next step>",
+          `Topic: ${topic.title}`,
+          `Viva scenario: ${topic.scenario}`,
+          `Question: ${studentTurns[0]}`,
+          `Answer: ${tutorReplies[0] ?? ""}`,
         ].join("\n")
-      : [
-          `You are running Turn 2 (probing) of a 3-turn oral Viva check on "${topic.title}".`,
-          `Scenario asked: ${topic.scenario}`,
-          `Student answer: ${cleaned}`,
-          "Acknowledge what is right in 1 sentence, then ask 1 short concrete follow-up question that probes beyond buzzwords (for example: avoid using the term itself). Stay under 65 words. Do NOT lecture or give the full answer yet.",
-        ].join("\n");
+      : [`Topic: ${topic.title}`, `Viva scenario: ${topic.scenario}`].join(
+          "\n",
+        );
+    const question = (
+      isFinal
+        ? `Viva Turn 3 grade for: "${shortAnswer}". Reply in <90 words with exactly 3 lines:\nUnderstanding: Strong (2/2) | Partial (1/2) | Needs review (0/2)\nWhat you nailed: ...\nOne thing to watch: ...`
+        : `Viva Turn 2 probe for: "${shortAnswer}". Acknowledge in 1 sentence, then ask 1 short follow-up question beyond buzzwords (<65 words). Do not give the full answer.`
+    ).slice(0, 480);
 
     const started = performance.now();
     try {
@@ -328,7 +326,8 @@ export function renderViva(
           "X-Student-Token": token,
         },
         body: JSON.stringify({
-          question: prompt,
+          question,
+          context,
           slideId: topic.slideId,
           slideTitle: topic.title,
           slideText: topic.scenario,
