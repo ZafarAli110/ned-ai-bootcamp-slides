@@ -845,7 +845,6 @@ async function syncAiQuota(candidate?:string): Promise<boolean> {
       clearInvalidAuthState(data.reason);
       const message = data.detail ?? data.error;
       if (wasStale && message) {
-        appendAiMessage("error", message);
         setAuthFeedback(message, "error");
       }
       const nextMode: "roster" | "pin" =
@@ -2187,7 +2186,6 @@ aiAuthGate?.addEventListener("submit", async (event) => {
       if (!res.ok || !data.token) {
         const msg = data.detail ?? data.error ?? "Trainee ID was not recognized. Check your LMS ID and try again.";
         setAuthFeedback(msg, "error", aiTraineeInput);
-        appendAiMessage("error", msg);
         return;
       }
       try {
@@ -2212,7 +2210,6 @@ aiAuthGate?.addEventListener("submit", async (event) => {
     } catch {
       const msg = "Could not reach the AI Worker to verify your Trainee ID.";
       setAuthFeedback(msg, "error");
-      appendAiMessage("error", msg);
     } finally {
       if (aiSignInBtn) {
         aiSignInBtn.disabled = false;
@@ -2255,7 +2252,6 @@ aiAuthGate?.addEventListener("submit", async (event) => {
     } else {
       const msg = "Could not verify that guest PIN. Check your connection or ask your instructor for a current PIN.";
       setAuthFeedback(msg, "error", aiPinGateInput);
-      appendAiMessage("error", msg);
     }
   } finally {
     if (aiUnlockBtn) {
