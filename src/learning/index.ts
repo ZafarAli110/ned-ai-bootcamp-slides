@@ -1,5 +1,4 @@
 import { installGuide } from "../guide/ui";
-import { renderViva } from "./viva";
 import { concepts, findAnswer, labEntries } from "../guide/knowledge";
 import { course } from "../guide/course";
 import classes from "../guide/classes.json";
@@ -24,14 +23,6 @@ const host = (
       closeTutor: () => void;
       openLearning: (tabId: string) => void;
       closeLearning: () => void;
-      askViva: (payload: {
-        question: string;
-        context: string;
-        slideId: string;
-        slideTitle: string;
-        slideText: string;
-        deckTitle: string;
-      }) => Promise<{ answer: string; latencyMs: number }>;
     };
   }
 ).revisionHost;
@@ -172,20 +163,15 @@ const heading = element(header, "strong", "My Revision");
 heading.id = "learningHeading";
 const body = element(dialog, "article");
 let pollTimer = 0;
-let stopViva: (() => void) | null = null;
 let learningOpen = false;
 let activeTab = "revisionOpen";
 window.addEventListener("learning-view-closed", () => {
   learningOpen = false;
   clearInterval(pollTimer);
-  stopViva?.();
-  stopViva = null;
 });
 dialog.onkeydown = (e) => e.stopPropagation();
 function view(title: string, tabId?: string) {
   clearInterval(pollTimer);
-  stopViva?.();
-  stopViva = null;
   if (tabId) activeTab = tabId;
   heading.textContent = title;
   body.replaceChildren();
@@ -194,7 +180,7 @@ function view(title: string, tabId?: string) {
   dialog.scrollTop = 0;
   heading.tabIndex = -1;
   heading.focus({ preventScroll: true });
-  if (title !== "My Revision" && title !== "Viva Check" && activeTab === "revisionOpen")
+  if (title !== "My Revision" && activeTab === "revisionOpen")
     button(body, "‹ My Revision", () => home());
 }
 async function api<T>(
@@ -559,10 +545,6 @@ function home(selected: Topic | null = lookup(host.current()) ?? null) {
         `Quiz me with 3 short check questions on "${chosen}" from ${getModuleTitle()}. Ask one question at a time and wait for my answer before giving feedback.`,
         chosen,
       );
-    });
-    button(customActions, "Viva check (voice)", () => {
-      view("Viva Check", "revisionOpen");
-      stopViva = renderViva(body, { host, onBack: () => home() });
     });
 
     const topicsSection = element(body, "section", "", "rev-topics-section");

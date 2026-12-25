@@ -339,71 +339,7 @@ if(document.body.dataset.deck) Object.assign(window,{revisionHost:{
     toggleAiPanel(true);
     setPanelView("chat");
     void askSlideAi(question,false,getActiveSlideContext(),example.slice(0,1800),true);
-  },
-  askViva: async (payload: {
-    question: string;
-    context: string;
-    slideId: string;
-    slideTitle: string;
-    slideText: string;
-    deckTitle: string;
-  }): Promise<{ answer: string; latencyMs: number }> => {
-    const baseUrl = getConfiguredAiUrl();
-    if (!baseUrl) {
-      throw new Error("No tutor endpoint configured.");
-    }
-    const headers: Record<string, string> = { "Content-Type": "application/json" };
-    const token = getStudentToken();
-    const pin = getConfiguredAiPin();
-    const studentId = getStudentId();
-    if (token) headers["X-Student-Token"] = token;
-    if (pin) headers["X-Class-Pin"] = pin;
-    if (studentId) headers["X-Student-Id"] = studentId;
-    if (!token && !pin && !localConnectionControls) {
-      throw new Error("Sign in through the Chat tab with your Trainee ID or guest PIN first.");
-    }
-    const bodyJson = JSON.stringify({
-      ...payload,
-      softOverflow: getDailyFreshCount() >= AI_SOFT_DAILY_LIMIT,
-    });
-    const retryDelaysMs = [800, 1800];
-    const started = performance.now();
-    let lastErr: unknown = null;
-    for (let attempt = 0; attempt <= retryDelaysMs.length; attempt++) {
-      try {
-        const res = await fetch(`${baseUrl}/ask`, {
-          method: "POST",
-          headers,
-          body: bodyJson,
-        });
-        if (res.status === 502 || res.status === 503 || res.status === 504) {
-          lastErr = new Error(`HTTP ${res.status}`);
-        } else {
-          const data = (await res.json()) as {
-            answer?: string;
-            detail?: string;
-            error?: string;
-          };
-          if (!res.ok || !data.answer) {
-            throw new Error(data.detail || data.error || `HTTP ${res.status}`);
-          }
-          return { answer: data.answer, latencyMs: performance.now() - started };
-        }
-      } catch (err) {
-        if (err instanceof TypeError) {
-          lastErr = new Error(
-            "Cannot reach tutor server (network or CORS blocked). Check your connection or open the published slides.",
-          );
-        } else {
-          throw err;
-        }
-      }
-      if (attempt < retryDelaysMs.length) {
-        await new Promise((r) => setTimeout(r, retryDelaysMs[attempt]));
-      }
-    }
-    throw lastErr instanceof Error ? lastErr : new Error("Failed to reach tutor.");
-  },
+  }
 }});
 function updateAiMeta(): void {
   showContext();
