@@ -84,6 +84,9 @@ const distDir = resolve(root, "dist");
 mkdirSync(distDir, { recursive: true });
 
 cpSync(resolve(root,"assets/playground"),resolve(distDir,"playground"),{recursive:true});
+if (existsSync(resolve(root, "assets/audio"))) {
+  cpSync(resolve(root, "assets/audio"), resolve(distDir, "audio"), { recursive: true });
+}
 const outlinePdfSrc = resolve(root, "assets", "ai-engineering-curriculum-outline.pdf");
 if (existsSync(outlinePdfSrc)) {
   copyFileSync(outlinePdfSrc, resolve(distDir, "ai-engineering-curriculum-outline.pdf"));

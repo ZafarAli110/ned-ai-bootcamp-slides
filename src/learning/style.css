@@ -724,3 +724,40 @@
     min-block-size: 44px;
   }
 }
+
+/* Listen & Learn static audio briefings */
+#revisionDialog .audio-list {
+  display: grid;
+  gap: 12px;
+}
+#revisionDialog .audio-card {
+  gap: 8px;
+  padding: 14px;
+}
+#revisionDialog .audio-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+#revisionDialog .audio-card h3 {
+  font: 700 15.5px/1.28 var(--sans);
+}
+#revisionDialog .audio-card p {
+  font: 400 13.5px/1.45 var(--sans);
+  color: var(--muted);
+}
+#revisionDialog .audio-player {
+  width: 100%;
+  max-width: 100%;
+  min-height: 44px;
+}
+#revisionDialog .audio-card details {
+  padding: 8px 0 0;
+  border: 0;
+  border-top: 1px solid var(--border-subtle);
+}
+#revisionDialog .audio-card details p {
+  color: var(--ink);
+  font-size: 13px;
+}

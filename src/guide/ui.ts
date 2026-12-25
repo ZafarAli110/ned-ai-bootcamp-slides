@@ -1,3 +1,4 @@
+import { audioBriefings } from "./audio-briefings";
 import { course, team, guideUrl, intro } from "./course";
 import classes from "./classes.json";
 import {
@@ -340,6 +341,51 @@ export function installGuide(box: HTMLElement, host: Actions) {
         );
     };
   }
+  function audioPage() {
+    start("Listen & Learn");
+    const hero = add(box, "div");
+    hero.className = "guide-hero";
+    add(hero, "h2", "Short audio briefings");
+    add(
+      hero,
+      "small",
+      "8 concise, offline-ready explanations (~1 min each · 0 AI tokens). Current module topics appear first.",
+    );
+    const list = add(box, "div");
+    list.className = "audio-list";
+    const sorted = [...audioBriefings].sort((a, b) => {
+      const aMatch = a.module === current.n ? 0 : 1;
+      const bMatch = b.module === current.n ? 0 : 1;
+      return aMatch - bMatch || a.module - b.module;
+    });
+    for (const item of sorted) {
+      const card = add(list, "section");
+      card.className = "audio-card";
+      const meta = add(card, "div");
+      meta.className = "audio-meta";
+      const pill = add(meta, "span", "M" + item.module);
+      pill.className = "guide-mod-num";
+      add(meta, "small", item.duration);
+      add(card, "h3", item.title);
+      add(card, "p", item.summary);
+      const audio = add(card, "audio");
+      audio.className = "audio-player";
+      audio.controls = true;
+      audio.preload = "none";
+      audio.src = item.file;
+      audio.setAttribute("aria-label", item.title);
+      const tx = fold(card, "Read transcript");
+      add(tx, "p", item.transcript);
+      const actions = add(card, "div");
+      actions.className = "row";
+      btn(actions, "Deep dive with AI", () =>
+        host.ask(
+          "Deep dive into " + item.title + " with curated resources.",
+          item.summary,
+        ),
+      );
+    }
+  }
   function home() {
     start("Bootcamp Guide");
     const hero = add(box, "div");
@@ -374,6 +420,19 @@ export function installGuide(box: HTMLElement, host: Actions) {
       () => modulePage(current),
       false,
       "skip",
+    );
+    guideCard(
+      grid,
+      "Listen & Learn",
+      audioBriefings.length + " short audio briefings · 0 AI tokens",
+      [
+        "M3 18v-6a9 9 0 0 1 18 0v6",
+        "M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z",
+        "M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z",
+      ],
+      audioPage,
+      false,
+      "audio",
     );
     const modules = fold(box, "Curriculum · 13 modules", "guide-accordion");
     for (const m of course)
