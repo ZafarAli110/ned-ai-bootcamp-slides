@@ -1,6 +1,6 @@
-// Variant A ($0/mo): 3-turn oral/text Viva check running on the existing Cloudflare Worker
-// (/ask) + browser-native Web Speech API (with automatic text fallback).
-// Designed for A/B comparison against Variant B (GCP Conversational Agents).
+// Variant A ($0/mo): Hands-free 3-turn Oral Viva Examiner running on the existing
+// Cloudflare Worker (/ask) + browser-native Web Speech API (STT + TTS).
+// No Send button required when voice is enabled; includes a collapsible "Type instead" fallback.
 
 export interface VivaHost {
   url: () => string;
@@ -23,7 +23,7 @@ const VIVA_TOPICS: VivaTopic[] = [
     title: "Data leakage at checkout",
     slideId: "checkout",
     scenario:
-      "QuickBite wants to predict delivery time at 7:00 PM when a customer taps Order. Your CSV has a column called actual_prep_time. Should you include it when training your model? Explain why in your own words.",
+      "QuickBite wants to predict delivery time at 7 PM when a customer taps Order. Your CSV has a column called actual_prep_time. Should you include it when training your model? Explain why in your own words.",
   },
   {
     id: "precision-recall",
@@ -31,7 +31,7 @@ const VIVA_TOPICS: VivaTopic[] = [
     title: "Precision vs recall (95/5 trap)",
     slideId: "confusion",
     scenario:
-      "Out of 100 QuickBite orders, 95 arrive on time and 5 arrive late. A teammate's model scores 95% accuracy by always predicting 'on time'. Why is that model useless, and which metric tells you how many late orders you actually caught?",
+      "Out of 100 QuickBite orders, 95 arrive on time and 5 arrive late. A teammate's model scores 95 percent accuracy by always predicting on time. Why is that model useless, and which metric tells you how many late orders you actually caught?",
   },
   {
     id: "overfitting",
@@ -39,7 +39,7 @@ const VIVA_TOPICS: VivaTopic[] = [
     title: "Overfitting vs underfitting",
     slideId: "underfit-overfit",
     scenario:
-      "Your housing-price model scores 99% on training rows but only 58% on validation rows it has never seen. What is happening here, and what is one concrete step you would try first?",
+      "Your housing-price model scores 99 percent on training rows but only 58 percent on validation rows it has never seen. What is happening here, and what is one concrete step you would try first?",
   },
   {
     id: "backpropagation",
@@ -47,7 +47,7 @@ const VIVA_TOPICS: VivaTopic[] = [
     title: "Backpropagation intuition",
     slideId: "backprop",
     scenario:
-      "A QuickBite order predicted 25 minutes but arrived in 40 minutes (15 minutes late). In plain English, how does backpropagation figure out which weight inside the network needs to change?",
+      "A QuickBite order predicted 25 minutes but arrived in 40 minutes, which is 15 minutes late. In plain English, how does backpropagation figure out which weight inside the network needs to change?",
   },
   {
     id: "self-attention",
@@ -55,7 +55,7 @@ const VIVA_TOPICS: VivaTopic[] = [
     title: "Self-attention in Transformers",
     slideId: "pronoun-heavy",
     scenario:
-      "Read this sentence: 'The rider left the bag because it was heavy.' How does self-attention help a language model figure out that 'it' means 'bag' instead of 'rider'?",
+      "Read this sentence: The rider left the bag because it was heavy. How does self-attention help a language model figure out that it means bag instead of rider?",
   },
   {
     id: "rag",
@@ -87,6 +87,7 @@ interface SpeechRecognitionLike {
   stop: () => void;
 }
 type SpeechCtor = new () => SpeechRecognitionLike;
+type VivaPhase = "idle" | "speaking" | "listening" | "thinking" | "done";
 
 function getSpeechCtor(): SpeechCtor | null {
   const w = window as unknown as {
@@ -94,6 +95,23 @@ function getSpeechCtor(): SpeechCtor | null {
     webkitSpeechRecognition?: SpeechCtor;
   };
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
+}
+
+function pickVoice(): SpeechSynthesisVoice | null {
+  if (!("speechSynthesis" in window)) return null;
+  const voices = window.speechSynthesis.getVoices();
+  const preferred = [
+    "Samantha",
+    "Google US English",
+    "Daniel",
+    "Karen",
+    "Google UK English Female",
+  ];
+  for (const name of preferred) {
+    const found = voices.find((v) => v.name.includes(name));
+    if (found) return found;
+  }
+  return voices.find((v) => v.lang.startsWith("en")) ?? null;
 }
 
 function el<K extends keyof HTMLElementTagNameMap>(
@@ -109,43 +127,32 @@ function el<K extends keyof HTMLElementTagNameMap>(
   return node;
 }
 
-function speakText(text: string, enabled: boolean): void {
-  if (!enabled || !("speechSynthesis" in window)) return;
-  try {
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text.replace(/[*`#]/g, ""));
-    utter.lang = "en-US";
-    utter.rate = 1.02;
-    window.speechSynthesis.speak(utter);
-  } catch {
-    // Ignore speech synthesis errors on restricted mobile webviews.
-  }
-}
-
 export function renderViva(
   box: HTMLElement,
   opts: { host: VivaHost; onBack: () => void; initialTopic?: string },
 ): () => void {
   const { host } = opts;
+  const speechCtor = getSpeechCtor();
   let topic =
     VIVA_TOPICS.find((t) => t.id === opts.initialTopic) ?? VIVA_TOPICS[0]!;
   let studentTurns: string[] = [];
   let tutorReplies: string[] = [];
-  let busy = false;
-  let done = false;
+  let phase: VivaPhase = "idle";
+  let muted = false;
   let lastFailedAnswer = "";
+  let lastLatencyMs: number | null = null;
   let recognition: SpeechRecognitionLike | null = null;
-  let listening = false;
+  let liveTranscript = "";
   let destroyed = false;
+  let runId = 0;
 
-  const stopAudio = () => {
+  const stopSpeech = () => {
     try {
       recognition?.stop();
     } catch {
       // Ignore already-stopped recognition.
     }
     recognition = null;
-    listening = false;
     try {
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     } catch {
@@ -156,7 +163,8 @@ export function renderViva(
   const backBtn = el(box, "button", "‹ My Revision");
   backBtn.type = "button";
   backBtn.onclick = () => {
-    stopAudio();
+    runId++;
+    stopSpeech();
     opts.onBack();
   };
 
@@ -164,8 +172,8 @@ export function renderViva(
 
   const head = el(card, "div", "", "viva-head");
   const statusEl = el(head, "strong", "Viva Check · Turn 1 of 3");
-  const badge = el(head, "span", "Variant A · Cloudflare ($0)", "viva-pill");
-  badge.title = "Uses existing /ask Worker + browser Web Speech API";
+  const badge = el(head, "span", "Variant A · Hands-Free ($0)", "viva-pill");
+  badge.title = "Existing /ask Worker + browser Web Speech API";
 
   const pickerRow = el(card, "div", "", "viva-picker-row");
   const select = el(pickerRow, "select", "", "viva-select");
@@ -178,41 +186,46 @@ export function renderViva(
   const resetBtn = el(pickerRow, "button", "Reset");
   resetBtn.type = "button";
 
-  const turnsBox = el(card, "div", "", "viva-turns");
-  turnsBox.setAttribute("aria-live", "polite");
+  // Hands-free Voice Orb stage
+  const stage = el(card, "div", "", "viva-stage");
+  const orb = el(stage, "button", "▶", "viva-orb");
+  orb.type = "button";
+  orb.setAttribute("aria-label", "Start hands-free Viva");
+  const phaseLabel = el(stage, "strong", "Tap to start hands-free Viva", "viva-phase");
+  const promptPreview = el(stage, "p", topic.scenario, "viva-prompt");
+  const liveBox = el(stage, "p", "", "viva-live-transcript");
+  liveBox.setAttribute("aria-live", "polite");
 
-  const voiceRow = el(card, "div", "", "viva-voice-row");
-  const speechCtor = getSpeechCtor();
-  const micBtn = el(voiceRow, "button", "🎙 Tap to speak", "viva-mic-btn");
-  micBtn.type = "button";
-  if (!speechCtor) {
-    micBtn.disabled = true;
-    micBtn.textContent = "Voice unavailable · type below";
-  }
-
-  const readLabel = el(voiceRow, "label", "", "viva-read-toggle");
-  const readToggle = document.createElement("input");
-  readToggle.type = "checkbox";
-  readToggle.checked = false;
-  readLabel.append(readToggle, document.createTextNode(" Read replies"));
-
-  const voiceNote = el(card, "small", "", "viva-voice-note");
-
-  const form = el(card, "form", "", "viva-form");
-  const textarea = document.createElement("textarea");
-  textarea.className = "viva-input";
-  textarea.rows = 3;
-  textarea.placeholder = "Explain in your own words (speak or type)...";
-  form.append(textarea);
-
-  const actions = el(form, "div", "", "row viva-actions");
-  const retryBtn = el(actions, "button", "Retry last answer");
-  retryBtn.type = "button";
-  retryBtn.hidden = true;
-  const nextTopicBtn = el(actions, "button", "Try next topic");
+  const controls = el(stage, "div", "", "row viva-controls");
+  const stopBtn = el(controls, "button", "Stop");
+  stopBtn.type = "button";
+  stopBtn.hidden = true;
+  const muteBtn = el(controls, "button", "🔊 Voice on");
+  muteBtn.type = "button";
+  muteBtn.setAttribute("aria-pressed", "true");
+  const nextTopicBtn = el(controls, "button", "Next topic →", "primary");
   nextTopicBtn.type = "button";
   nextTopicBtn.hidden = true;
-  const sendBtn = el(actions, "button", "Send answer →", "primary");
+  const retryBtn = el(controls, "button", "Retry");
+  retryBtn.type = "button";
+  retryBtn.hidden = true;
+
+  // Collapsible transcript log
+  const logDetails = el(card, "details", "", "viva-log-details");
+  el(logDetails, "summary", "Show transcript");
+  const turnsBox = el(logDetails, "div", "", "viva-turns");
+
+  // Collapsible "Type instead" fallback (auto-open if SpeechRecognition missing)
+  const typeDetails = el(card, "details", "", "viva-type-fallback");
+  if (!speechCtor) typeDetails.open = true;
+  el(typeDetails, "summary", "Type instead");
+  const form = el(typeDetails, "form", "", "viva-form");
+  const textarea = document.createElement("textarea");
+  textarea.className = "viva-input";
+  textarea.rows = 2;
+  textarea.placeholder = "Type your spoken answer here...";
+  form.append(textarea);
+  const sendBtn = el(form, "button", "Send answer →", "primary");
   sendBtn.type = "submit";
 
   const addBubble = (
@@ -224,83 +237,172 @@ export function renderViva(
     el(
       bubble,
       "span",
-      who === "tutor" ? "Tutor" : who === "student" ? "You" : "Notice",
+      who === "tutor" ? "Examiner" : who === "student" ? "You" : "Notice",
       "viva-speaker",
     );
     el(bubble, "p", text);
     if (latencyMs !== undefined) {
-      el(
-        bubble,
-        "small",
-        `${(latencyMs / 1000).toFixed(1)}s`,
-        "viva-latency",
-      );
+      el(bubble, "small", `${(latencyMs / 1000).toFixed(1)}s`, "viva-latency");
     }
     turnsBox.scrollTop = turnsBox.scrollHeight;
   };
 
-  const updateStatus = () => {
-    if (done) {
-      statusEl.textContent = "Viva Check · Turn 3 of 3 (Complete)";
-      sendBtn.disabled = true;
-      textarea.disabled = true;
-      micBtn.disabled = true;
-      nextTopicBtn.hidden = false;
-    } else {
-      const turnNum = Math.min(3, studentTurns.length + 1);
-      statusEl.textContent = `Viva Check · Turn ${turnNum} of 3`;
-      sendBtn.disabled = busy;
-      textarea.disabled = busy;
-      micBtn.disabled = busy || !speechCtor;
+  const setPhase = (next: VivaPhase, label?: string) => {
+    phase = next;
+    orb.classList.remove("is-speaking", "is-listening", "is-thinking", "is-done");
+    if (next === "idle") {
+      orb.textContent = "▶";
+      orb.setAttribute("aria-label", "Start hands-free Viva");
+      phaseLabel.textContent =
+        label ??
+        (speechCtor
+          ? "Tap to start hands-free Viva"
+          : "Voice unavailable — type your answer below");
+      stopBtn.hidden = true;
       nextTopicBtn.hidden = true;
+    } else if (next === "speaking") {
+      orb.textContent = "🔊";
+      orb.classList.add("is-speaking");
+      orb.setAttribute("aria-label", "Skip speaking and listen now");
+      phaseLabel.textContent = label ?? "Examiner speaking... (tap orb to answer)";
+      stopBtn.hidden = false;
+    } else if (next === "listening") {
+      orb.textContent = "🎙";
+      orb.classList.add("is-listening");
+      orb.setAttribute("aria-label", "Done speaking, submit answer");
+      phaseLabel.textContent = label ?? "Listening... pause or tap orb when done";
+      stopBtn.hidden = false;
+    } else if (next === "thinking") {
+      orb.textContent = "…";
+      orb.classList.add("is-thinking");
+      orb.setAttribute("aria-label", "Examiner is reviewing");
+      phaseLabel.textContent = label ?? "Examiner reviewing your answer...";
+      stopBtn.hidden = false;
+    } else if (next === "done") {
+      orb.textContent = "✓";
+      orb.classList.add("is-done");
+      orb.setAttribute("aria-label", "Viva complete");
+      const lat =
+        lastLatencyMs !== null ? ` · ${(lastLatencyMs / 1000).toFixed(1)}s` : "";
+      phaseLabel.textContent = label ?? `Viva Complete${lat}`;
+      stopBtn.hidden = true;
+      nextTopicBtn.hidden = false;
+    }
+    const turnNum = Math.min(3, studentTurns.length + 1);
+    statusEl.textContent =
+      next === "done"
+        ? "Viva Check · Complete"
+        : `Viva Check · Turn ${turnNum} of 3`;
+    sendBtn.disabled = next === "thinking" || next === "done";
+  };
+
+  const speakThen = (text: string, myRun: number, onDone: () => void) => {
+    promptPreview.textContent = text;
+    if (muted || !("speechSynthesis" in window)) {
+      setPhase("speaking", muted ? "Muted — tap orb to answer" : "Read prompt, then tap orb");
+      if (!muted) onDone();
+      return;
+    }
+    try {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text.replace(/[*`#]/g, ""));
+      utter.lang = "en-US";
+      utter.rate = 1.0;
+      const voice = pickVoice();
+      if (voice) utter.voice = voice;
+      utter.onend = () => {
+        if (!destroyed && myRun === runId) onDone();
+      };
+      utter.onerror = () => {
+        if (!destroyed && myRun === runId) onDone();
+      };
+      setPhase("speaking");
+      window.speechSynthesis.speak(utter);
+    } catch {
+      onDone();
     }
   };
 
-  const resetSession = () => {
-    stopAudio();
-    studentTurns = [];
-    tutorReplies = [];
-    busy = false;
-    done = false;
-    lastFailedAnswer = "";
-    retryBtn.hidden = true;
-    voiceNote.textContent = "";
-    textarea.value = "";
-    turnsBox.replaceChildren();
-    addBubble("tutor", topic.scenario);
-    updateStatus();
+  const startListening = (myRun: number) => {
+    if (destroyed || myRun !== runId || phase === "done") return;
+    if (!speechCtor) {
+      typeDetails.open = true;
+      setPhase("idle", "Type your answer below to continue");
+      return;
+    }
+    stopSpeech();
+    liveTranscript = "";
+    liveBox.textContent = "";
+    try {
+      const rec = new speechCtor();
+      rec.lang = "en-US";
+      rec.interimResults = true;
+      rec.continuous = false;
+      rec.onresult = (e) => {
+        const parts: string[] = [];
+        for (let i = 0; i < e.results.length; i++) {
+          const item = e.results[i]?.[0]?.transcript;
+          if (item) parts.push(item);
+        }
+        liveTranscript = parts.join(" ").trim();
+        liveBox.textContent = liveTranscript ? `“${liveTranscript}”` : "";
+      };
+      rec.onerror = (e) => {
+        if (destroyed || myRun !== runId) return;
+        recognition = null;
+        if (e.error === "no-speech") {
+          setPhase("idle", "No speech heard — tap orb to try again");
+        } else {
+          typeDetails.open = true;
+          setPhase("idle", `Mic unavailable (${e.error || "error"}) — type below`);
+        }
+      };
+      rec.onend = () => {
+        if (destroyed || myRun !== runId) return;
+        recognition = null;
+        const captured = liveTranscript.trim();
+        if (captured) {
+          void submitAnswer(captured, myRun);
+        } else if (phase === "listening") {
+          setPhase("idle", "Tap orb to answer");
+        }
+      };
+      recognition = rec;
+      setPhase("listening");
+      rec.start();
+    } catch {
+      typeDetails.open = true;
+      setPhase("idle", "Could not start mic — type below");
+    }
   };
 
-  const submitAnswer = async (answerText: string) => {
+  const submitAnswer = async (answerText: string, myRun: number) => {
     const cleaned = answerText.trim();
-    if (!cleaned || busy || done) return;
+    if (!cleaned || phase === "thinking" || phase === "done") return;
     const baseUrl = host.url();
     const token = host.token();
     if (!baseUrl) {
-      addBubble(
-        "error",
-        "No tutor endpoint configured. Open the published slides or set a Worker URL in Settings.",
-      );
+      addBubble("error", "No tutor endpoint configured.");
+      setPhase("idle", "No tutor endpoint configured");
       return;
     }
     if (!token) {
       addBubble(
         "error",
-        "Sign in through the Chat tab with your LMS Trainee ID or guest PIN first, then come back to run a live Viva check.",
+        "Sign in through the Chat tab with your Trainee ID or guest PIN first.",
       );
+      setPhase("idle", "Sign in via Chat tab first");
       return;
     }
 
     retryBtn.hidden = true;
-    busy = true;
+    setPhase("thinking");
+    liveBox.textContent = `“${cleaned}”`;
     const isFinal = studentTurns.length >= 1;
-    if (!lastFailedAnswer) {
-      addBubble("student", cleaned);
-    }
+    if (!lastFailedAnswer) addBubble("student", cleaned);
     textarea.value = "";
-    updateStatus();
 
-    const shortAnswer = cleaned.slice(0, 260);
+    const shortAnswer = cleaned.slice(0, 220);
     const context = isFinal
       ? [
           `Topic: ${topic.title}`,
@@ -313,8 +415,8 @@ export function renderViva(
         );
     const question = (
       isFinal
-        ? `Viva Turn 3 grade for: "${shortAnswer}". Reply in <90 words with exactly 3 lines:\nUnderstanding: Strong (2/2) | Partial (1/2) | Needs review (0/2)\nWhat you nailed: ...\nOne thing to watch: ...`
-        : `Viva Turn 2 probe for: "${shortAnswer}". Acknowledge in 1 sentence, then ask 1 short follow-up question beyond buzzwords (<65 words). Do not give the full answer.`
+        ? `Viva Turn 3 final grade for: "${shortAnswer}". Spoken plain English under 85 words in 3 short lines:\nUnderstanding: Strong (2/2) | Partial (1/2) | Needs review (0/2)\nWhat you nailed: ...\nOne thing to watch: ...`
+        : `Viva Turn 2 examiner for: "${shortAnswer}". If the student is wrong, gently challenge with a 1-sentence counter-example and ask 1 concrete follow-up question. If right, probe beyond buzzwords with 1 question. Under 65 words, spoken plain English, no markdown.`
     ).slice(0, 480);
 
     const started = performance.now();
@@ -341,83 +443,88 @@ export function renderViva(
         detail?: string;
         error?: string;
       };
-      if (destroyed) return;
+      if (destroyed || myRun !== runId) return;
       if (!response.ok || !data.answer) {
         throw new Error(data.detail || data.error || `HTTP ${response.status}`);
       }
+      lastLatencyMs = latencyMs;
       studentTurns.push(cleaned);
       tutorReplies.push(data.answer);
       lastFailedAnswer = "";
       addBubble("tutor", data.answer, latencyMs);
-      speakText(data.answer, readToggle.checked);
-      if (isFinal) done = true;
+      if (isFinal) {
+        logDetails.open = true;
+        speakThen(data.answer, myRun, () => setPhase("done"));
+        if (muted || !("speechSynthesis" in window)) setPhase("done");
+      } else {
+        speakThen(data.answer, myRun, () => startListening(myRun));
+      }
     } catch (err) {
-      if (destroyed) return;
+      if (destroyed || myRun !== runId) return;
       lastFailedAnswer = cleaned;
       retryBtn.hidden = false;
-      addBubble(
-        "error",
-        `Could not reach the tutor (${String(err instanceof Error ? err.message : err)}). Tap Retry last answer.`,
-      );
-    } finally {
-      if (!destroyed) {
-        busy = false;
-        updateStatus();
+      logDetails.open = true;
+      const msg = String(err instanceof Error ? err.message : err);
+      addBubble("error", `Error: ${msg}`);
+      setPhase("idle", "Could not reach tutor — tap Retry");
+    }
+  };
+
+  const resetSession = () => {
+    runId++;
+    stopSpeech();
+    studentTurns = [];
+    tutorReplies = [];
+    lastFailedAnswer = "";
+    lastLatencyMs = null;
+    liveTranscript = "";
+    liveBox.textContent = "";
+    textarea.value = "";
+    retryBtn.hidden = true;
+    logDetails.open = false;
+    turnsBox.replaceChildren();
+    promptPreview.textContent = topic.scenario;
+    addBubble("tutor", topic.scenario);
+    setPhase("idle");
+  };
+
+  orb.onclick = () => {
+    if (phase === "idle") {
+      const myRun = ++runId;
+      speakThen(topic.scenario, myRun, () => startListening(myRun));
+    } else if (phase === "speaking") {
+      const myRun = ++runId;
+      stopSpeech();
+      startListening(myRun);
+    } else if (phase === "listening") {
+      try {
+        recognition?.stop();
+      } catch {
+        // onend handles submission.
       }
+    } else if (phase === "done") {
+      resetSession();
     }
   };
 
-  micBtn.onclick = () => {
-    if (!speechCtor) return;
-    if (listening) {
-      stopAudio();
-      micBtn.textContent = "🎙 Tap to speak";
-      micBtn.classList.remove("is-listening");
-      return;
-    }
-    try {
-      const rec = new speechCtor();
-      rec.lang = "en-US";
-      rec.interimResults = true;
-      rec.continuous = false;
-      rec.onresult = (e) => {
-        const parts: string[] = [];
-        for (let i = 0; i < e.results.length; i++) {
-          const item = e.results[i]?.[0]?.transcript;
-          if (item) parts.push(item);
-        }
-        textarea.value = parts.join(" ").trim();
-      };
-      rec.onerror = (e) => {
-        voiceNote.textContent =
-          "Mic error: " + (e.error || "unavailable") + ". You can type instead.";
-        listening = false;
-        micBtn.textContent = "🎙 Tap to speak";
-        micBtn.classList.remove("is-listening");
-      };
-      rec.onend = () => {
-        listening = false;
-        micBtn.textContent = "🎙 Tap to speak";
-        micBtn.classList.remove("is-listening");
-      };
-      recognition = rec;
-      listening = true;
-      voiceNote.textContent = "Listening... speak your answer, then tap Stop.";
-      micBtn.textContent = "⏹ Stop listening";
-      micBtn.classList.add("is-listening");
-      rec.start();
-    } catch {
-      voiceNote.textContent = "Could not start microphone. Type your answer below.";
-    }
+  stopBtn.onclick = () => {
+    runId++;
+    stopSpeech();
+    setPhase("idle", "Paused — tap orb to continue");
   };
-
+  muteBtn.onclick = () => {
+    muted = !muted;
+    muteBtn.setAttribute("aria-pressed", String(!muted));
+    muteBtn.textContent = muted ? "🔇 Voice muted" : "🔊 Voice on";
+    if (muted && "speechSynthesis" in window) window.speechSynthesis.cancel();
+  };
   select.onchange = () => {
     topic = VIVA_TOPICS.find((t) => t.id === select.value) ?? VIVA_TOPICS[0]!;
     resetSession();
   };
   resetBtn.onclick = resetSession;
   retryBtn.onclick = () => {
-    if (lastFailedAnswer) void submitAnswer(lastFailedAnswer);
+    if (lastFailedAnswer) void submitAnswer(lastFailedAnswer, ++runId);
   };
   nextTopicBtn.onclick = () => {
     const idx = VIVA_TOPICS.findIndex((t) => t.id === topic.id);
@@ -427,14 +534,17 @@ export function renderViva(
   };
   form.onsubmit = (e) => {
     e.preventDefault();
-    stopAudio();
+    const text = textarea.value.trim();
+    if (!text) return;
+    stopSpeech();
     lastFailedAnswer = "";
-    void submitAnswer(textarea.value);
+    void submitAnswer(text, ++runId);
   };
 
   resetSession();
   return () => {
     destroyed = true;
-    stopAudio();
+    runId++;
+    stopSpeech();
   };
 }

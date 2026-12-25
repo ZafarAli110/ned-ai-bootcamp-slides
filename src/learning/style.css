@@ -939,6 +939,97 @@
 #revisionDialog .viva-actions {
   justify-content: flex-end;
 }
+#revisionDialog .viva-stage {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 16px 12px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: var(--paper);
+  text-align: center;
+}
+#revisionDialog button.viva-orb {
+  width: 88px;
+  height: 88px;
+  min-width: 88px;
+  min-height: 88px;
+  border-radius: 999px;
+  border: 3px solid var(--cyan);
+  background: color-mix(in oklab, var(--cyan) 14%, var(--paper));
+  color: var(--ink);
+  font: 700 30px/1 var(--sans);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  justify-self: center;
+  transition: transform 160ms ease, box-shadow 200ms ease, border-color 160ms ease;
+}
+#revisionDialog button.viva-orb.is-speaking {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 8px color-mix(in oklab, var(--cyan) 22%, transparent);
+}
+#revisionDialog button.viva-orb.is-listening {
+  border-color: var(--coral);
+  background: color-mix(in oklab, var(--coral) 16%, var(--paper));
+  box-shadow: 0 0 0 10px color-mix(in oklab, var(--coral) 24%, transparent);
+}
+#revisionDialog button.viva-orb.is-done {
+  border-color: var(--green);
+  background: color-mix(in oklab, var(--green) 16%, var(--paper));
+}
+@media (prefers-reduced-motion: no-preference) {
+  #revisionDialog button.viva-orb.is-listening {
+    animation: vivaPulse 1.3s ease-in-out infinite;
+  }
+  #revisionDialog button.viva-orb.is-speaking {
+    animation: vivaSpeak 1.6s ease-in-out infinite;
+  }
+}
+@keyframes vivaPulse {
+  0%, 100% { box-shadow: 0 0 0 6px color-mix(in oklab, var(--coral) 20%, transparent); }
+  50% { box-shadow: 0 0 0 14px color-mix(in oklab, var(--coral) 34%, transparent); }
+}
+@keyframes vivaSpeak {
+  0%, 100% { box-shadow: 0 0 0 5px color-mix(in oklab, var(--cyan) 16%, transparent); }
+  50% { box-shadow: 0 0 0 11px color-mix(in oklab, var(--cyan) 30%, transparent); }
+}
+#revisionDialog .viva-phase {
+  font: 700 13.5px/1.3 var(--sans);
+  color: var(--cyan2);
+}
+#revisionDialog .viva-prompt {
+  font: 400 13.5px/1.48 var(--sans);
+  color: var(--ink);
+  max-width: 46ch;
+}
+#revisionDialog .viva-live-transcript {
+  font: 500 12.5px/1.4 var(--sans);
+  color: var(--muted);
+  font-style: italic;
+}
+#revisionDialog .viva-live-transcript:empty {
+  display: none;
+}
+#revisionDialog .viva-controls {
+  justify-content: center;
+}
+#revisionDialog .viva-log-details,
+#revisionDialog .viva-type-fallback {
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background: var(--paper);
+  padding: 8px 11px;
+}
+#revisionDialog .viva-log-details summary,
+#revisionDialog .viva-type-fallback summary {
+  font: 600 12.5px/1.3 var(--sans);
+  color: var(--muted);
+  cursor: pointer;
+}
+#revisionDialog .viva-type-fallback .viva-form {
+  margin-top: 8px;
+}
 @media (max-width: 640px), (pointer: coarse) {
   #revisionDialog .viva-input,
   #revisionDialog .viva-select {
