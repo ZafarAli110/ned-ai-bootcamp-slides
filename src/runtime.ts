@@ -798,7 +798,10 @@ function clearInvalidAuthState(reason?: string): void {
   }
 }
 
+let lastQuotaFailureKind: "none" | "network" | "auth" = "none";
+
 async function syncAiQuota(candidate?:string): Promise<boolean> {
+  lastQuotaFailureKind = "none";
   updateSessionStatus();
   const baseUrl = getConfiguredAiUrl();
   if (!baseUrl) {
@@ -815,7 +818,17 @@ async function syncAiQuota(candidate?:string): Promise<boolean> {
     const studentId = getStudentId();
     if (studentId) headers["X-Student-Id"] = studentId;
 
-    const res = await fetch(`${baseUrl}/quota`, { method: "GET", headers });
+    let res: Response | null = null;
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      try {
+        res = await fetch(`${baseUrl}/quota`, { method: "GET", headers });
+        break;
+      } catch (err) {
+        if (attempt === 1) throw err;
+        await new Promise((resolve) => setTimeout(resolve, 350));
+      }
+    }
+    if (!res) throw new Error("quota fetch failed");
     const data = (await res.json()) as {
       authRequired?: boolean;
       rosterRequired?: boolean;
@@ -833,6 +846,7 @@ async function syncAiQuota(candidate?:string): Promise<boolean> {
       resetsAt?: string;
     };
     if (res.status === 401 && (data.authRequired || data.rosterRequired || data.pinRequired)) {
+      lastQuotaFailureKind = "auth";
       authEnforcedByServer = true;
       lastPinExpiresAt = null;
       if (pin) clearGuest();
@@ -878,6 +892,7 @@ async function syncAiQuota(candidate?:string): Promise<boolean> {
       return true;
     }
   } catch {
+    lastQuotaFailureKind = "network";
     // Leave local fallback badge visible if offline or unreachable.
     const fallbackUsed = getDailyFreshCount();
     updateQuotaBadge(Math.max(0, AI_DAILY_LIMIT - fallbackUsed), AI_DAILY_LIMIT);
@@ -2250,7 +2265,10 @@ aiAuthGate?.addEventListener("submit", async (event) => {
       appendAiMessage("bot", "Welcome! Ask about a bootcamp lesson, lab or project.");
       aiInput?.focus();
     } else {
-      const msg = "Could not verify that guest PIN. Check your connection or ask your instructor for a current PIN.";
+      const msg =
+        lastQuotaFailureKind === "network"
+          ? "Could not reach the AI Tutor server (network interrupted). Tap Unlock again or check your connection."
+          : "Could not verify that guest PIN. Check the PIN or ask your instructor for a current one.";
       setAuthFeedback(msg, "error", aiPinGateInput);
     }
   } finally {
