@@ -22,7 +22,7 @@ export function selectProviderOrder(
   if (available[0]?.provider === "local") return [available[0]];
   const complex =
     decision.tier === "complex" ||
-    ["math", "code_debug"].includes(decision.intent);
+    ["math", "code_debug", "concept_deep_dive"].includes(decision.intent);
   const priority = complex
     ? [alternate, flash, large, qwen, reasoning, small, cloud, fast, backup]
     : overflow

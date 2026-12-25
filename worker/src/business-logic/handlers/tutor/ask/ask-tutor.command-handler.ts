@@ -288,7 +288,9 @@ export class AskTutorCommandHandler implements IAskTutorCommandHandler {
 
         const lookup = resolved.lookup;
         const [retrieved, webNotes] = await Promise.all([
-          this._retriever.retrieveAsync(lookup, 4),
+          this._retriever.retrieveAsync(lookup, 4, {
+            includeDeepDive: decision.intent === "concept_deep_dive",
+          }),
           wantsWeb
             ? this._webSearch.searchAsync(request.question)
             : Promise.resolve(""),
@@ -324,7 +326,8 @@ export class AskTutorCommandHandler implements IAskTutorCommandHandler {
         const replyMaxTokens =
           decision.tier === "complex" ||
           decision.intent === "code_debug" ||
-          decision.intent === "math"
+          decision.intent === "math" ||
+          decision.intent === "concept_deep_dive"
             ? Math.max(this._config.maxTokens, 1536)
             : this._config.maxTokens;
 

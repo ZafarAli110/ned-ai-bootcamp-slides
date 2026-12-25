@@ -25,28 +25,89 @@ async function post(path: string, input: unknown) {
   const body = (await res.json()) as { result: unknown };
   return body.result;
 }
-const questions: [string, RegExp][] = [
-  ["Explain neural networks", /guide\/What is a neural network/i],
-  [
-    "Why does my model memorise training examples but perform poorly on new data?",
-    /overfit|generaliz/i,
-  ],
-  [
-    "How can I fill blank cells with typical values in pandas?",
-    /missing|fillna|imput/i,
-  ],
-  [
-    "Why must I exclude the actual delivery duration at checkout?",
-    /leakage|which delivery estimate|actual prep time/i,
-  ],
-  [
-    "How do I compare two arrows by direction instead of length?",
-    /cosine|vector-math-basics/i,
-  ],
-  ["What does train_test_split do?", /split|train_test_split/i],
+const questions: { query: string; pattern: RegExp; deepDive?: boolean }[] = [
+  {
+    query: "Explain neural networks",
+    pattern: /guide\/What is a neural network/i,
+  },
+  {
+    query:
+      "Why does my model memorise training examples but perform poorly on new data?",
+    pattern: /overfit|generaliz/i,
+  },
+  {
+    query: "How can I fill blank cells with typical values in pandas?",
+    pattern: /missing|fillna|imput/i,
+  },
+  {
+    query: "Why must I exclude the actual delivery duration at checkout?",
+    pattern: /leakage|which delivery estimate|actual prep time/i,
+  },
+  {
+    query: "How do I compare two arrows by direction instead of length?",
+    pattern: /cosine|vector-math-basics/i,
+  },
+  {
+    query: "What does train_test_split do?",
+    pattern: /split|train_test_split/i,
+  },
+  {
+    query: "What is the difference between INNER JOIN and LEFT JOIN?",
+    pattern: /join|sql/i,
+  },
+  {
+    query: "When should I use WHERE vs HAVING in SQL?",
+    pattern: /having|where/i,
+  },
+  {
+    query: "How does a confusion matrix measure precision and recall?",
+    pattern: /precision|recall|confusion/i,
+  },
+  {
+    query:
+      "What is the difference between linear regression and logistic regression?",
+    pattern: /logistic|linear|regression/i,
+  },
+  {
+    query: "How do decision trees avoid overfitting in a random forest?",
+    pattern: /tree|forest/i,
+  },
+  {
+    query: "Why must we scale features before K-Means clustering?",
+    pattern: /kmeans|k-means|cluster|scale/i,
+  },
+  {
+    query: "What does a ReLU activation function do?",
+    pattern: /relu|activation/i,
+  },
+  {
+    query: "How does backpropagation compute gradients?",
+    pattern: /backprop|gradient/i,
+  },
+  {
+    query: "What is attention in a Transformer?",
+    pattern: /attention|transformer/i,
+  },
+  { query: "How does tokenization split text for an LLM?", pattern: /token/i },
+  { query: "What is a CNN convolution filter?", pattern: /cnn|convol/i },
+  {
+    query: "Deep dive: backpropagation intuition and 3Blue1Brown video",
+    pattern: /^deep-dive\/backpropagation/i,
+    deepDive: true,
+  },
+  {
+    query: "Go deeper on attention in transformers with curated resources",
+    pattern: /^deep-dive\/attention-transformers/i,
+    deepDive: true,
+  },
+  {
+    query: "Deep dive into data leakage and scikit-learn pitfalls",
+    pattern: /^deep-dive\/data-leakage/i,
+    deepDive: true,
+  },
 ];
 let hits = 0;
-for (const [query, pattern] of questions) {
+for (const { query, pattern, deepDive } of questions) {
   // REST from a laptop can exceed Worker binding deadlines. Reuse the same
   // live embedding and nearest neighbors for the report and fusion step.
   const memo = new Map<string, Promise<unknown>>();
@@ -71,17 +132,19 @@ for (const [query, pattern] of questions) {
     null,
     13,
     index,
-  ).retrieveAsync(query);
+  ).retrieveAsync(query, 4, { includeDeepDive: deepDive });
   const hit = results.some((m) =>
     pattern.test(m.path + " " + m.title + " " + m.snippet),
   );
   if (hit) hits++;
   console.log(query, {
     hit,
+    deepDive: Boolean(deepDive),
     semantic: dense.slice(0, 2).map((m) => [m.path, m.score]),
     hybrid: results.map((m) => m.path),
   });
   if (!dense.length) throw new Error("No semantic results");
 }
-console.log("Relevant passage in top four:", hits, "of", questions.length);
+const recall = ((hits / questions.length) * 100).toFixed(1);
+console.log(`Recall@4: ${hits}/${questions.length} (${recall}%)`);
 if (hits !== questions.length) process.exitCode = 1;

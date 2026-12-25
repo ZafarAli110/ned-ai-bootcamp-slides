@@ -1,6 +1,8 @@
 import type {
+  CorpusCollection,
   IRepoRetriever,
   RepoMatch,
+  RetrieveOptions,
 } from "#business-logic-abstractions/rest-clients/repo-retriever.interface";
 import type { WorkersAiBindingLike } from "#settings/tutor.settings";
 import { courseEntries } from "./course-corpus";
@@ -130,7 +132,12 @@ function terms(text: string) {
   );
 }
 
-function makeSearch(entries: readonly (typeof REPO_INDEX)[number][]) {
+function makeSearch(
+  entries: readonly (Pick<
+    (typeof REPO_INDEX)[number],
+    "path" | "title" | "snippet"
+  > & { collection?: CorpusCollection })[],
+) {
   const frequencies = new Map<string, number>();
   const documents = entries
     .filter((e) => !e.path.includes("instructor-solutions"))
@@ -234,12 +241,37 @@ export class BgeRepoRetrieverClient implements IRepoRetriever {
     this._gatewayId = gatewayId;
   }
 
-  public async retrieveAsync(query: string, limit = 4): Promise<RepoMatch[]> {
-    const published = (entry: RepoMatch) => {
+  public async retrieveAsync(
+    query: string,
+    limit = 4,
+    options?: RetrieveOptions,
+  ): Promise<RepoMatch[]> {
+    const includeDeepDive = options?.includeDeepDive === true;
+    const allowed = (entry: RepoMatch) => {
+      if (!includeDeepDive && entry.collection === "deep_dive") return false;
       const slide = entry.path.match(/^slides\/module-(\d+)/);
       return !slide || Number(slide[1]) <= this.publishedModules;
     };
-    const lexical = searchCourse(query, 20).filter(published);
+    const prioritize = (items: RepoMatch[]): RepoMatch[] => {
+      if (!includeDeepDive) return items.slice(0, limit);
+      const courseAndPractical = items.filter(
+        (m) => m.collection !== "deep_dive",
+      );
+      const deep = items.filter((m) => m.collection === "deep_dive");
+      if (!courseAndPractical.length || !deep.length) {
+        return items.slice(0, limit);
+      }
+      // Keep authoritative course material first, then enrich with up to 2 deep-dive entries.
+      const deepSlots = Math.min(2, deep.length, Math.max(1, limit - 1));
+      const head = courseAndPractical.slice(0, 1);
+      const chosenDeep = deep.slice(0, deepSlots);
+      const rest = courseAndPractical.slice(
+        1,
+        Math.max(1, limit - chosenDeep.length),
+      );
+      return [...head, ...chosenDeep, ...rest].slice(0, limit);
+    };
+    const lexical = searchCourse(query, 24).filter(allowed);
     // Preserve the original wording for embeddings. Give the cross-encoder
     // course terminology too when a beginner describes a concept indirectly.
     const hints = aliases
@@ -260,14 +292,14 @@ export class BgeRepoRetrieverClient implements IRepoRetriever {
               setTimeout(() => resolve([]), 3000),
             ),
           ])
-        ).filter(published);
+        ).filter(allowed);
       } catch {
         /* The bundled search still works during a provider outage. */
       }
     }
     const candidates = fuse(lexical, semantic).slice(0, 10);
     // Never treat a weak semantic neighbor alone as evidence during outages.
-    const fallback = lexical.slice(0, limit);
+    const fallback = prioritize(lexical);
     if (
       !candidates.length ||
       (candidates.length === 1 && lexical.length) ||
@@ -283,7 +315,7 @@ export class BgeRepoRetrieverClient implements IRepoRetriever {
           RERANK_TIMEOUT_MS,
         );
       });
-      const options =
+      const aiOptions =
         this._gatewayId !== null
           ? { gateway: { id: this._gatewayId } }
           : undefined;
@@ -296,7 +328,7 @@ export class BgeRepoRetrieverClient implements IRepoRetriever {
           })),
           top_k: Math.min(4, candidates.length),
         },
-        options,
+        aiOptions,
       );
       const raw = (await Promise.race([aiPromise, timeoutPromise])) as {
         response?: RerankItem[];
@@ -326,10 +358,9 @@ export class BgeRepoRetrieverClient implements IRepoRetriever {
             entry !== null && entry.score >= MIN_RERANK_SCORE,
         )
         .toSorted((a, b) => b.score - a.score)
-        .slice(0, limit)
         .map((entry) => entry.match);
 
-      return reranked;
+      return prioritize(reranked);
     } catch {
       return fallback;
     }

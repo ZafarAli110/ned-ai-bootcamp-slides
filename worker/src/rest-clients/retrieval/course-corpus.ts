@@ -1,27 +1,47 @@
 import { miniEntries } from "../../mini-index";
 import { projects } from "../../project-index";
+import { deepDiveEntries } from "../../../../src/guide/deep-dive";
 import { concepts, labEntries } from "../../../../src/guide/knowledge";
 import { REPO_INDEX, type RepoEntry } from "../../repo-index";
 import { SLIDES_INDEX } from "../../slides-index";
+import type { CorpusCollection } from "#business-logic-abstractions/rest-clients/repo-retriever.interface";
+
+export interface CorpusEntry extends RepoEntry {
+  collection: CorpusCollection;
+}
 
 export const embeddingModel = "@cf/baai/bge-small-en-v1.5";
 export const dimensions = 384;
-const guide = [...concepts, ...labEntries]
+const guide: CorpusEntry[] = [...concepts, ...labEntries]
   .filter(({ title }) => title !== "Who teaches the bootcamp?")
   .map(({ title, answer }) => ({
     title,
     path: "guide/" + title,
     snippet: answer,
+    collection: "course",
   }));
+
+const tagged = (
+  entries: readonly RepoEntry[],
+  collection: CorpusCollection,
+): CorpusEntry[] => entries.map((entry) => ({ ...entry, collection }));
 
 // The vector database stores numbers and IDs only. The bundled course is the
 // sole source of passages, so a stale database cannot supply arbitrary text.
-export const courseEntries = [
-  ...Object.values(projects),
-  ...miniEntries,
+// Keep Course, Practical, and Deep Dive entries tagged so Course material
+// stays authoritative when there is a conflict.
+export const courseEntries: CorpusEntry[] = [
+  ...tagged(Object.values(projects), "course"),
+  ...tagged(miniEntries, "course"),
   ...guide,
-  ...SLIDES_INDEX,
-  ...REPO_INDEX,
+  ...tagged(SLIDES_INDEX, "course"),
+  ...tagged(REPO_INDEX, "practical"),
+  ...deepDiveEntries.map(({ path, title, snippet }) => ({
+    path,
+    title,
+    snippet,
+    collection: "deep_dive" as const,
+  })),
 ].filter(
   (e) =>
     !e.path.includes("instructor-solutions") &&

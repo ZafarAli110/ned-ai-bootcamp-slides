@@ -12,7 +12,12 @@ export type ProviderName =
 export type RouteTier = "easy" | "medium" | "complex";
 
 export type QuestionIntent =
-  "concept" | "code_debug" | "math" | "homework_fishing" | "off_topic";
+  | "concept"
+  | "concept_deep_dive"
+  | "code_debug"
+  | "math"
+  | "homework_fishing"
+  | "off_topic";
 
 export type RouterSource =
   "local" | "fast_path" | "granite_micro" | "rule_fallback";

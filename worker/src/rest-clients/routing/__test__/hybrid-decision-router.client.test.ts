@@ -134,4 +134,24 @@ describe("HybridDecisionRouterClient", () => {
       source: "fast_path",
     });
   });
+
+  test("Classifies deep-dive requests as complex concept_deep_dive", async () => {
+    const router = new HybridDecisionRouterClient(null, null);
+    const decision = await router.classifyAsync(
+      "Give me a deeper intuition for backpropagation with curated resources",
+      "Backpropagation",
+    );
+    expect(decision).toEqual({
+      tier: "complex",
+      intent: "concept_deep_dive",
+      source: "rule_fallback",
+    });
+    expect(
+      parseRouterJson('{"tier":"easy","intent":"concept_deep_dive"}'),
+    ).toEqual({
+      tier: "complex",
+      intent: "concept_deep_dive",
+      source: "granite_micro",
+    });
+  });
 });

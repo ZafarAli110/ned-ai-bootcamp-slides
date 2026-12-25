@@ -62,4 +62,22 @@ describe("BgeRepoRetrieverClient", () => {
       results.some((m) => m.path.includes("13_oop_and_persistence.py")),
     ).toBe(false);
   });
+
+  test("excludes deep-dive passages by default and keeps course first when enabled", async () => {
+    const retriever = new BgeRepoRetrieverClient(null, null);
+    const defaultResults = await retriever.retrieveAsync(
+      "backpropagation gradient descent",
+      4,
+    );
+    expect(defaultResults.some((m) => m.path.startsWith("deep-dive/"))).toBe(
+      false,
+    );
+    const deepResults = await retriever.retrieveAsync(
+      "deep dive backpropagation gradient descent",
+      4,
+      { includeDeepDive: true },
+    );
+    expect(deepResults.some((m) => m.path.startsWith("deep-dive/"))).toBe(true);
+    expect(deepResults[0]?.collection).not.toBe("deep_dive");
+  });
 });

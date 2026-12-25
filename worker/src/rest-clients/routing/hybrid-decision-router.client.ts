@@ -16,11 +16,15 @@ const ROUTER_TIMEOUT_MS = 4500;
 const VALID_TIERS = new Set<RouteTier>(["easy", "medium", "complex"]);
 const VALID_INTENTS = new Set<QuestionIntent>([
   "concept",
+  "concept_deep_dive",
   "code_debug",
   "math",
   "homework_fishing",
   "off_topic",
 ]);
+
+const DEEP_DIVE_RE =
+  /\b(deep\s*dive|go deeper|deeper intuition|3blue1brown|karpathy|recommended (?:video|reading|resource)s?|visual intuition|curated resources?)\b/i;
 
 const COMPLEX_KEYWORD_RE =
   /\b(why|step[- ]by[- ]step|walk\s*through|compare|difference|debug|error|traceback|exception|bug|fix|derive|proof|gradient|backprop|matrix|dimension|implement|write)\b/i;
@@ -53,6 +57,13 @@ export function classifyByRules(question: string): RoutingDecision {
     return {
       tier: "medium",
       intent: "homework_fishing",
+      source: "rule_fallback",
+    };
+  }
+  if (DEEP_DIVE_RE.test(q)) {
+    return {
+      tier: "complex",
+      intent: "concept_deep_dive",
       source: "rule_fallback",
     };
   }
@@ -111,7 +122,12 @@ export function parseRouterJson(raw: string): RoutingDecision | null {
       return null;
     }
     let tier = parsed.tier as RouteTier;
-    if ((intent === "code_debug" || intent === "math") && tier === "easy") {
+    if (
+      (intent === "code_debug" ||
+        intent === "math" ||
+        intent === "concept_deep_dive") &&
+      tier === "easy"
+    ) {
       tier = "complex";
     }
     return { tier, intent, source: "granite_micro" };

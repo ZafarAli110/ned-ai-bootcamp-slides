@@ -172,6 +172,10 @@ export function buildSystemPrompt(decision: RoutingDecision): string {
     lines.push(
       "Walk through the exact numbers step by step before generalizing with symbols.",
     );
+  } else if (decision.intent === "concept_deep_dive") {
+    lines.push(
+      "Give deeper intuition grounded in the course excerpts first, then include relevant curated external links or videos verbatim from any retrieved deep-dive passages. Do not invent URLs.",
+    );
   }
 
   return lines.join(" ");

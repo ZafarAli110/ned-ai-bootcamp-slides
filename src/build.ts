@@ -391,6 +391,7 @@ ${localControls ? `    <label>Worker URL <input id="aiUrlInput" type="url" place
           <button type="button" data-follow="Pitfalls" data-ai-preset="What is one common beginner mistake on this slide?" aria-label="Common mistake" title="Show a common beginner mistake">Pitfalls</button>
           <button type="button" data-follow="Visualize" data-ai-preset="Show the main idea on this slide visually with labels and units.">Visualize</button>
           <button type="button" data-follow="Python" data-ai-preset="Show a small Python example for this slide with comments and output.">Python</button>
+          <button type="button" data-follow="DeepDive" data-ai-preset="Give me a deeper intuition for this slide with concrete examples and curated resources." title="Deeper intuition and curated resources">Deep dive</button>
           <button type="button" data-ai-preset="Explain this slide simply for a complete beginner." title="Return to the slide on screen">This slide</button>
           ${projectQuestion ? `<button type="button" data-ai-preset="${projectQuestion}" title="Walk through this module's project">Project</button>` : ""}
         </div>

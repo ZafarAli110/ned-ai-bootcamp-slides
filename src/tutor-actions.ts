@@ -9,6 +9,8 @@ export const tutorActions = {
   Visualize: "Show the previous example visually with labels and units.",
   Python:
     "Show the previous example in beginner-friendly Python with comments and expected output.",
+  DeepDive:
+    "Give me a deeper intuition for the previous concept with concrete examples and curated resources.",
 };
 export function tutorAction(question: string) {
   return (Object.keys(tutorActions) as (keyof typeof tutorActions)[]).find(

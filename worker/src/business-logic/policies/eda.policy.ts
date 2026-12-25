@@ -74,6 +74,8 @@ export function edaGuide(
       "\n" +
       mean +
       "\n```\n\nChange 90 to 120. Predict the new mean before running the code.",
+    DeepDive:
+      "**Deeper intuition: why mean and median tell different stories**\n\nMean adds every wait time (`185 / 5 = 37 min`), so one 90-minute outlier drags it up. Median sorts the list and picks the middle value (`25 min`), ignoring how extreme the top value is. That is why real delivery dashboards report both percentiles (p50/p90) and averages.\n\n**Further reading:** [Pandas: 10 minutes to pandas](https://pandas.pydata.org/docs/user_guide/10min.html) for `.describe()` and quantile checks.",
   };
   return {
     answer: replies[action ?? "intro"],
