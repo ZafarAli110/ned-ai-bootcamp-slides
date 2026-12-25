@@ -305,7 +305,11 @@ test("guest PIN expires exactly 12 hours after issuance, even if used just befor
         env,
         makeCtx(),
       );
-    expect((await mint({ ttlHours: 13 })).status).toBe(400);
+    expect((await mint({ ttlHours: 25 })).status).toBe(400);
+    const mint24 = await mint({ ttlHours: 24 });
+    expect(mint24.status).toBe(200);
+    const data24 = (await mint24.json()) as { expiresAtIso: string };
+    expect(Date.parse(data24.expiresAtIso)).toBe(issued + 24 * 3600000);
     const data = (await (await mint({})).json()) as {
       pins: string[];
       expiresAtIso: string;

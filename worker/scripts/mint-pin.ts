@@ -51,8 +51,8 @@ function parseArgs(argv: string[]): ParsedArgs {
     }
   }
 
-  if (!Number.isInteger(ttlHours) || ttlHours < 1 || ttlHours > 12) {
-    console.error("Error: --hours must be a number between 1 and 12.");
+  if (!Number.isInteger(ttlHours) || ttlHours < 1 || ttlHours > 24) {
+    console.error("Error: --hours must be a number between 1 and 24.");
     process.exit(1);
   }
   if (!Number.isFinite(count) || count < 1 || count > 60) {
@@ -76,7 +76,7 @@ function printUsageAndExit(code: number): never {
     [
       "Usage: bun run guest-pin [options]",
       "Options:",
-      "  --hours <1..12>   Expiry duration in hours (default: 12)",
+      "  --hours <1..24>   Expiry duration in hours (default: 12)",
       "  --one-time         Bind each PIN to a single browser device",
       "  --count <1..60>    Number of PINs to generate (default: 1)",
       "  --label <text>     Optional label shown in --list output",
