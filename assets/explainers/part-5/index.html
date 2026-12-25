@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Part 5: Transformers &amp; Next-Word Prediction</title>
+  <style>
+    :root {
+      --bg: #0f1517;
+      --surface: #161e21;
+      --surface-2: #1e282c;
+      --ink: #ecf2f3;
+      --muted: #a1b2b5;
+      --border: #2c3b40;
+      --accent: #63c2ce;
+      --accent-ink: #0a171a;
+      --coral: #e58355;
+      --warm: #e5b869;
+      --green: #69c793;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.42);
+    }
+
+    html[data-theme="light"] {
+      --bg: #f3f6f7;
+      --surface: #ffffff;
+      --surface-2: #eef3f5;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --accent: #0b6e82;
+      --accent-ink: #ffffff;
+      --coral: #b84414;
+      --warm: #9a5a0a;
+      --green: #157347;
+      --shadow: 0 18px 42px rgba(15, 23, 42, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      display: flex;
+      justify-content: center;
+      padding: 20px 16px 36px;
+    }
+
+    .app { width: 100%; max-width: 1020px; display: flex; flex-direction: column; gap: 14px; }
+    .header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .title-group h1 { margin: 0; font-size: clamp(18px, 2.4vw, 24px); font-weight: 700; letter-spacing: -0.02em; }
+    .title-group p { margin: 3px 0 0; font-size: 13px; color: var(--muted); }
+    .badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; }
+    .stage-wrap { position: relative; width: 100%; aspect-ratio: 16 / 9; background: var(--surface); }
+    canvas { display: block; width: 100%; height: 100%; }
+    .caption-bar { min-height: 58px; padding: 12px 18px; border-top: 1px solid var(--border); background: var(--surface-2); display: flex; align-items: center; gap: 12px; }
+    .caption-tag { flex-shrink: 0; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 4px 8px; border-radius: 6px; background: var(--accent); color: var(--accent-ink); }
+    .caption-text { margin: 0; font-size: clamp(13px, 1.5vw, 15px); line-height: 1.45; color: var(--ink); }
+    .controls { padding: 14px 16px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 12px; }
+    .transport { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .audio-notice { display: none; margin: 0; padding: 8px 12px; border-radius: 9px; border: 1px solid var(--warm); background: color-mix(in srgb, var(--warm) 14%, var(--surface)); color: var(--ink); font-size: 12px; line-height: 1.4; }
+    .audio-notice.visible { display: block; }
+    #audio { width: 100%; height: 36px; display: block; }
+    button { font: inherit; cursor: pointer; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); color: var(--ink); padding: 8px 14px; font-size: 13px; font-weight: 600; }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); min-width: 96px; }
+    .scrubber-wrap { flex: 1; min-width: 180px; display: flex; align-items: center; gap: 10px; }
+    input[type="range"] { flex: 1; accent-color: var(--accent); cursor: pointer; height: 6px; }
+    .time-readout { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 12px; color: var(--muted); min-width: 82px; text-align: right; }
+    select { font: inherit; font-size: 12px; font-weight: 600; color: var(--ink); background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; cursor: pointer; }
+    .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .step-btn { padding: 8px 6px; font-size: 12px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-radius: 9px; background: var(--surface); color: var(--muted); }
+    .step-btn.active { background: color-mix(in srgb, var(--accent) 16%, var(--surface)); border-color: var(--accent); color: var(--ink); }
+    .note { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 0 4px; }
+    @media (max-width: 720px) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } .caption-bar { flex-direction: column; align-items: flex-start; gap: 6px; } }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="title-group">
+        <h1 id="pageTitle">Part 5: Transformers &amp; Next-Word Prediction</h1>
+        <p id="pageSub">AI &amp; LLM Journey (Finale: Combining Parts 1 through 4)</p>
+      </div>
+      <a class="badge" href="../index.html" style="text-decoration:none;color:var(--accent);border-color:var(--accent);">‹ All 6 Videos</a>
+    </header>
+
+    <section class="card">
+      <div class="stage-wrap">
+        <canvas id="stage" width="960" height="540" aria-label="Animated explanation of Transformer architecture and next-word prediction"></canvas>
+      </div>
+      <div class="caption-bar">
+        <span class="caption-tag" id="captionTag">Step 1</span>
+        <p class="caption-text" id="captionText">Loading timeline...</p>
+      </div>
+      <div class="controls">
+        <div class="transport">
+          <button id="playBtn" class="primary" type="button">Play</button>
+          <div class="scrubber-wrap">
+            <input id="scrubber" type="range" min="0" max="100" step="0.05" value="0" aria-label="Playback position" />
+            <span class="time-readout" id="timeReadout">0:00 / 0:00</span>
+          </div>
+          <select id="speedSel" aria-label="Playback speed">
+            <option value="0.85">0.85x</option>
+            <option value="1" selected>1.0x</option>
+            <option value="1.25">1.25x</option>
+          </select>
+          <button id="themeBtn" type="button">Light mode</button>
+        </div>
+        <p id="audioNotice" class="audio-notice" role="status" aria-live="polite"></p>
+        <audio id="audio" controls preload="auto" src="./transformers-next-word.mp3"></audio>
+        <div class="steps" id="stepsRow" role="tablist" aria-label="Explainer steps"></div>
+      </div>
+    </section>
+
+    <div class="note">
+      <span>Shortcuts: Space = Play/Pause · Left/Right = Jump step</span>
+      <span>Illustrative next-token probabilities (sum = 100%) · Completes the 5-part AI &amp; LLM journey</span>
+    </div>
+  </main>
+
+  <script src="./timeline.js"></script>
+  <script>
+    (() => {
+      const FALLBACK = {
+        title: "Part 5: Transformers & Next-Word Prediction",
+        subtitle: "AI & LLM Journey (Finale: Combining Parts 1 through 4)",
+        duration: "2:25",
+        totalSec: 145,
+        beats: [
+          { id: "tf-0", label: "1. The Transformer", caption: "Part 5 of 5: The Transformer combines Neurons, Training, Tokens/Embeddings, and Attention into a real LLM.", start: 0, end: 18 },
+          { id: "tf-1", label: "2. Next-Token Job", caption: 'One core job: given "Karachi is famous for spicy ___", score every possible next token.', start: 18, end: 36 },
+          { id: "tf-2", label: "3. Tokens + Order", caption: "Token Embeddings + Position Numbers preserve word order (dog bites man != man bites dog).", start: 36, end: 54 },
+          { id: "tf-3", label: "4. Transformer Block", caption: "1 Transformer Block = Self-Attention (Part 4) + Feed-Forward ReLU Network (Part 1) + Skip Connections.", start: 54, end: 72 },
+          { id: "tf-4", label: "5. Stacking Blocks", caption: "LLMs stack 32 to 96+ identical blocks: grammar -> facts & context -> next-token prediction.", start: 72, end: 90 },
+          { id: "tf-5", label: "6. Probabilities", caption: "Softmax outputs probabilities summing to 100%: biryani 62%, nihari 24%, food 9%, halwa 1%, others 4%.", start: 90, end: 108 },
+          { id: "tf-6", label: "7. Temperature", caption: "Temperature reshapes probabilities: Low (0.2) = focused/factual; High (1.2) = creative/varied.", start: 108, end: 126 },
+          { id: "tf-7", label: "8. Generation Loop", caption: "Autoregressive loop: predict 1 token -> append to prompt -> repeat. You completed the 5-part AI & LLM journey!", start: 126, end: 145 },
+        ],
+      };
+
+      const timeline = window.TF_TIMELINE || FALLBACK;
+      const params = new URLSearchParams(window.location.search);
+      const forcedBeatParam = params.get("beat");
+      const forcedProgressParam = params.get("p");
+      const THEME_KEY = "color-scheme";
+      const storedTheme = (() => { try { const v = localStorage.getItem(THEME_KEY); return v === "light" || v === "dark" ? v : null; } catch { return null; } })();
+      const forcedTheme = params.get("theme") || storedTheme;
+      if (forcedTheme === "light" || forcedTheme === "dark") document.documentElement.dataset.theme = forcedTheme;
+
+      const LIGHT = { bg: "#FFFFFF", surface: "#F1F5F9", surface2: "#E2E8F0", ink: "#0F172A", muted: "#475569", rule: "#CBD5E1", cyan: "#0B6E82", cyanSoft: "rgba(11,110,130,0.13)", coral: "#B84414", coralSoft: "rgba(184,68,20,0.13)", warm: "#9A5A0A", warmSoft: "rgba(154,90,10,0.14)", green: "#157347", greenSoft: "rgba(21,115,71,0.14)", red: "#B42318", redSoft: "rgba(180,35,24,0.12)" };
+      const DARK = { bg: "#141C1E", surface: "#1C2629", surface2: "#243135", ink: "#EDF3F4", muted: "#A3B4B8", rule: "#36474C", cyan: "#63C2CE", cyanSoft: "rgba(99,194,206,0.15)", coral: "#E58355", coralSoft: "rgba(229,131,85,0.16)", warm: "#E5B869", warmSoft: "rgba(229,184,105,0.16)", green: "#69C793", greenSoft: "rgba(105,199,147,0.16)", red: "#F27474", redSoft: "rgba(242,116,116,0.16)" };
+      const palette = () => (document.documentElement.dataset.theme === "light" ? LIGHT : DARK);
+
+      const VW = 960, VH = 540;
+      const canvas = document.getElementById("stage");
+      const ctx = canvas.getContext("2d");
+      const audio = document.getElementById("audio");
+      const playBtn = document.getElementById("playBtn");
+      const scrubber = document.getElementById("scrubber");
+      const timeReadout = document.getElementById("timeReadout");
+      const speedSel = document.getElementById("speedSel");
+      const themeBtn = document.getElementById("themeBtn");
+      const audioNotice = document.getElementById("audioNotice");
+      const stepsRow = document.getElementById("stepsRow");
+      const captionTag = document.getElementById("captionTag");
+      const captionText = document.getElementById("captionText");
+
+      document.getElementById("pageTitle").textContent = timeline.title;
+      document.getElementById("pageSub").textContent = timeline.subtitle + "";
+      scrubber.max = String(timeline.totalSec);
+
+      const stepBtns = timeline.beats.map((beat) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "step-btn"; b.setAttribute("role", "tab");
+        b.textContent = beat.label; b.title = beat.label;
+        b.addEventListener("click", () => { state.forcedBeat = null; state.forcedProgress = null; seekTo(Math.max(0, beat.start)); syncUI(); draw(); });
+        stepsRow.append(b); return b;
+      });
+
+      const state = {
+        forcedBeat: forcedBeatParam !== null ? Math.max(0, Math.min(timeline.beats.length - 1, Number(forcedBeatParam))) : null,
+        forcedProgress: forcedProgressParam !== null ? Math.max(0, Math.min(1, Number(forcedProgressParam))) : null,
+        activeBeat: -1, fallbackPlaying: false, fallbackTime: 0, fallbackLastMs: 0, useFallback: false,
+      };
+      const showNotice = (msg) => { if (!msg) { audioNotice.textContent = ""; audioNotice.classList.remove("visible"); return; } audioNotice.textContent = msg; audioNotice.classList.add("visible"); };
+      const getTime = () => {
+        if (state.useFallback) {
+          if (state.fallbackPlaying) {
+            const now = performance.now();
+            state.fallbackTime = Math.min(timeline.totalSec, state.fallbackTime + Math.max(0, ((now - state.fallbackLastMs) / 1000) * Number(speedSel.value || 1)));
+            state.fallbackLastMs = now;
+            if (state.fallbackTime >= timeline.totalSec) state.fallbackPlaying = false;
+          }
+          return state.fallbackTime;
+        }
+        return Number.isFinite(audio.currentTime) ? audio.currentTime : 0;
+      };
+      const isPlaying = () => (state.useFallback ? state.fallbackPlaying : !audio.paused);
+      const seekTo = (sec) => { const c = Math.max(0, Math.min(timeline.totalSec, sec)); state.fallbackTime = c; state.fallbackLastMs = performance.now(); try { if (audio.readyState >= 1) audio.currentTime = c; } catch {} };
+      const startFallback = (reason) => {
+        const cur = Number.isFinite(audio.currentTime) && audio.currentTime > 0 ? audio.currentTime : state.fallbackTime;
+        state.useFallback = true; state.fallbackTime = cur >= timeline.totalSec - 0.1 ? 0 : cur; state.fallbackPlaying = true; state.fallbackLastMs = performance.now();
+        showNotice(reason || "Audio autoplay was blocked. Tap the play button on the audio bar below to hear narration.");
+      };
+      const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
+      const easeOut = (t) => 1 - Math.pow(1 - clamp(t), 3);
+      const seg = (p, a, b) => easeOut((p - a) / (b - a));
+      const fmt = (sec) => { const s = Math.max(0, Math.floor(sec)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+      const updateThemeButton = () => { themeBtn.textContent = document.documentElement.dataset.theme === "light" ? "Dark mode" : "Light mode"; };
+      updateThemeButton();
+
+      function currentBeatInfo() {
+        if (state.forcedBeat !== null) return { idx: state.forcedBeat, p: state.forcedProgress !== null ? state.forcedProgress : 0.9, t: timeline.beats[state.forcedBeat].start };
+        const t = getTime(); let idx = 0;
+        for (let i = 0; i < timeline.beats.length; i++) if (t >= timeline.beats[i].start) idx = i;
+        const beat = timeline.beats[idx];
+        return { idx, p: clamp((t - beat.start) / Math.max(0.1, beat.end - beat.start)), t };
+      }
+
+      function syncUI() {
+        const { idx, t } = currentBeatInfo();
+        if (idx !== state.activeBeat) {
+          state.activeBeat = idx; const beat = timeline.beats[idx];
+          captionTag.textContent = beat.label; captionText.textContent = beat.caption;
+          stepBtns.forEach((b, i) => { b.classList.toggle("active", i === idx); b.setAttribute("aria-selected", String(i === idx)); });
+        }
+        scrubber.value = String(t); timeReadout.textContent = `${fmt(t)} / ${fmt(timeline.totalSec)}`;
+        playBtn.textContent = isPlaying() ? "Pause" : "Play";
+      }
+
+      playBtn.addEventListener("click", async () => {
+        state.forcedBeat = null; state.forcedProgress = null;
+        if (isPlaying()) { if (state.useFallback) state.fallbackPlaying = false; else audio.pause(); syncUI(); return; }
+        if (getTime() >= timeline.totalSec - 0.1) seekTo(0);
+        state.useFallback = false; showNotice("");
+        try {
+          if (audio.error) throw new Error("media error code " + audio.error.code);
+          audio.muted = false; audio.volume = 1; await audio.play();
+          const startPos = audio.currentTime;
+          setTimeout(() => { if (!audio.paused && Math.abs(audio.currentTime - startPos) < 0.01 && audio.readyState < 3) { startFallback("Audio stalled. Tap the play button on the audio bar below to hear narration."); syncUI(); } }, 900);
+        } catch (err) {
+          const detail = [err?.name, err?.message].filter(Boolean).join(": ") || "blocked";
+          startFallback(`Audio autoplay was blocked (${detail}). Tap the play button on the audio bar below to hear narration.`);
+        }
+        syncUI();
+      });
+
+      scrubber.addEventListener("input", () => { state.forcedBeat = null; state.forcedProgress = null; seekTo(Number(scrubber.value)); syncUI(); draw(); });
+      speedSel.addEventListener("change", () => { audio.playbackRate = Number(speedSel.value); });
+      themeBtn.addEventListener("click", () => { const nextTheme = document.documentElement.dataset.theme === "light" ? "dark" : "light"; document.documentElement.dataset.theme = nextTheme; try { localStorage.setItem(THEME_KEY, nextTheme); } catch {} updateThemeButton(); draw(); });
+      audio.addEventListener("play", () => { state.useFallback = false; showNotice(""); syncUI(); });
+      audio.addEventListener("pause", syncUI); audio.addEventListener("ended", syncUI);
+      audio.addEventListener("error", () => showNotice("Audio could not load. Check your connection and tap play again."));
+      window.addEventListener("keydown", (e) => {
+        if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT")) return;
+        if (e.code === "Space") { e.preventDefault(); playBtn.click(); }
+        else if (e.code === "ArrowRight") stepBtns[Math.min(timeline.beats.length - 1, currentBeatInfo().idx + 1)].click();
+        else if (e.code === "ArrowLeft") stepBtns[Math.max(0, currentBeatInfo().idx - 1)].click();
+      });
+
+      const SANS = '"IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      const MONO = '"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace';
+      const rr = (x, y, w, h, r) => { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); };
+      const text = (str, x, y, color, size = 16, weight = 600, align = "center", font = SANS) => { ctx.fillStyle = color; ctx.font = `${weight} ${size}px ${font}`; ctx.textAlign = align; ctx.textBaseline = "middle"; ctx.fillText(str, x, y); };
+      const mono = (str, x, y, color, size = 15, weight = 600, align = "center") => text(str, x, y, color, size, weight, align, MONO);
+      function arrow(x1, y1, x2, y2, color, width = 3, headLen = 10) {
+        const ang = Math.atan2(y2 - y1, x2 - x1);
+        ctx.save(); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = width; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - headLen * Math.cos(ang - 0.42), y2 - headLen * Math.sin(ang - 0.42));
+        ctx.lineTo(x2 - headLen * Math.cos(ang + 0.42), y2 - headLen * Math.sin(ang + 0.42));
+        ctx.closePath(); ctx.fill(); ctx.restore();
+      }
+      function pill(x, y, w, h, label, bg, stroke, color, size = 12) {
+        ctx.save(); rr(x, y, w, h, h / 2); ctx.fillStyle = bg; ctx.fill();
+        if (stroke) { ctx.lineWidth = 1.5; ctx.strokeStyle = stroke; ctx.stroke(); }
+        text(label, x + w / 2, y + h / 2, color, size, 700); ctx.restore();
+      }
+      function headerBand(c, stepNum, heading, subheading) {
+        text(`PART 5 · STEP ${stepNum} OF 8`, 48, 40, c.cyan, 13, 700, "left", MONO);
+        text(heading, 48, 72, c.ink, 28, 700, "left");
+        text(subheading, 48, 102, c.muted, 15, 500, "left");
+        ctx.strokeStyle = c.rule; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(48, 122); ctx.lineTo(912, 122); ctx.stroke();
+      }
+      function bottomBanner(c, msg, borderCol, bgCol, textCol) {
+        rr(48, 466, 864, 52, 12); ctx.fillStyle = bgCol; ctx.fill(); ctx.lineWidth = 1.6; ctx.strokeStyle = borderCol; ctx.stroke();
+        text(msg, 480, 492, textCol, 15.5, 700);
+      }
+
+      // ---------- Beat 0: Grand Finale Roadmap ----------
+      function drawIntro(c, p) {
+        headerBand(c, 1, "Putting it all together: the Transformer", "Part 5 of 5. Every concept from Parts 1 to 4 snaps together into a real LLM.");
+
+        rr(48, 138, 864, 108, 14); ctx.fillStyle = c.surface; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = c.rule; ctx.stroke();
+        text("5-PART AI & LLM JOURNEY · OPTION B (COMPLETE!)", 70, 159, c.muted, 11.5, 700, "left", MONO);
+
+        const parts = [
+          { tag: "DONE", title: "Part 1 ✓", sub: "Neurons & ReLU", col: c.green, bg: c.greenSoft },
+          { tag: "DONE", title: "Part 2 ✓", sub: "Loss & Backprop", col: c.green, bg: c.greenSoft },
+          { tag: "DONE", title: "Part 3 ✓", sub: "Tokens & Embed", col: c.green, bg: c.greenSoft },
+          { tag: "DONE", title: "Part 4 ✓", sub: "Attention", col: c.green, bg: c.greenSoft },
+          { tag: "YOU ARE HERE", title: "Part 5", sub: "Transformers", col: c.cyan, bg: c.cyanSoft, active: true },
+        ];
+        const pw = 148, gap = 20, sx = 70;
+        parts.forEach((pt, i) => {
+          const x = sx + i * (pw + gap);
+          rr(x, 174, pw, 58, 10); ctx.fillStyle = pt.bg; ctx.fill();
+          ctx.lineWidth = pt.active ? 2.4 : 1.3; ctx.strokeStyle = pt.col; ctx.stroke();
+          text(pt.tag, x + pw / 2, 189, pt.col, 9, 700, "center", MONO);
+          text(pt.title, x + pw / 2, 205, c.ink, 13, 700);
+          text(pt.sub, x + pw / 2, 221, c.muted, 10.5, 500);
+          if (i < parts.length - 1) arrow(x + pw + 2, 203, x + pw + gap - 2, 203, c.green, 1.8, 6);
+        });
+
+        rr(48, 268, 418, 176, 14); ctx.fillStyle = c.surface; ctx.fill(); ctx.lineWidth = 2.2; ctx.strokeStyle = c.cyan; ctx.stroke();
+        rr(48, 268, 418, 44, [14, 14, 0, 0]); ctx.fillStyle = c.cyanSoft; ctx.fill();
+        text("What is a Transformer?", 70, 290, c.cyan, 16.5, 700, "left");
+        text("The exact neural network blueprint", 70, 336, c.ink, 14.5, 600, "left");
+        text("behind ChatGPT, Gemini, and Claude.", 70, 362, c.ink, 14.5, 600, "left");
+        text("Introduced in 2017 (\"Attention Is All You Need\").", 70, 404, c.muted, 12.5, 500, "left");
+
+        rr(494, 268, 418, 176, 14); ctx.fillStyle = c.surface; ctx.fill(); ctx.lineWidth = 2.2; ctx.strokeStyle = c.warm; ctx.stroke();
+        rr(494, 268, 418, 44, [14, 14, 0, 0]); ctx.fillStyle = c.warmSoft; ctx.fill();
+        text("4 Building Blocks Combined", 516, 290, c.warm, 16.5, 700, "left");
+        ["Part 1: ReLU Feed-Forward Layers", "Part 2: Trained via Loss & Backprop", "Part 3: Tokenizer + Embedding Vectors", "Part 4: Multi-Head Self-Attention"].forEach((t, i) => {
+          ctx.fillStyle = c.warm; ctx.beginPath(); ctx.arc(522, 334 + i * 25, 4, 0, Math.PI * 2); ctx.fill();
+          text(t, 536, 334 + i * 25, c.ink, 13.5, 500, "left");
+        });
+
+        bottomBanner(c, "No magic black box: an LLM is literally Parts 1, 2, 3, and 4 wired together.", c.green, c.greenSoft, c.ink);
+      }
+
+      // ---------- Beat 1: Next-Token Job ----------
+      function drawNextTokenJob(c, p) {
+        headerBand(c, 2, "The core job: predict the very next token", "An LLM reads everything so far and scores every candidate word in its vocabulary.");
+
+        rr(48, 164, 864, 84, 14); ctx.fillStyle = c.surface; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = c.cyan; ctx.stroke();
+        text("INPUT PROMPT", 76, 186, c.muted, 11, 700, "left", MONO);
+        mono('"Karachi is famous for spicy ', 76, 218, c.ink, 22, 700, "left");
+        rr(490, 198, 126, 38, 9); ctx.fillStyle = c.warmSoft; ctx.fill(); ctx.strokeStyle = c.warm; ctx.lineWidth = 2; ctx.stroke();
+        mono("???", 553, 217, c.warm, 20, 700);
+        mono('"', 626, 218, c.ink, 22, 700, "left");
+
+        arrow(480, 254, 480, 294, c.cyan, 3, 10);
+
+        rr(250, 300, 460, 68, 14); ctx.fillStyle = c.cyanSoft; ctx.fill(); ctx.lineWidth = 2.2; ctx.strokeStyle = c.cyan; ctx.stroke();
+        text("TRANSFORMER MODEL (LLM)", 480, 326, c.cyan, 16, 700);
+        text("Scores all 50,000+ vocabulary tokens at once", 480, 350, c.muted, 12.5, 600);
+
+        const cands = ["biryani", "nihari", "food", "halwa", "..."];
+        cands.forEach((w, i) => {
+          const x = 132 + i * 144;
+          const vis = seg(p, 0.25 + i * 0.1, 0.55 + i * 0.1);
+          ctx.save(); ctx.globalAlpha = Math.max(0.2, vis);
+          arrow(480, 370, x + 58, 396, c.green, 2, 7);
+          rr(x, 400, 116, 44, 10); ctx.fillStyle = i === 0 ? c.greenSoft : c.surface; ctx.fill();
+          ctx.lineWidth = i === 0 ? 2.2 : 1.4; ctx.strokeStyle = i === 0 ? c.green : c.rule; ctx.stroke();
+          mono(w, x + 58, 422, i === 0 ? c.green : c.ink, 14.5, 700);
+          ctx.restore();
+        });
+
+        bottomBanner(c, "Every chat reply, email, and piece of code is built one predicted token at a time.", c.green, c.greenSoft, c.ink);
+      }
+
+      // ---------- Beat 2: Tokens + Order ----------
+      function drawPositions(c, p) {
+        headerBand(c, 3, "Add position numbers so word order counts", "Without positions, attention sees a scrambled bag of words.");
+
+        const words = ["Karachi", "is", "famous", "for", "spicy"];
+        const startX = 112, wt = 132, gap = 22;
+        words.forEach((w, i) => {
+          const x = startX + i * (wt + gap);
+          rr(x, 146, wt, 48, 10); ctx.fillStyle = c.surface; ctx.fill(); ctx.lineWidth = 1.8; ctx.strokeStyle = c.cyan; ctx.stroke();
+          mono(`"${w}"`, x + wt / 2, 170, c.ink, 15, 700);
+          text("+", x + wt / 2, 210, c.muted, 16, 700);
+          rr(x, 226, wt, 42, 10); ctx.fillStyle = c.warmSoft; ctx.fill(); ctx.lineWidth = 1.6; ctx.strokeStyle = c.warm; ctx.stroke();
+          mono(`Pos #${i + 1}`, x + wt / 2, 247, c.warm, 13.5, 700);
+          arrow(x + wt / 2, 272, x + wt / 2, 294, c.green, 2, 7);
+          rr(x, 298, wt, 36, 9); ctx.fillStyle = c.greenSoft; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = c.green; ctx.stroke();
+          text("Input vector", x + wt / 2, 316, c.green, 11.5, 700);
+        });
+
+        // Order matters comparison
+        const aComp = seg(p, 0.3, 0.78);
+        ctx.save(); ctx.globalAlpha = Math.max(0.25, aComp);
+        rr(48, 358, 418, 86, 12); ctx.fillStyle = c.surface; ctx.fill(); ctx.lineWidth = 1.8; ctx.strokeStyle = c.cyan; ctx.stroke();
+        mono('"Dog [1]  bites [2]  man [3]"', 257, 388, c.ink, 15, 700);
+        text("Ordinary news story", 257, 420, c.muted, 13, 600);
+
+        rr(494, 358, 418, 86, 12); ctx.fillStyle = c.surface; ctx.fill(); ctx.lineWidth = 1.8; ctx.strokeStyle = c.coral; ctx.stroke();
+        mono('"Man [1]  bites [2]  dog [3]"', 703, 388, c.ink, 15, 700);
+        text("Totally different meaning!", 703, 420, c.coral, 13, 700);
+        ctx.restore();
+
+        bottomBanner(c, "Token Embedding (what the word means) + Position Embedding (where it sits) enter the stack.", c.warm, c.warmSoft, c.ink);
+      }
+
+      // ---------- Beat 3: Inside 1 Transformer Block ----------
+      function drawTransformerBlock(c, p) {
+        headerBand(c, 4, "Inside 1 Transformer block", "Self-Attention connects words, Feed-Forward processes meaning, skips preserve signal.");
+
+        rr(140, 146, 680, 298, 16); ctx.fillStyle = c.surface; ctx.fill(); ctx.lineWidth = 2.2; ctx.strokeStyle = c.cyan; ctx.stroke();
+        text("1 TRANSFORMER BLOCK (REPEATED MANY TIMES)", 480, 170, c.cyan, 11.5, 700, "center", MONO);
+
+        // Input pill
+        pill(70, 274, 96, 38, "Vectors", c.surface2, c.rule, c.ink, 12);
+        arrow(168, 293, 214, 293, c.muted, 2.6, 8);
+
+        // Stage 1: Multi-Head Self-Attention (Part 4)
+        rr(220, 224, 214, 138, 12); ctx.fillStyle = c.cyanSoft; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = c.cyan; ctx.stroke();
+        pill(264, 206, 126, 24, "FROM PART 4", c.bg, c.cyan, c.cyan, 10.5);
+        text("Multi-Head", 327, 272, c.ink, 16, 700);
+        text("Self-Attention", 327, 296, c.ink, 16, 700);
+        text("Words look at each other", 327, 330, c.muted, 11.5, 600);
+
+        arrow(436, 293, 494, 293, c.cyan, 2.8, 9);
+
+        // Stage 2: Feed-Forward ReLU Network (Part 1)
+        rr(500, 224, 214, 138, 12); ctx.fillStyle = c.greenSoft; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = c.green; ctx.stroke();
+        pill(544, 206, 126, 24, "FROM PART 1", c.bg, c.green, c.green, 10.5);
+        text("Feed-Forward", 607, 272, c.ink, 16, 700);
+        text("ReLU Network", 607, 296, c.ink, 16, 700);
+        text("Processes each token", 607, 330, c.muted, 11.5, 600);
+
+        arrow(716, 293, 792, 293, c.green, 2.8, 9);
+        pill(796, 274, 96, 38, "Updated", c.greenSoft, c.green, c.green, 12);
+
+        // Skip connection arc underneath
+        const aSkip = seg(p, 0.35, 0.85);
+        ctx.save(); ctx.globalAlpha = Math.max(0.3, aSkip);
+        ctx.strokeStyle = c.warm; ctx.lineWidth = 2.6; ctx.setLineDash([6, 4]);
+        ctx.beginPath(); ctx.moveTo(192, 293); ctx.lineTo(192, 404); ctx.lineTo(758, 404); ctx.lineTo(758, 298); ctx.stroke();
+        ctx.restore();
+        pill(344, 390, 272, 28, "Skip Connection (+): keeps original signal", c.bg, c.warm, c.warm, 11.5);
+
+        bottomBanner(c, "Attention gathers context across words. The ReLU network transforms that context.", c.cyan, c.cyanSoft, c.ink);
+      }
+
+      // ---------- Beat 4: Stacking Blocks ----------
+      function drawStackingBlocks(c, p) {
+        headerBand(c, 5, "Stack dozens of identical blocks", "Each layer refines understanding: grammar -> facts & context -> next-word clues.");
+
+        const tiers = [
+          { y: 356, lbl: "Blocks 1 to 8  ·  Early Layers", desc: "Spelling, grammar, & basic word pairs (\"spicy\" + food)", col: c.coral, bg: c.coralSoft },
+          { y: 256, lbl: "Blocks 9 to 24  ·  Middle Layers", desc: "Connects facts & world knowledge (\"Karachi\" + \"spicy\")", col: c.warm, bg: c.warmSoft },
+          { y: 156, lbl: "Blocks 25 to 32+  ·  Top Layers", desc: "Prepares exact scores for the next token (\"biryani\"!)", col: c.green, bg: c.greenSoft },
+        ];
+        tiers.forEach((tr, i) => {
+          const vis = seg(p, i * 0.16, 0.45 + i * 0.18);
+          ctx.save(); ctx.globalAlpha = Math.max(0.25, vis);
+          rr(120, tr.y, 720, 74, 14); ctx.fillStyle = tr.bg; ctx.fill(); ctx.lineWidth = 2.2; ctx.strokeStyle = tr.col; ctx.stroke();
+          text(tr.lbl, 152, tr.y + 26, tr.col, 16, 700, "left");
+          text(tr.desc, 152, tr.y + 52, c.ink, 13.5, 500, "left");
+          if (i < 2) arrow(480, tr.y - 2, 480, tr.y - 24, c.muted, 3, 9);
+          ctx.restore();
+        });
+
+        bottomBanner(c, "Modern LLMs stack 32 to 96+ identical Transformer blocks on top of each other.", c.green, c.greenSoft, c.ink);
+      }
+
+      // ---------- Beat 5: Softmax Probabilities ----------
+      function drawProbabilities(c, p) {
+        headerBand(c, 6, "Top layer outputs probabilities summing to 100%", 'Predictions for: "Karachi is famous for spicy ___"');
+
+        rr(48, 144, 864, 304, 14); ctx.fillStyle = c.surface; ctx.fill(); ctx.lineWidth = 1.6; ctx.strokeStyle = c.rule; ctx.stroke();
+        text("NEXT-TOKEN PROBABILITY DISTRIBUTION (ILLUSTRATIVE · SUM = 100%)", 76, 174, c.muted, 11.5, 700, "left", MONO);
+
+        const bars = [
+          { word: "biryani", pct: 62, col: c.green, note: "Top choice" },
+          { word: "nihari", pct: 24, col: c.cyan, note: "Strong runner-up" },
+          { word: "food", pct: 9, col: c.warm, note: "Safe generic word" },
+          { word: "others", pct: 4, col: c.muted, note: "All remaining words" },
+          { word: "halwa", pct: 1, col: c.coral, note: "Sweet (unlikely!)" },
+        ];
+        bars.forEach((b, i) => {
+          const by = 216 + i * 44;
+          const prog = seg(p, i * 0.1, 0.45 + i * 0.1);
+          mono(b.word, 142, by, c.ink, 15, 700, "right");
+          const bx = 166, bw = 460;
+          rr(bx, by - 12, bw, 24, 8); ctx.fillStyle = c.surface2; ctx.fill();
+          rr(bx, by - 12, Math.max(8, bw * (b.pct / 70) * prog), 24, 8); ctx.fillStyle = b.col; ctx.fill();
+          mono(`${b.pct}%`, bx + bw + 34, by, b.col, 15.5, 700);
+          text(b.note, 882, by, c.muted, 12.5, 600, "right");
+        });
+
+        bottomBanner(c, "62% + 24% + 9% + 4% + 1% = 100%. LLMs predict odds, not memorized paragraphs.", c.cyan, c.cyanSoft, c.ink);
+      }
+
+      // ---------- Beat 6: Temperature ----------
+      function drawTemperature(c, p) {
+        headerBand(c, 7, "Temperature controls focused vs creative picks", "Same raw model scores, reshaped before sampling the next word.");
+
+        const sides = [
+          {
+            x: 48, title: "Low Temp (0.2 · Focused)", sub: "Best for code, SQL, & exact facts", col: c.cyan, bg: c.cyanSoft,
+            bars: [{ w: "biryani", pct: 91, col: c.cyan }, { w: "nihari", pct: 8, col: c.green }, { w: "food", pct: 1, col: c.muted }],
+          },
+          {
+            x: 494, title: "High Temp (1.2 · Creative)", sub: "Best for stories & brainstorming", col: c.warm, bg: c.warmSoft,
+            bars: [{ w: "biryani", pct: 38, col: c.warm }, { w: "nihari", pct: 28, col: c.coral }, { w: "food", pct: 18, col: c.cyan }, { w: "chaat", pct: 16, col: c.green }],
+          },
+        ];
+
+        sides.forEach((sd, sIdx) => {
+          const prog = seg(p, sIdx * 0.25, 0.72 + sIdx * 0.15);
+          ctx.save(); ctx.globalAlpha = Math.max(0.25, prog);
+          rr(sd.x, 148, 418, 294, 14); ctx.fillStyle = c.surface; ctx.fill(); ctx.lineWidth = 2.2; ctx.strokeStyle = sd.col; ctx.stroke();
+          rr(sd.x, 148, 418, 46, [14, 14, 0, 0]); ctx.fillStyle = sd.bg; ctx.fill();
+          text(sd.title, sd.x + 209, 171, sd.col, 15.5, 700);
+          text(sd.sub, sd.x + 209, 214, c.muted, 13, 600);
+
+          sd.bars.forEach((b, i) => {
+            const by = 258 + i * 44;
+            mono(b.w, sd.x + 88, by, c.ink, 14, 700, "right");
+            const bx = sd.x + 104, bw = 228;
+            rr(bx, by - 11, bw, 22, 7); ctx.fillStyle = c.surface2; ctx.fill();
+            rr(bx, by - 11, Math.max(8, bw * (b.pct / 100) * prog), 22, 7); ctx.fillStyle = b.col; ctx.fill();
+            mono(`${b.pct}%`, sd.x + 392, by, b.col, 14.5, 700, "right");
+          });
+          ctx.restore();
+        });
+
+        bottomBanner(c, "Lower temperature sharpens the winner (91%). Higher temperature flattens odds for variety.", c.warm, c.warmSoft, c.ink);
+      }
+
+      // ---------- Beat 7: Generation Loop ----------
+      function drawGenerationLoop(c, p) {
+        headerBand(c, 8, "Append the chosen token and repeat!", "Autoregressive generation writes whole paragraphs one token at a time.");
+
+        const steps = [
+          { y: 152, tag: "TURN 1", txt: "Karachi is famous for spicy", pick: "+ biryani", col: c.cyan, bg: c.cyanSoft },
+          { y: 224, tag: "TURN 2", txt: "Karachi is famous for spicy biryani", pick: "+ and", col: c.warm, bg: c.warmSoft },
+          { y: 296, tag: "TURN 3", txt: "Karachi is famous for spicy biryani and", pick: "+ nihari", col: c.green, bg: c.greenSoft },
+        ];
+        steps.forEach((st, i) => {
+          const vis = seg(p, i * 0.16, 0.45 + i * 0.16);
+          ctx.save(); ctx.globalAlpha = Math.max(0.25, vis);
+          rr(48, st.y, 864, 58, 12); ctx.fillStyle = c.surface; ctx.fill(); ctx.lineWidth = 1.8; ctx.strokeStyle = st.col; ctx.stroke();
+          pill(68, st.y + 16, 80, 26, st.tag, st.bg, st.col, st.col, 11);
+          mono(st.txt, 168, st.y + 29, c.ink, 14.5, 600, "left");
+          pill(748, st.y + 15, 140, 28, st.pick, st.bg, st.col, st.col, 13);
+          if (i < 2) arrow(480, st.y + 60, 480, st.y + 72, c.muted, 2, 6);
+          ctx.restore();
+        });
+
+        rr(48, 378, 864, 68, 14); ctx.fillStyle = c.greenSoft; ctx.fill(); ctx.lineWidth = 2.2; ctx.strokeStyle = c.green; ctx.stroke();
+        text("5-Part AI & LLM Journey Complete!", 480, 402, c.green, 17, 700);
+        text("Neurons & ReLU  ->  Loss & Backprop  ->  Tokens & Embeddings  ->  Attention  ->  Transformers", 480, 428, c.ink, 13, 600);
+
+        bottomBanner(c, "Every LLM answer is simply this loop repeating fast until it picks an END token.", c.cyan, c.cyanSoft, c.ink);
+      }
+
+      const scenes = [drawIntro, drawNextTokenJob, drawPositions, drawTransformerBlock, drawStackingBlocks, drawProbabilities, drawTemperature, drawGenerationLoop];
+      function draw() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const tw = Math.round(VW * dpr), th = Math.round(VH * dpr);
+        if (canvas.width !== tw || canvas.height !== th) { canvas.width = tw; canvas.height = th; }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const c = palette(); ctx.fillStyle = c.bg; ctx.fillRect(0, 0, VW, VH);
+        const { idx, p } = currentBeatInfo();
+        (scenes[idx] || scenes[0])(c, p);
+      }
+      function tick() { syncUI(); draw(); requestAnimationFrame(tick); }
+      syncUI(); draw();
+      if (state.forcedBeat === null) requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

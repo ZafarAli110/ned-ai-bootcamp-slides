@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Complete LLM Architecture (End-to-End)</title>
+  <style>
+    :root {
+      --bg: #0f1517;
+      --surface: #161e21;
+      --surface-2: #1e282c;
+      --ink: #ecf2f3;
+      --muted: #a1b2b5;
+      --border: #2c3b40;
+      --accent: #63c2ce;
+      --accent-ink: #0a171a;
+      --coral: #e58355;
+      --warm: #e5b869;
+      --green: #69c793;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.42);
+    }
+
+    html[data-theme="light"] {
+      --bg: #f3f6f7;
+      --surface: #ffffff;
+      --surface-2: #eef3f5;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --accent: #0b6e82;
+      --accent-ink: #ffffff;
+      --coral: #b84414;
+      --warm: #9a5a0a;
+      --green: #157347;
+      --shadow: 0 18px 42px rgba(15, 23, 42, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh;
+      font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg); color: var(--ink);
+      display: flex; justify-content: center; padding: 20px 16px 36px;
+    }
+    .app { width: 100%; max-width: 1020px; display: flex; flex-direction: column; gap: 14px; }
+    .header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .title-group h1 { margin: 0; font-size: clamp(18px, 2.4vw, 24px); font-weight: 700; letter-spacing: -0.02em; }
+    .title-group p { margin: 3px 0 0; font-size: 13px; color: var(--muted); }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600;
+      padding: 6px 12px; border-radius: 999px; border: 1px solid var(--accent);
+      background: var(--surface); color: var(--accent); text-decoration: none;
+    }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; }
+    .stage-wrap { position: relative; width: 100%; aspect-ratio: 16 / 9; background: var(--surface); }
+    canvas { display: block; width: 100%; height: 100%; }
+    .caption-bar { min-height: 58px; padding: 12px 18px; border-top: 1px solid var(--border); background: var(--surface-2); display: flex; align-items: center; gap: 12px; }
+    .caption-tag { flex-shrink: 0; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 4px 8px; border-radius: 6px; background: var(--accent); color: var(--accent-ink); }
+    .caption-text { margin: 0; font-size: clamp(13px, 1.5vw, 15px); line-height: 1.45; color: var(--ink); }
+    .controls { padding: 14px 16px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 12px; }
+    .transport { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .audio-notice { display: none; margin: 0; padding: 8px 12px; border-radius: 9px; border: 1px solid var(--warm); background: color-mix(in srgb, var(--warm) 14%, var(--surface)); color: var(--ink); font-size: 12px; line-height: 1.4; }
+    .audio-notice.visible { display: block; }
+    #audio { width: 100%; height: 36px; display: block; }
+    button { font: inherit; cursor: pointer; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); color: var(--ink); padding: 8px 14px; font-size: 13px; font-weight: 600; }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); min-width: 96px; }
+    .scrubber-wrap { flex: 1; min-width: 180px; display: flex; align-items: center; gap: 10px; }
+    input[type="range"] { flex: 1; accent-color: var(--accent); cursor: pointer; height: 6px; }
+    .time-readout { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 12px; color: var(--muted); min-width: 82px; text-align: right; }
+    select { font: inherit; font-size: 12px; font-weight: 600; color: var(--ink); background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; cursor: pointer; }
+    .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .step-btn { padding: 8px 6px; font-size: 12px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-radius: 9px; background: var(--surface); color: var(--muted); }
+    .step-btn.active { background: color-mix(in srgb, var(--accent) 16%, var(--surface)); border-color: var(--accent); color: var(--ink); }
+    .note { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 0 4px; }
+    @media (max-width: 720px) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } .caption-bar { flex-direction: column; align-items: flex-start; gap: 6px; } }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="title-group">
+        <h1 id="pageTitle">Complete LLM Architecture (End-to-End)</h1>
+        <p id="pageSub">AI &amp; LLM Journey (Standalone End-to-End Overview)</p>
+      </div>
+      <a class="badge" href="../index.html">‹ All 6 Videos</a>
+    </header>
+
+    <section class="card">
+      <div class="stage-wrap">
+        <canvas id="stage" width="960" height="540" aria-label="End-to-end LLM architecture animated visualization"></canvas>
+      </div>
+      <div class="caption-bar">
+        <span class="caption-tag" id="captionTag">Step 1</span>
+        <p class="caption-text" id="captionText">Loading timeline...</p>
+      </div>
+      <div class="controls">
+        <div class="transport">
+          <button id="playBtn" class="primary" type="button">Play</button>
+          <div class="scrubber-wrap">
+            <input id="scrubber" type="range" min="0" max="100" step="0.05" value="0" aria-label="Playback position" />
+            <span class="time-readout" id="timeReadout">0:00 / 0:00</span>
+          </div>
+          <select id="speedSel" aria-label="Playback speed">
+            <option value="0.85">0.85x</option>
+            <option value="1" selected>1.0x</option>
+            <option value="1.25">1.25x</option>
+          </select>
+          <button id="themeBtn" type="button">Light mode</button>
+        </div>
+        <p id="audioNotice" class="audio-notice" role="status" aria-live="polite"></p>
+        <audio id="audio" controls preload="auto" src="./complete-llm-architecture.mp3"></audio>
+        <div class="steps" id="stepsRow" role="tablist" aria-label="Explainer steps"></div>
+      </div>
+    </section>
+
+    <div class="note">
+      <span>Shortcuts: Space = Play/Pause · Left/Right = Jump step</span>
+      <span>Illustrative logits &amp; probabilities · Covers LayerNorm, Residuals, MLP, LM Head &amp; KV Cache</span>
+    </div>
+  </main>
+
+  <script src="./timeline.js"></script>
+  <script>
+    (() => {
+      const FALLBACK = {
+        title: "Complete LLM Architecture (End-to-End)",
+        subtitle: "From prompt to generated response: Tokens, Attention, MLP, LayerNorm, Logits & KV Cache",
+        duration: "2:25",
+        totalSec: 145,
+        beats: [
+          { id: "llm-0", label: "1. Full Blueprint", caption: "End-to-end LLM pipeline: Prompt -> Tokenizer -> Embed + Position -> Transformer Stack -> LM Head -> KV Cache Loop.", start: 0, end: 18 },
+          { id: "llm-1", label: "2. Tokens & Position", caption: "Tokenizer splits text into tokens, embeddings supply meaning numbers, and position vectors preserve word order.", start: 18, end: 36 },
+          { id: "llm-2", label: "3. Multi-Head Attention", caption: "Multi-head self-attention computes Q·K -> ÷√d -> Softmax -> weighted sum of V across parallel heads.", start: 36, end: 56 },
+          { id: "llm-3", label: "4. MLP & Stability", caption: "Each block wraps Attention and MLP with LayerNorm and Residual skip connections (+) to keep training stable.", start: 56, end: 74 },
+          { id: "llm-4", label: "5. Deep Layer Stack", caption: "Stacking 32 to 96+ identical layers refines token vectors from syntax to concepts to next-token readiness.", start: 74, end: 90 },
+          { id: "llm-5", label: "6. LM Head & Logits", caption: "LM Head produces raw vocabulary scores (logits) -> Softmax probabilities (100%) -> decoding picks the next token.", start: 90, end: 109 },
+          { id: "llm-6", label: "7. KV Cache", caption: "KV Cache stores previous Key and Value vectors so generation only computes the newest token each turn.", start: 109, end: 127 },
+          { id: "llm-7", label: "8. Full Loop", caption: "Autoregressive loop repeats until an END token is chosen: fast, structured math from end to end.", start: 127, end: 145 },
+        ],
+      };
+
+      const timeline = window.LLM_FULL_TIMELINE || FALLBACK;
+      const params = new URLSearchParams(window.location.search);
+      const forcedBeatParam = params.get("beat");
+      const forcedProgressParam = params.get("p");
+      const THEME_KEY = "color-scheme";
+      const storedTheme = (() => { try { const v = localStorage.getItem(THEME_KEY); return v === "light" || v === "dark" ? v : null; } catch { return null; } })();
+      const forcedTheme = params.get("theme") || storedTheme;
+      if (forcedTheme === "light" || forcedTheme === "dark") document.documentElement.dataset.theme = forcedTheme;
+
+      const LIGHT = { bg: "#FFFFFF", surface: "#F1F5F9", surface2: "#E2E8F0", ink: "#0F172A", muted: "#475569", rule: "#CBD5E1", cyan: "#0B6E82", cyanSoft: "rgba(11,110,130,0.13)", coral: "#B84414", coralSoft: "rgba(184,68,20,0.13)", warm: "#9A5A0A", warmSoft: "rgba(154,90,10,0.14)", green: "#157347", greenSoft: "rgba(21,115,71,0.14)", red: "#B42318", redSoft: "rgba(180,35,24,0.12)" };
+      const DARK = { bg: "#141C1E", surface: "#1C2629", surface2: "#243135", ink: "#EDF3F4", muted: "#A3B4B8", rule: "#36474C", cyan: "#63C2CE", cyanSoft: "rgba(99,194,206,0.15)", coral: "#E58355", coralSoft: "rgba(229,131,85,0.16)", warm: "#E5B869", warmSoft: "rgba(229,184,105,0.16)", green: "#69C793", greenSoft: "rgba(105,199,147,0.16)", red: "#F27474", redSoft: "rgba(242,116,116,0.16)" };
+      const palette = () => (document.documentElement.dataset.theme === "light" ? LIGHT : DARK);
+
+      const VW = 960, VH = 540;
+      const canvas = document.getElementById("stage");
+      const ctx = canvas.getContext("2d");
+      const audio = document.getElementById("audio");
+      const playBtn = document.getElementById("playBtn");
+      const scrubber = document.getElementById("scrubber");
+      const timeReadout = document.getElementById("timeReadout");
+      const speedSel = document.getElementById("speedSel");
+      const themeBtn = document.getElementById("themeBtn");
+      const audioNotice = document.getElementById("audioNotice");
+      const stepsRow = document.getElementById("stepsRow");
+      const captionTag = document.getElementById("captionTag");
+      const captionText = document.getElementById("captionText");
+
+      document.getElementById("pageTitle").textContent = timeline.title;
+      document.getElementById("pageSub").textContent = timeline.subtitle + "";
+      scrubber.max = String(timeline.totalSec);
+
+      const stepBtns = timeline.beats.map((beat) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "step-btn"; b.setAttribute("role", "tab");
+        b.textContent = beat.label; b.title = beat.label;
+        b.addEventListener("click", () => { state.forcedBeat = null; state.forcedProgress = null; seekTo(Math.max(0, beat.start)); syncUI(); draw(); });
+        stepsRow.append(b); return b;
+      });
+
+      const state = {
+        forcedBeat: forcedBeatParam !== null ? Math.max(0, Math.min(timeline.beats.length - 1, Number(forcedBeatParam))) : null,
+        forcedProgress: forcedProgressParam !== null ? Math.max(0, Math.min(1, Number(forcedProgressParam))) : null,
+        activeBeat: -1, fallbackPlaying: false, fallbackTime: 0, fallbackLastMs: 0, useFallback: false,
+      };
+      const showNotice = (msg) => { if (!msg) { audioNotice.textContent = ""; audioNotice.classList.remove("visible"); return; } audioNotice.textContent = msg; audioNotice.classList.add("visible"); };
+      const getTime = () => {
+        if (state.useFallback) {
+          if (state.fallbackPlaying) {
+            const now = performance.now();
+            state.fallbackTime = Math.min(timeline.totalSec, state.fallbackTime + Math.max(0, ((now - state.fallbackLastMs) / 1000) * Number(speedSel.value || 1)));
+            state.fallbackLastMs = now;
+            if (state.fallbackTime >= timeline.totalSec) state.fallbackPlaying = false;
+          }
+          return state.fallbackTime;
+        }
+        return Number.isFinite(audio.currentTime) ? audio.currentTime : 0;
+      };
+      const isPlaying = () => (state.useFallback ? state.fallbackPlaying : !audio.paused);
+      const seekTo = (sec) => { const c = Math.max(0, Math.min(timeline.totalSec, sec)); state.fallbackTime = c; state.fallbackLastMs = performance.now(); try { if (audio.readyState >= 1) audio.currentTime = c; } catch {} };
+      const startFallback = (reason) => {
+        const cur = Number.isFinite(audio.currentTime) && audio.currentTime > 0 ? audio.currentTime : state.fallbackTime;
+        state.useFallback = true; state.fallbackTime = cur >= timeline.totalSec - 0.1 ? 0 : cur; state.fallbackPlaying = true; state.fallbackLastMs = performance.now();
+        showNotice(reason || "Audio autoplay was blocked. Tap the play button on the audio bar below to hear narration.");
+      };
+      const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
+      const easeOut = (t) => 1 - Math.pow(1 - clamp(t), 3);
+      const seg = (p, a, b) => easeOut((p - a) / (b - a));
+      const fmt = (sec) => { const s = Math.max(0, Math.floor(sec)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+      const updateThemeButton = () => { themeBtn.textContent = document.documentElement.dataset.theme === "light" ? "Dark mode" : "Light mode"; };
+      updateThemeButton();
+
+      function currentBeatInfo() {
+        if (state.forcedBeat !== null) return { idx: state.forcedBeat, p: state.forcedProgress !== null ? state.forcedProgress : 0.9, t: timeline.beats[state.forcedBeat].start };
+        const t = getTime(); let idx = 0;
+        for (let i = 0; i < timeline.beats.length; i++) if (t >= timeline.beats[i].start) idx = i;
+        const beat = timeline.beats[idx];
+        return { idx, p: clamp((t - beat.start) / Math.max(0.1, beat.end - beat.start)), t };
+      }
+
+      function syncUI() {
+        const { idx, t } = currentBeatInfo();
+        if (idx !== state.activeBeat) {
+          state.activeBeat = idx; const beat = timeline.beats[idx];
+          captionTag.textContent = beat.label; captionText.textContent = beat.caption;
+          stepBtns.forEach((b, i) => { b.classList.toggle("active", i === idx); b.setAttribute("aria-selected", String(i === idx)); });
+        }
+        scrubber.value = String(t); timeReadout.textContent = `${fmt(t)} / ${fmt(timeline.totalSec)}`;
+        playBtn.textContent = isPlaying() ? "Pause" : "Play";
+      }
+
+      playBtn.addEventListener("click", async () => {
+        state.forcedBeat = null; state.forcedProgress = null;
+        if (isPlaying()) { if (state.useFallback) state.fallbackPlaying = false; else audio.pause(); syncUI(); return; }
+        if (getTime() >= timeline.totalSec - 0.1) seekTo(0);
+        state.useFallback = false; showNotice("");
+        try {
+          if (audio.error) throw new Error("media error code " + audio.error.code);
+          audio.muted = false; audio.volume = 1; await audio.play();
+          const startPos = audio.currentTime;
+          setTimeout(() => { if (!audio.paused && Math.abs(audio.currentTime - startPos) < 0.01 && audio.readyState < 3) { startFallback("Audio stalled. Tap the play button on the audio bar below to hear narration."); syncUI(); } }, 900);
+        } catch (err) {
+          const detail = [err?.name, err?.message].filter(Boolean).join(": ") || "blocked";
+          startFallback(`Audio autoplay was blocked (${detail}). Tap the play button on the audio bar below to hear narration.`);
+        }
+        syncUI();
+      });
+
+      scrubber.addEventListener("input", () => { state.forcedBeat = null; state.forcedProgress = null; seekTo(Number(scrubber.value)); syncUI(); draw(); });
+      speedSel.addEventListener("change", () => { audio.playbackRate = Number(speedSel.value); });
+      themeBtn.addEventListener("click", () => { const nextTheme = document.documentElement.dataset.theme === "light" ? "dark" : "light"; document.documentElement.dataset.theme = nextTheme; try { localStorage.setItem(THEME_KEY, nextTheme); } catch {} updateThemeButton(); draw(); });
+      audio.addEventListener("play", () => { state.useFallback = false; showNotice(""); syncUI(); });
+      audio.addEventListener("pause", syncUI); audio.addEventListener("ended", syncUI);
+      audio.addEventListener("error", () => showNotice("Audio could not load. Check your connection and tap play again."));
+      window.addEventListener("keydown", (e) => {
+        if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT")) return;
+        if (e.code === "Space") { e.preventDefault(); playBtn.click(); }
+        else if (e.code === "ArrowRight") stepBtns[Math.min(timeline.beats.length - 1, currentBeatInfo().idx + 1)].click();
+        else if (e.code === "ArrowLeft") stepBtns[Math.max(0, currentBeatInfo().idx - 1)].click();
+      });
+
+      const SANS = '"IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      const MONO = '"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace';
+      const rr = (x, y, w, h, r) => { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); };
+      const text = (str, x, y, color, size = 16, weight = 600, align = "center", font = SANS) => { ctx.fillStyle = color; ctx.font = `${weight} ${size}px ${font}`; ctx.textAlign = align; ctx.textBaseline = "middle"; ctx.fillText(str, x, y); };
+      const mono = (str, x, y, color, size = 15, weight = 600, align = "center") => text(str, x, y, color, size, weight, align, MONO);
+      function arrow(x1, y1, x2, y2, color, width = 2.8, headLen = 9) {
+        const ang = Math.atan2(y2 - y1, x2 - x1);
+        ctx.save(); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = width; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - headLen * Math.cos(ang - 0.42), y2 - headLen * Math.sin(ang - 0.42));
+        ctx.lineTo(x2 - headLen * Math.cos(ang + 0.42), y2 - headLen * Math.sin(ang + 0.42));
+        ctx.closePath(); ctx.fill(); ctx.restore();
+      }
+      function pill(x, y, w, h, label, bg, stroke, color, size = 11.5) {
+        ctx.save(); rr(x, y, w, h, h / 2); ctx.fillStyle = bg; ctx.fill();
+        if (stroke) { ctx.lineWidth = 1.5; ctx.strokeStyle = stroke; ctx.stroke(); }
+        text(label, x + w / 2, y + h / 2, color, size, 700); ctx.restore();
+      }
+      function headerBand(c, stepNum, heading, subheading) {
+        text(`COMPLETE LLM ARCHITECTURE · STEP ${stepNum} OF 8`, 48, 40, c.cyan, 12.5, 700, "left", MONO);
+        text(heading, 48, 72, c.ink, 27, 700, "left");
+        text(subheading, 48, 102, c.muted, 14.5, 500, "left");
+        ctx.strokeStyle = c.rule; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(48, 122); ctx.lineTo(912, 122); ctx.stroke();
+      }
+      function bottomBanner(c, msg, borderCol, bgCol, textCol) {
+        rr(48, 466, 864, 52, 12); ctx.fillStyle = bgCol; ctx.fill(); ctx.lineWidth = 1.6; ctx.strokeStyle = borderCol; ctx.stroke();
+        text(msg, 480, 492, textCol, 15, 700);
+      }
+
+      // ---------- Beat 0: Complete 6-Stage Blueprint ----------
+      function drawOverview(c, p) {
+        headerBand(c, 1, "The entire LLM architecture on one screen", "From typing a prompt in ChatGPT to streaming the generated response.");
+
+        const stages = [
+          { tag: "1", title: "Tokenizer", sub: "Text -> IDs", col: c.cyan, bg: c.cyanSoft },
+          { tag: "2", title: "Embed + Pos", sub: "Meaning + order", col: c.warm, bg: c.warmSoft },
+          { tag: "3", title: "Attention", sub: "Q·K -> Softmax·V", col: c.green, bg: c.greenSoft },
+          { tag: "4", title: "MLP + Norm", sub: "Layers + Skips", col: c.coral, bg: c.coralSoft },
+          { tag: "5", title: "LM Head", sub: "Logits -> Probs", col: c.cyan, bg: c.cyanSoft },
+          { tag: "6", title: "KV Cache", sub: "Reuse K & V", col: c.green, bg: c.greenSoft },
+        ];
+        const w = 128, gap = 19, sx = 48;
+        stages.forEach((st, i) => {
+          const x = sx + i * (w + gap);
+          const vis = seg(p, i * 0.1, 0.35 + i * 0.1);
+          ctx.save(); ctx.globalAlpha = Math.max(0.25, vis);
+          rr(x, 166, w, 128, 12); ctx.fillStyle = c.surface; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = st.col; ctx.stroke();
+          rr(x, 166, w, 36, [12, 12, 0, 0]); ctx.fillStyle = st.bg; ctx.fill();
+          mono(`STAGE ${st.tag}`, x + w / 2, 184, st.col, 11, 700);
+          text(st.title, x + w / 2, 232, c.ink, 14, 700);
+          text(st.sub, x + w / 2, 260, c.muted, 11, 500);
+          if (i < stages.length - 1) arrow(x + w + 2, 230, x + w + gap - 2, 230, c.muted, 2.2, 7);
+          ctx.restore();
+        });
+
+        // Repeat loop bracket below stages 3 & 4
+        rr(342, 312, 275, 42, 10); ctx.fillStyle = c.surface2; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = c.rule; ctx.stroke();
+        mono("Repeated N layers (32 to 96+)", 480, 333, c.ink, 12, 700);
+
+        // Feedback arc from Stage 6 back to Stage 3
+        ctx.save();
+        ctx.strokeStyle = c.green; ctx.lineWidth = 2.4; ctx.setLineDash([6, 4]);
+        ctx.beginPath(); ctx.moveTo(848, 298); ctx.lineTo(848, 396); ctx.lineTo(112, 396); ctx.lineTo(112, 300); ctx.stroke();
+        ctx.restore();
+        arrow(112, 304, 112, 296, c.green, 2.4, 7);
+        pill(332, 382, 296, 28, "Append predicted token & repeat until <END>", c.bg, c.green, c.green, 11.5);
+
+        text("Standalone end-to-end overview (keeps Parts 1 to 5 unchanged).", 480, 440, c.muted, 12.5, 600);
+        bottomBanner(c, "No magic: tokenization, linear algebra, attention, and billions of learned parameters.", c.green, c.greenSoft, c.ink);
+      }
+
+      // ---------- Beat 1: Tokens + Embeddings + Position ----------
+      function drawTokenPos(c, p) {
+        headerBand(c, 2, "Tokenizer, Embeddings & Position Vectors", "Example prompt: \"Rahul started learning machine learning\"");
+
+        const tokens = ["Rahul", "started", "learning", "machine", "learning"];
+        const startX = 72, wt = 148, gap = 19;
+        tokens.forEach((tk, i) => {
+          const x = startX + i * (wt + gap);
+          rr(x, 148, wt, 46, 10); ctx.fillStyle = c.surface; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = c.cyan; ctx.stroke();
+          mono(`"${tk}"`, x + wt / 2, 171, c.ink, 13.5, 700);
+
+          arrow(x + wt / 2, 196, x + wt / 2, 222, c.cyan, 2, 7);
+          rr(x, 226, wt, 54, 10); ctx.fillStyle = c.cyanSoft; ctx.fill(); ctx.lineWidth = 1.6; ctx.strokeStyle = c.cyan; ctx.stroke();
+          text("Token Embed", x + wt / 2, 244, c.cyan, 11.5, 700);
+          mono(`[e${i + 1}, ... d]`, x + wt / 2, 265, c.ink, 11.5, 600);
+
+          text("+", x + wt / 2, 296, c.warm, 18, 700);
+
+          rr(x, 312, wt, 48, 10); ctx.fillStyle = c.warmSoft; ctx.fill(); ctx.lineWidth = 1.6; ctx.strokeStyle = c.warm; ctx.stroke();
+          mono(`Pos #${i + 1}`, x + wt / 2, 336, c.warm, 13, 700);
+
+          arrow(x + wt / 2, 362, x + wt / 2, 386, c.green, 2, 7);
+          rr(x, 390, wt, 48, 10); ctx.fillStyle = c.greenSoft; ctx.fill(); ctx.lineWidth = 1.8; ctx.strokeStyle = c.green; ctx.stroke();
+          text("Input Vector", x + wt / 2, 408, c.green, 11.5, 700);
+          text("Meaning + Order", x + wt / 2, 426, c.muted, 10, 500);
+        });
+
+        bottomBanner(c, "Adding position vectors lets the model distinguish token #3 \"learning\" from token #5 \"learning\".", c.warm, c.warmSoft, c.ink);
+      }
+
+      // ---------- Beat 2: Multi-Head Self-Attention ----------
+      function drawMultiHeadAttn(c, p) {
+        headerBand(c, 3, "Multi-head self-attention connects context", "Each token analyzes all other tokens in parallel across multiple heads.");
+
+        rr(48, 138, 864, 152, 14); ctx.fillStyle = c.surface; ctx.fill(); ctx.lineWidth = 1.6; ctx.strokeStyle = c.rule; ctx.stroke();
+        const words = ["Rahul", "started", "learning", "machine", "learning"];
+        const w = 136, gap = 22, sx = 96;
+        const centers = words.map((wd, i) => {
+          const x = sx + i * (w + gap);
+          const col = i === 0 ? c.warm : i === 2 ? c.green : i === 3 ? c.cyan : c.rule;
+          const bg = i === 0 ? c.warmSoft : i === 2 ? c.greenSoft : i === 3 ? c.cyanSoft : c.surface2;
+          rr(x, 224, w, 46, 10); ctx.fillStyle = bg; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = col; ctx.stroke();
+          mono(wd, x + w / 2, 247, c.ink, 14, 700);
+          return x + w / 2;
+        });
+
+        // Curved arcs showing parallel heads
+        const drawArc = (i1, i2, lift, col, wd, lbl, lx, ly) => {
+          ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = wd;
+          ctx.beginPath(); ctx.moveTo(centers[i1], 222); ctx.quadraticCurveTo((centers[i1] + centers[i2]) / 2, 222 - lift, centers[i2], 222); ctx.stroke();
+          ctx.restore();
+          pill(lx - 66, ly - 12, 132, 24, lbl, c.bg, col, col, 10.5);
+        };
+        drawArc(1, 0, 58, c.warm, 3.2, "Head 1: Subject", (centers[0] + centers[1]) / 2, 178);
+        drawArc(4, 3, 52, c.cyan, 4.2, "Head 2: Phrase", centers[4] - 18, 190);
+        drawArc(2, 4, 88, c.green, 2.8, "Head 3: Repeat", centers[2] + 6, 156);
+
+        // Formula flow strip
+        const steps = [
+          { x: 48, t: "1. Dot Product", s: "Q · K scores", col: c.cyan, bg: c.cyanSoft },
+          { x: 268, t: "2. Scale", s: "÷ √d keeps stable", col: c.warm, bg: c.warmSoft },
+          { x: 488, t: "3. Softmax", s: "Scores -> % (100%)", col: c.coral, bg: c.coralSoft },
+          { x: 708, t: "4. Blend V", s: "Weighted sum of V", col: c.green, bg: c.greenSoft },
+        ];
+        steps.forEach((st, i) => {
+          rr(st.x, 314, 204, 78, 12); ctx.fillStyle = st.bg; ctx.fill(); ctx.lineWidth = 1.8; ctx.strokeStyle = st.col; ctx.stroke();
+          text(st.t, st.x + 102, 340, st.col, 15, 700);
+          mono(st.s, st.x + 102, 368, c.ink, 12.5, 600);
+          if (i < 3) arrow(st.x + 206, 353, st.x + 218, 353, c.muted, 2.2, 6);
+        });
+
+        text("Multiple attention heads run this exact 4-step math in parallel, then concatenate results.", 480, 424, c.muted, 13, 600);
+        bottomBanner(c, "Each token leaves attention with a context-aware representation shaped by the whole prompt.", c.cyan, c.cyanSoft, c.ink);
+      }
+
+      // ---------- Beat 3: MLP + LayerNorm + Residual Connections ----------
+      function drawMlpResidualNorm(c, p) {
+        headerBand(c, 4, "MLP, LayerNorm & Residual Connections", "Inside 1 complete Transformer block: attention gathers context, MLP transforms it.");
+
+        rr(48, 138, 864, 308, 16); ctx.fillStyle = c.surface; ctx.fill(); ctx.lineWidth = 1.8; ctx.strokeStyle = c.rule; ctx.stroke();
+        text("INSIDE 1 TRANSFORMER LAYER (PRE-NORM LAYOUT)", 480, 162, c.muted, 11.5, 700, "center", MONO);
+
+        // Main horizontal pipeline
+        const nodes = [
+          { x: 74, w: 94, t: "LayerNorm", sub: "balance", col: c.warm, bg: c.warmSoft },
+          { x: 192, w: 146, t: "Multi-Head", sub: "Self-Attention", col: c.cyan, bg: c.cyanSoft },
+          { x: 364, w: 50, t: "+", sub: "Add", col: c.green, bg: c.greenSoft, circle: true },
+          { x: 444, w: 94, t: "LayerNorm", sub: "balance", col: c.warm, bg: c.warmSoft },
+          { x: 562, w: 162, t: "MLP (FFN)", sub: "Layers + Activation", col: c.coral, bg: c.coralSoft },
+          { x: 750, w: 50, t: "+", sub: "Add", col: c.green, bg: c.greenSoft, circle: true },
+        ];
+
+        // Straight arrows along midline y=276
+        const my = 276;
+        arrow(56, my, 72, my, c.muted, 2.4, 7);
+        for (let i = 0; i < nodes.length - 1; i++) {
+          const cur = nodes[i], nxt = nodes[i + 1];
+          arrow(cur.x + cur.w + 2, my, nxt.x - 2, my, c.muted, 2.4, 7);
+        }
+        arrow(802, my, 892, my, c.green, 2.8, 8);
+        text("Out", 872, my - 18, c.green, 11.5, 700, "center", MONO);
+
+        nodes.forEach((nd) => {
+          if (nd.circle) {
+            ctx.beginPath(); ctx.arc(nd.x + nd.w / 2, my, 25, 0, Math.PI * 2);
+            ctx.fillStyle = nd.bg; ctx.fill(); ctx.lineWidth = 2.2; ctx.strokeStyle = nd.col; ctx.stroke();
+            text(nd.t, nd.x + nd.w / 2, my - 5, nd.col, 19, 700);
+            text(nd.sub, nd.x + nd.w / 2, my + 12, c.muted, 9.5, 700);
+          } else {
+            rr(nd.x, my - 46, nd.w, 92, 12); ctx.fillStyle = nd.bg; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = nd.col; ctx.stroke();
+            text(nd.t, nd.x + nd.w / 2, my - 10, c.ink, 13.5, 700);
+            text(nd.sub, nd.x + nd.w / 2, my + 14, c.muted, 11, 600);
+          }
+        });
+
+        // Two crisp residual skip arcs above & below (zero label overlap)
+        ctx.save(); ctx.strokeStyle = c.green; ctx.lineWidth = 2.2; ctx.setLineDash([5, 4]);
+        ctx.beginPath(); ctx.moveTo(64, my); ctx.lineTo(64, 200); ctx.lineTo(389, 200); ctx.lineTo(389, my - 27); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(430, my); ctx.lineTo(430, 200); ctx.lineTo(775, 200); ctx.lineTo(775, my - 27); ctx.stroke();
+        ctx.restore();
+        pill(156, 188, 140, 24, "Residual Skip #1", c.bg, c.green, c.green, 10.5);
+        pill(532, 188, 140, 24, "Residual Skip #2", c.bg, c.green, c.green, 10.5);
+
+        // Two explanation boxes along bottom
+        rr(74, 356, 386, 68, 11); ctx.fillStyle = c.warmSoft; ctx.fill(); ctx.strokeStyle = c.warm; ctx.lineWidth = 1.5; ctx.stroke();
+        text("LayerNorm (Stabilizer)", 94, 378, c.warm, 13.5, 700, "left");
+        text("Rescales vector values so numbers stay balanced.", 94, 404, c.ink, 12, 500, "left");
+
+        rr(486, 356, 386, 68, 11); ctx.fillStyle = c.coralSoft; ctx.fill(); ctx.strokeStyle = c.coral; ctx.lineWidth = 1.5; ctx.stroke();
+        text("MLP / Feed-Forward Network", 506, 378, c.coral, 13.5, 700, "left");
+        text("Learned layers + activations refine each token.", 506, 404, c.ink, 12, 500, "left");
+
+        bottomBanner(c, "Residual skips prevent vanishing signals; LayerNorm keeps math stable across deep stacks.", c.green, c.greenSoft, c.ink);
+      }
+
+      // ---------- Beat 4: Deep Layer Stack ----------
+      function drawDeepStack(c, p) {
+        headerBand(c, 5, "Repeat the block across dozens of layers", "Each layer further refines every token representation.");
+
+        const tiers = [
+          { y: 356, title: "Layers 1 to 8  ·  Early Refinement", desc: "Local grammar, punctuation, and phrase links (\"machine learning\")", col: c.coral, bg: c.coralSoft },
+          { y: 256, title: "Layers 9 to 24  ·  Middle Reasoning", desc: "Connects entities, intent, and facts (\"Rahul\" + \"learning\")", col: c.warm, bg: c.warmSoft },
+          { y: 156, title: "Layers 25 to 32+  ·  Final Representation", desc: "Prepares rich hidden state for predicting the next token", col: c.green, bg: c.greenSoft },
+        ];
+        tiers.forEach((tr, i) => {
+          const vis = seg(p, i * 0.16, 0.45 + i * 0.18);
+          ctx.save(); ctx.globalAlpha = Math.max(0.25, vis);
+          rr(96, tr.y, 768, 74, 14); ctx.fillStyle = tr.bg; ctx.fill(); ctx.lineWidth = 2.2; ctx.strokeStyle = tr.col; ctx.stroke();
+          text(tr.title, 128, tr.y + 26, tr.col, 16, 700, "left");
+          text(tr.desc, 128, tr.y + 52, c.ink, 13.5, 500, "left");
+          if (i < 2) arrow(480, tr.y - 2, 480, tr.y - 24, c.muted, 3, 9);
+          ctx.restore();
+        });
+
+        bottomBanner(c, "Output of the final layer goes straight into the LM Head to score the next word.", c.cyan, c.cyanSoft, c.ink);
+      }
+
+      // ---------- Beat 5: LM Head, Logits, Softmax & Decoding ----------
+      function drawLmHeadLogits(c, p) {
+        headerBand(c, 6, "LM Head, Logits, Softmax & Decoding", "Raw vocabulary scores become probabilities, then a strategy picks the next token.");
+
+        // Stage 1: Final vector -> LM Head
+        rr(48, 224, 136, 126, 12); ctx.fillStyle = c.cyanSoft; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = c.cyan; ctx.stroke();
+        text("LM HEAD", 116, 260, c.cyan, 14, 700, "center", MONO);
+        text("Projects final", 116, 290, c.ink, 12, 500);
+        text("vector to vocab", 116, 309, c.ink, 12, 500);
+        text("(50k+ tokens)", 116, 330, c.muted, 11, 600);
+        arrow(188, 287, 210, 287, c.muted, 2.6, 8);
+
+        // Stage 2: Logits table
+        rr(214, 160, 210, 254, 14); ctx.fillStyle = c.surface; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = c.warm; ctx.stroke();
+        rr(214, 160, 210, 42, [14, 14, 0, 0]); ctx.fillStyle = c.warmSoft; ctx.fill();
+        text("RAW LOGITS", 319, 181, c.warm, 13, 700, "center", MONO);
+
+        const rows = [
+          { w: '"today"', lg: "+5.4", pr: "64%", col: c.green },
+          { w: '"with"', lg: "+4.1", pr: "18%", col: c.cyan },
+          { w: '"using"', lg: "+3.2", pr: "7%", col: c.warm },
+          { w: '"banana"', lg: "-1.8", pr: "0.05%", col: c.red },
+        ];
+        rows.forEach((r, i) => {
+          const y = 230 + i * 44;
+          mono(r.w, 232, y, c.ink, 13.5, 700, "left");
+          mono(r.lg, 406, y, r.col, 14, 700, "right");
+        });
+
+        // Stage 3: Probabilities
+        rr(506, 160, 210, 254, 14); ctx.fillStyle = c.surface; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = c.cyan; ctx.stroke();
+        rr(506, 160, 210, 42, [14, 14, 0, 0]); ctx.fillStyle = c.cyanSoft; ctx.fill();
+        text("PROBABILITIES", 611, 181, c.cyan, 13, 700, "center", MONO);
+        rows.forEach((r, i) => {
+          const y = 230 + i * 44;
+          mono(r.w, 524, y, c.ink, 13.5, 700, "left");
+          mono(r.pr, 698, y, r.col, 14, 700, "right");
+        });
+
+        // Draw arrow + Softmax pill on top in the clean 82px corridor
+        arrow(428, 287, 502, 287, c.muted, 2.6, 8);
+        pill(431, 248, 68, 24, "Softmax", c.bg, c.cyan, c.cyan, 10.5);
+
+        arrow(720, 287, 748, 287, c.green, 2.8, 8);
+
+        // Stage 4: Decoding strategy -> Winner
+        rr(752, 210, 160, 154, 14); ctx.fillStyle = c.greenSoft; ctx.fill(); ctx.lineWidth = 2.2; ctx.strokeStyle = c.green; ctx.stroke();
+        text("DECODING", 832, 236, c.green, 12, 700, "center", MONO);
+        text("Temp / Top-p", 832, 258, c.muted, 11.5, 600);
+        text("Selected token:", 832, 294, c.muted, 11.5, 500);
+        pill(772, 312, 120, 34, '"today"', c.bg, c.green, c.green, 15);
+
+        text("Remaining ~11% probability spread across all other vocabulary tokens (sum = 100%).", 480, 440, c.muted, 12, 500);
+        bottomBanner(c, "Logits = raw scores. Softmax = percentages. Decoding (temperature, top-p) picks the winner.", c.green, c.greenSoft, c.ink);
+      }
+
+      // ---------- Beat 6: KV Cache Optimization ----------
+      function drawKvCache(c, p) {
+        headerBand(c, 7, "KV Cache: why streaming answers stay fast", "Saves past Key & Value vectors so earlier tokens are never recomputed.");
+
+        // Left: WITHOUT KV Cache
+        rr(48, 146, 418, 298, 14); ctx.fillStyle = c.surface; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = c.red; ctx.stroke();
+        rr(48, 146, 418, 44, [14, 14, 0, 0]); ctx.fillStyle = c.redSoft; ctx.fill();
+        text("Without KV Cache (Slow)", 257, 168, c.red, 16, 700);
+        text("Recomputes ALL past K & V every turn:", 257, 212, c.muted, 12.5, 600);
+
+        const turns = [
+          { y: 244, lbl: "Turn 1:", chips: ["1", "2", "3", "4", "5"] },
+          { y: 298, lbl: "Turn 2:", chips: ["1", "2", "3", "4", "5", "6"] },
+          { y: 352, lbl: "Turn 3:", chips: ["1", "2", "3", "4", "5", "6", "7"] },
+        ];
+        turns.forEach((tr) => {
+          mono(tr.lbl, 74, tr.y + 16, c.muted, 11.5, 700, "left");
+          tr.chips.forEach((ch, idx) => {
+            const x = 136 + idx * 42;
+            rr(x, tr.y, 34, 32, 7); ctx.fillStyle = c.redSoft; ctx.fill(); ctx.strokeStyle = c.red; ctx.lineWidth = 1.4; ctx.stroke();
+            mono(ch, x + 17, tr.y + 16, c.red, 12, 700);
+          });
+        });
+        pill(112, 400, 290, 28, "Wastes compute repeating old math", c.redSoft, c.red, c.red, 11.5);
+
+        // Right: WITH KV Cache
+        rr(494, 146, 418, 298, 14); ctx.fillStyle = c.surface; ctx.fill(); ctx.lineWidth = 2.2; ctx.strokeStyle = c.green; ctx.stroke();
+        rr(494, 146, 418, 44, [14, 14, 0, 0]); ctx.fillStyle = c.greenSoft; ctx.fill();
+        text("With KV Cache (Fast!)", 703, 168, c.green, 16, 700);
+        text("Reads saved K/V from RAM; computes ONLY new token:", 703, 212, c.muted, 12.5, 600);
+
+        const cachedTurns = [
+          { y: 244, lbl: "Turn 1:", old: 0, nw: "1..5" },
+          { y: 298, lbl: "Turn 2:", old: 5, nw: "6" },
+          { y: 352, lbl: "Turn 3:", old: 6, nw: "7" },
+        ];
+        cachedTurns.forEach((tr) => {
+          mono(tr.lbl, 520, tr.y + 16, c.muted, 11.5, 700, "left");
+          if (tr.old > 0) {
+            const cw = tr.old === 5 ? 196 : 238;
+            rr(582, tr.y, cw, 32, 7); ctx.fillStyle = c.cyanSoft; ctx.fill(); ctx.strokeStyle = c.cyan; ctx.lineWidth = 1.4; ctx.stroke();
+            mono(`CACHE K1..K${tr.old}, V1..V${tr.old}`, 582 + cw / 2, tr.y + 16, c.cyan, 10.5, 700);
+            const nx = 582 + cw + 10;
+            rr(nx, tr.y, 44, 32, 7); ctx.fillStyle = c.greenSoft; ctx.fill(); ctx.strokeStyle = c.green; ctx.lineWidth = 1.8; ctx.stroke();
+            mono(tr.nw, nx + 22, tr.y + 16, c.green, 12.5, 700);
+          } else {
+            rr(582, tr.y, 290, 32, 7); ctx.fillStyle = c.greenSoft; ctx.fill(); ctx.strokeStyle = c.green; ctx.lineWidth = 1.8; ctx.stroke();
+            mono("Prefill: compute & cache tokens 1..5", 727, tr.y + 16, c.green, 11, 700);
+          }
+        });
+        pill(558, 400, 290, 28, "Only 1 new token computed per step!", c.greenSoft, c.green, c.green, 11.5);
+
+        bottomBanner(c, "KV Cache is why LLMs generate long replies smoothly instead of slowing to a crawl.", c.green, c.greenSoft, c.ink);
+      }
+
+      // ---------- Beat 7: Full Autoregressive Generation Loop ----------
+      function drawFullLoop(c, p) {
+        headerBand(c, 8, "Repeating the loop to finish the response", "Every token feeds back in, reuses KV Cache, and repeats until <END>.");
+
+        const rows = [
+          { y: 152, tag: "STEP 1", txt: "Rahul started learning machine learning", add: "+ today", col: c.cyan, bg: c.cyanSoft },
+          { y: 222, tag: "STEP 2", txt: "Rahul started learning machine learning today", add: "+ with", col: c.warm, bg: c.warmSoft },
+          { y: 292, tag: "STEP 3", txt: "Rahul started learning machine learning today with", add: "+ Python", col: c.green, bg: c.greenSoft },
+        ];
+        rows.forEach((r, i) => {
+          const vis = seg(p, i * 0.16, 0.42 + i * 0.16);
+          ctx.save(); ctx.globalAlpha = Math.max(0.25, vis);
+          rr(48, r.y, 864, 56, 12); ctx.fillStyle = c.surface; ctx.fill(); ctx.lineWidth = 1.8; ctx.strokeStyle = r.col; ctx.stroke();
+          pill(66, r.y + 15, 76, 26, r.tag, r.bg, r.col, r.col, 10.5);
+          mono(r.txt, 158, r.y + 28, c.ink, 13.5, 600, "left");
+          pill(756, r.y + 14, 136, 28, r.add, r.bg, r.col, r.col, 12.5);
+          if (i < 2) arrow(480, r.y + 57, 480, r.y + 69, c.muted, 2, 6);
+          ctx.restore();
+        });
+
+        rr(48, 372, 864, 72, 14); ctx.fillStyle = c.greenSoft; ctx.fill(); ctx.lineWidth = 2.2; ctx.strokeStyle = c.green; ctx.stroke();
+        text("Tokenize  ->  Embed + Pos  ->  N×(Norm + Attention + MLP + Skip)  ->  Logits  ->  KV Cache", 480, 398, c.ink, 13, 700);
+        text("Stops cleanly the moment the decoding strategy selects an <END> token.", 480, 424, c.green, 12.5, 600);
+
+        bottomBanner(c, "That is the complete modern LLM architecture, end to end.", c.cyan, c.cyanSoft, c.ink);
+      }
+
+      const scenes = [drawOverview, drawTokenPos, drawMultiHeadAttn, drawMlpResidualNorm, drawDeepStack, drawLmHeadLogits, drawKvCache, drawFullLoop];
+      function draw() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const tw = Math.round(VW * dpr), th = Math.round(VH * dpr);
+        if (canvas.width !== tw || canvas.height !== th) { canvas.width = tw; canvas.height = th; }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const c = palette(); ctx.fillStyle = c.bg; ctx.fillRect(0, 0, VW, VH);
+        const { idx, p } = currentBeatInfo();
+        (scenes[idx] || scenes[0])(c, p);
+      }
+      function tick() { syncUI(); draw(); requestAnimationFrame(tick); }
+      syncUI(); draw();
+      if (state.forcedBeat === null) requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

@@ -83,9 +83,9 @@ const root = resolve(import.meta.dir, "..");
 const distDir = resolve(root, "dist");
 mkdirSync(distDir, { recursive: true });
 
-cpSync(resolve(root,"assets/playground"),resolve(distDir,"playground"),{recursive:true});
-if (existsSync(resolve(root, "assets/audio"))) {
-  cpSync(resolve(root, "assets/audio"), resolve(distDir, "audio"), { recursive: true });
+cpSync(resolve(root, "assets/playground"), resolve(distDir, "playground"), { recursive: true });
+if (existsSync(resolve(root, "assets/explainers"))) {
+  cpSync(resolve(root, "assets/explainers"), resolve(distDir, "explainers"), { recursive: true });
 }
 const outlinePdfSrc = resolve(root, "assets", "ai-engineering-curriculum-outline.pdf");
 if (existsSync(outlinePdfSrc)) {
@@ -570,6 +570,7 @@ const indexHtml = `<!doctype html>
           <a class="primary-btn" href="./${firstSlug}/">Start Module 1 · Day 1 &rarr;</a>
           <a class="secondary-btn" href="./${firstSlug}/#ask"><span aria-hidden="true">✦</span> Ask AI</a>
           <a class="secondary-btn" href="./module-01-day-1/#guide">Bootcamp Guide</a>
+          <a class="secondary-btn" href="./explainers/index.html">Visual Explainers (6 Videos) &rarr;</a>
           <a class="secondary-btn" href="./ai-engineering-curriculum-outline.pdf" target="_blank" rel="noopener">Curriculum Outline (PDF) &rarr;</a>
         </div>
       </div>
@@ -606,6 +607,23 @@ const indexHtml = `<!doctype html>
           <span>LinkedIn: <a href="https://www.linkedin.com/in/mehdiabbas799/" target="_blank" rel="noopener">linkedin.com/in/mehdiabbas799</a></span>
         </div>
       </article>
+    </section>
+
+    <div class="section-head">
+      <h2>Visual Explainers</h2>
+      <span>6 narrated animated lessons · 0 AI tokens</span>
+    </div>
+
+    <section class="grid" aria-label="Visual Explainers">
+      <a class="card accent-cyan" href="./explainers/index.html">
+        <div class="card-top">
+          <span class="meta">Option B · Parts 1 to 5 + Full Overview</span>
+          <span class="badge">6 videos</span>
+        </div>
+        <h2>AI &amp; LLM Visual Explainer Series</h2>
+        <p>Step-by-step beginner animations with narration covering Neural Networks &amp; ReLU, Loss &amp; Backprop, Tokens &amp; Cosine Similarity, Self-Attention, Transformers, and Complete LLM Architecture.</p>
+        <span class="cta">Open visual explainers &rarr;</span>
+      </a>
     </section>
 
     <div class="section-head">

@@ -1,0 +1,1716 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Part 3: Tokens, Embeddings &amp; Cosine Similarity</title>
+  <style>
+    :root {
+      --bg: #0f1517;
+      --surface: #161e21;
+      --surface-2: #1e282c;
+      --ink: #ecf2f3;
+      --muted: #a1b2b5;
+      --border: #2c3b40;
+      --accent: #63c2ce;
+      --accent-ink: #0a171a;
+      --coral: #e58355;
+      --warm: #e5b869;
+      --green: #69c793;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.42);
+    }
+
+    html[data-theme="light"] {
+      --bg: #f3f6f7;
+      --surface: #ffffff;
+      --surface-2: #eef3f5;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --accent: #0b6e82;
+      --accent-ink: #ffffff;
+      --coral: #b84414;
+      --warm: #9a5a0a;
+      --green: #157347;
+      --shadow: 0 18px 42px rgba(15, 23, 42, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      display: flex;
+      justify-content: center;
+      padding: 20px 16px 36px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1020px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: clamp(18px, 2.4vw, 24px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .title-group p {
+      margin: 3px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: var(--surface);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .caption-bar {
+      min-height: 58px;
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .caption-tag {
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .caption-text {
+      margin: 0;
+      font-size: clamp(13px, 1.5vw, 15px);
+      line-height: 1.45;
+      color: var(--ink);
+    }
+
+    .controls {
+      padding: 14px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .transport {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .audio-notice {
+      display: none;
+      margin: 0;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--warm);
+      background: color-mix(in srgb, var(--warm) 14%, var(--surface));
+      color: var(--ink);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .audio-notice.visible {
+      display: block;
+    }
+
+    #audio {
+      width: 100%;
+      height: 36px;
+      display: block;
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-2);
+      color: var(--ink);
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: transform 0.08s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    button:hover { border-color: var(--accent); }
+    button:active { transform: scale(0.98); }
+
+    button.primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+      min-width: 96px;
+    }
+
+    .scrubber-wrap {
+      flex: 1;
+      min-width: 180px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+      cursor: pointer;
+      height: 6px;
+    }
+
+    .time-readout {
+      font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+      font-size: 12px;
+      color: var(--muted);
+      min-width: 82px;
+      text-align: right;
+    }
+
+    select {
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      cursor: pointer;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .step-btn {
+      padding: 8px 6px;
+      font-size: 12px;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      border-radius: 9px;
+      background: var(--surface);
+      color: var(--muted);
+    }
+
+    .step-btn.active {
+      background: color-mix(in srgb, var(--accent) 16%, var(--surface));
+      border-color: var(--accent);
+      color: var(--ink);
+    }
+
+    .note {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 4px;
+    }
+
+    @media (max-width: 720px) {
+      .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .caption-bar { flex-direction: column; align-items: flex-start; gap: 6px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="title-group">
+        <h1 id="pageTitle">Part 3: Tokens, Embeddings &amp; Cosine Similarity</h1>
+        <p id="pageSub">AI &amp; LLM Journey (Builds on Part 2: Loss &amp; Backprop)</p>
+      </div>
+      <a class="badge" href="../index.html" style="text-decoration:none;color:var(--accent);border-color:var(--accent);">‹ All 6 Videos</a>
+    </header>
+
+    <section class="card">
+      <div class="stage-wrap">
+        <canvas id="stage" width="960" height="540" aria-label="Animated explanation of tokens, embeddings, and cosine similarity"></canvas>
+      </div>
+
+      <div class="caption-bar">
+        <span class="caption-tag" id="captionTag">Step 1</span>
+        <p class="caption-text" id="captionText">Loading timeline...</p>
+      </div>
+
+      <div class="controls">
+        <div class="transport">
+          <button id="playBtn" class="primary" type="button">Play</button>
+          <div class="scrubber-wrap">
+            <input id="scrubber" type="range" min="0" max="100" step="0.05" value="0" aria-label="Playback position" />
+            <span class="time-readout" id="timeReadout">0:00 / 0:00</span>
+          </div>
+          <select id="speedSel" aria-label="Playback speed">
+            <option value="0.85">0.85x</option>
+            <option value="1" selected>1.0x</option>
+            <option value="1.25">1.25x</option>
+          </select>
+          <button id="themeBtn" type="button">Light mode</button>
+        </div>
+        <p id="audioNotice" class="audio-notice" role="status" aria-live="polite"></p>
+        <audio id="audio" controls preload="auto" src="./tokens-embeddings-cosine.mp3"></audio>
+        <div class="steps" id="stepsRow" role="tablist" aria-label="Explainer steps"></div>
+      </div>
+    </section>
+
+    <div class="note">
+      <span>Shortcuts: Space = Play/Pause · Left/Right = Jump step</span>
+      <span>Illustrative QuickBite menu scores · Exact cosine math (8° -> 0.99, 84° -> 0.11, 0° -> 1.00)</span>
+    </div>
+  </main>
+
+  <script src="./timeline.js"></script>
+  <script>
+    (() => {
+      const FALLBACK = {
+        title: "Part 3: Tokens, Embeddings & Cosine Similarity",
+        subtitle: "AI & LLM Journey (QuickBite menu walkthrough)",
+        duration: "1:00",
+        totalSec: 60,
+        beats: [
+          { id: "tec-0", label: "1. Tokenizer", caption: "A tokenizer splits text into reusable pieces (tokens) and assigns each piece a dictionary roll number ID.", start: 0, end: 11 },
+          { id: "tec-1", label: "2. Why IDs fail", caption: "Token IDs are just roll numbers: Biryani (#42) and Gulab Jamun (#45) sit close together even though they taste opposite.", start: 11, end: 27 },
+          { id: "tec-2", label: "3. Scorecard", caption: "An embedding replaces one ID with a scorecard of numbers: Biryani [9, 1], Nihari [8, 2], Gulab Jamun [0, 9].", start: 27, end: 42 },
+          { id: "tec-who", label: "4. Who sets scores?", caption: "Humans picked Spicy & Sweet for this 2D demo. Real AI learns hundreds of numbers automatically from word context.", start: 42, end: 62 },
+          { id: "tec-3", label: "5. 2D Map", caption: "Plot [Spicy, Sweet] on standard x/y axes. Similar dishes point into the same corner of the map.", start: 62, end: 76 },
+          { id: "tec-4", label: "6. Cosine angle", caption: "Cosine similarity compares arrow angles (ignoring length): 8° gives 0.99 (match), 84° gives 0.11 (different), 0° gives 1.00.", start: 76, end: 97 },
+          { id: "tec-calc", label: "7. The math", caption: "Cosine = (multiply & add pairs) ÷ (length A × length B). Biryani vs Nihari: 74 ÷ 74.7 = 0.99.", start: 97, end: 120 },
+          { id: "tec-search", label: "8. Live search", caption: 'Semantic search for "fiery dinner" [9, 0] beats keyword search (0 hits) by ranking Biryani #1 (0.99) and Nihari #2 (0.97).', start: 120, end: 142 },
+          { id: "tec-5", label: "9. Real AI", caption: "Real LLMs & RAG use the exact same pipeline: Tokenize -> Embed (hundreds of numbers) -> Compare cosine angle.", start: 142, end: 162 },
+        ],
+      };
+
+      const timeline = window.TEC_TIMELINE || FALLBACK;
+      const params = new URLSearchParams(window.location.search);
+      const forcedBeatParam = params.get("beat");
+      const forcedProgressParam = params.get("p");
+      const THEME_KEY = "color-scheme";
+      const storedTheme = (() => { try { const v = localStorage.getItem(THEME_KEY); return v === "light" || v === "dark" ? v : null; } catch { return null; } })();
+      const forcedTheme = params.get("theme") || storedTheme;
+
+      if (forcedTheme === "light" || forcedTheme === "dark") {
+        document.documentElement.dataset.theme = forcedTheme;
+      }
+
+      const LIGHT = {
+        bg: "#FFFFFF",
+        surface: "#F1F5F9",
+        surface2: "#E2E8F0",
+        ink: "#0F172A",
+        muted: "#475569",
+        rule: "#CBD5E1",
+        cyan: "#0B6E82",
+        cyanSoft: "rgba(11, 110, 130, 0.13)",
+        coral: "#B84414",
+        coralSoft: "rgba(184, 68, 20, 0.13)",
+        warm: "#9A5A0A",
+        warmSoft: "rgba(154, 90, 10, 0.14)",
+        green: "#157347",
+        greenSoft: "rgba(21, 115, 71, 0.14)",
+        red: "#B42318",
+        redSoft: "rgba(180, 35, 24, 0.12)",
+      };
+
+      const DARK = {
+        bg: "#141C1E",
+        surface: "#1C2629",
+        surface2: "#243135",
+        ink: "#EDF3F4",
+        muted: "#A3B4B8",
+        rule: "#36474C",
+        cyan: "#63C2CE",
+        cyanSoft: "rgba(99, 194, 206, 0.15)",
+        coral: "#E58355",
+        coralSoft: "rgba(229, 131, 85, 0.16)",
+        warm: "#E5B869",
+        warmSoft: "rgba(229, 184, 105, 0.16)",
+        green: "#69C793",
+        greenSoft: "rgba(105, 199, 147, 0.16)",
+        red: "#F27474",
+        redSoft: "rgba(242, 116, 116, 0.16)",
+      };
+
+      const palette = () => (document.documentElement.dataset.theme === "light" ? LIGHT : DARK);
+
+      const VW = 960;
+      const VH = 540;
+      const canvas = document.getElementById("stage");
+      const ctx = canvas.getContext("2d");
+      const audio = document.getElementById("audio");
+      const playBtn = document.getElementById("playBtn");
+      const scrubber = document.getElementById("scrubber");
+      const timeReadout = document.getElementById("timeReadout");
+      const speedSel = document.getElementById("speedSel");
+      const themeBtn = document.getElementById("themeBtn");
+      const audioNotice = document.getElementById("audioNotice");
+      const stepsRow = document.getElementById("stepsRow");
+      const captionTag = document.getElementById("captionTag");
+      const captionText = document.getElementById("captionText");
+
+      document.getElementById("pageTitle").textContent = timeline.title;
+      document.getElementById("pageSub").textContent = timeline.subtitle + "";
+      scrubber.max = String(timeline.totalSec);
+
+      const stepBtns = timeline.beats.map((beat, idx) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "step-btn";
+        b.setAttribute("role", "tab");
+        b.textContent = beat.label;
+        b.title = beat.label;
+        b.addEventListener("click", () => {
+          state.forcedBeat = null;
+          state.forcedProgress = null;
+          seekTo(Math.max(0, beat.start));
+          syncUI();
+          draw();
+        });
+        stepsRow.append(b);
+        return b;
+      });
+
+      const state = {
+        forcedBeat: forcedBeatParam !== null ? Math.max(0, Math.min(timeline.beats.length - 1, Number(forcedBeatParam))) : null,
+        forcedProgress: forcedProgressParam !== null ? Math.max(0, Math.min(1, Number(forcedProgressParam))) : null,
+        activeBeat: -1,
+        fallbackPlaying: false,
+        fallbackTime: 0,
+        fallbackLastMs: 0,
+        useFallback: false,
+      };
+
+      function showNotice(msg) {
+        if (!msg) {
+          audioNotice.textContent = "";
+          audioNotice.classList.remove("visible");
+          return;
+        }
+        audioNotice.textContent = msg;
+        audioNotice.classList.add("visible");
+      }
+
+      function getTime() {
+        if (state.useFallback) {
+          if (state.fallbackPlaying) {
+            const now = performance.now();
+            const dt = ((now - state.fallbackLastMs) / 1000) * Number(speedSel.value || 1);
+            state.fallbackLastMs = now;
+            state.fallbackTime = Math.min(timeline.totalSec, state.fallbackTime + Math.max(0, dt));
+            if (state.fallbackTime >= timeline.totalSec) {
+              state.fallbackPlaying = false;
+            }
+          }
+          return state.fallbackTime;
+        }
+        return Number.isFinite(audio.currentTime) ? audio.currentTime : 0;
+      }
+
+      function isPlaying() {
+        return state.useFallback ? state.fallbackPlaying : !audio.paused;
+      }
+
+      function seekTo(sec) {
+        const clamped = Math.max(0, Math.min(timeline.totalSec, sec));
+        state.fallbackTime = clamped;
+        state.fallbackLastMs = performance.now();
+        try {
+          if (audio.readyState >= 1) audio.currentTime = clamped;
+        } catch {}
+      }
+
+      function startFallback(reason) {
+        const cur = Number.isFinite(audio.currentTime) && audio.currentTime > 0 ? audio.currentTime : state.fallbackTime;
+        state.useFallback = true;
+        state.fallbackTime = cur >= timeline.totalSec - 0.1 ? 0 : cur;
+        state.fallbackPlaying = true;
+        state.fallbackLastMs = performance.now();
+        showNotice(reason || "Audio autoplay was blocked. Tap the play button on the audio bar below to hear narration.");
+      }
+
+      const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
+      const easeOut = (t) => {
+        const x = clamp(t);
+        return 1 - Math.pow(1 - x, 3);
+      };
+      const easeInOut = (t) => {
+        const x = clamp(t);
+        return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+      };
+      const seg = (p, a, b) => easeOut((p - a) / (b - a));
+
+      function fmt(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+      }
+
+      function updateThemeButton() {
+        themeBtn.textContent = document.documentElement.dataset.theme === "light" ? "Dark mode" : "Light mode";
+      }
+      updateThemeButton();
+
+      function currentBeatInfo() {
+        if (state.forcedBeat !== null) {
+          return {
+            idx: state.forcedBeat,
+            p: state.forcedProgress !== null ? state.forcedProgress : 0.85,
+            t: timeline.beats[state.forcedBeat].start,
+          };
+        }
+        const t = getTime();
+        let idx = 0;
+        for (let i = 0; i < timeline.beats.length; i++) {
+          if (t >= timeline.beats[i].start) idx = i;
+        }
+        const beat = timeline.beats[idx];
+        const len = Math.max(0.1, beat.end - beat.start);
+        return { idx, p: clamp((t - beat.start) / len), t };
+      }
+
+      function syncUI() {
+        const { idx, t } = currentBeatInfo();
+        if (idx !== state.activeBeat) {
+          state.activeBeat = idx;
+          const beat = timeline.beats[idx];
+          captionTag.textContent = beat.label;
+          captionText.textContent = beat.caption;
+          stepBtns.forEach((b, i) => {
+            b.classList.toggle("active", i === idx);
+            b.setAttribute("aria-selected", String(i === idx));
+          });
+        }
+        scrubber.value = String(t);
+        timeReadout.textContent = `${fmt(t)} / ${fmt(timeline.totalSec)}`;
+        playBtn.textContent = isPlaying() ? "Pause" : "Play";
+      }
+
+      playBtn.addEventListener("click", async () => {
+        state.forcedBeat = null;
+        state.forcedProgress = null;
+        if (isPlaying()) {
+          if (state.useFallback) {
+            state.fallbackPlaying = false;
+          } else {
+            audio.pause();
+          }
+          syncUI();
+          return;
+        }
+
+        if (getTime() >= timeline.totalSec - 0.1) {
+          seekTo(0);
+        }
+
+        state.useFallback = false;
+        showNotice("");
+        try {
+          if (audio.error) {
+            throw new Error("media error code " + audio.error.code);
+          }
+          audio.muted = false;
+          audio.volume = 1;
+          await audio.play();
+          // Guard against silent stalls where play() resolves but time does not advance
+          const startPos = audio.currentTime;
+          setTimeout(() => {
+            if (!audio.paused && Math.abs(audio.currentTime - startPos) < 0.01 && audio.readyState < 3) {
+              startFallback("Audio stalled. Tap the play button on the audio bar below to hear narration.");
+              syncUI();
+            }
+          }, 900);
+        } catch (err) {
+          console.warn("Audio playback unavailable, using visual fallback:", err);
+          const detail = [err?.name, err?.message].filter(Boolean).join(": ") || "blocked";
+          startFallback(`Audio autoplay was blocked (${detail}). Tap the play button on the audio bar below to hear narration.`);
+        }
+        syncUI();
+      });
+
+      scrubber.addEventListener("input", () => {
+        state.forcedBeat = null;
+        state.forcedProgress = null;
+        seekTo(Number(scrubber.value));
+        syncUI();
+        draw();
+      });
+
+      speedSel.addEventListener("change", () => {
+        audio.playbackRate = Number(speedSel.value);
+      });
+
+      themeBtn.addEventListener("click", () => {
+        const nextTheme = document.documentElement.dataset.theme === "light" ? "dark" : "light"; document.documentElement.dataset.theme = nextTheme; try { localStorage.setItem(THEME_KEY, nextTheme); } catch {}
+        updateThemeButton();
+        draw();
+      });
+
+      audio.addEventListener("play", () => {
+        state.useFallback = false;
+        showNotice("");
+        syncUI();
+      });
+      audio.addEventListener("pause", syncUI);
+      audio.addEventListener("ended", syncUI);
+      audio.addEventListener("error", () => {
+        showNotice("Audio could not load. Check your connection and tap play again.");
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT")) return;
+        if (e.code === "Space") {
+          e.preventDefault();
+          playBtn.click();
+        } else if (e.code === "ArrowRight") {
+          const next = Math.min(timeline.beats.length - 1, currentBeatInfo().idx + 1);
+          stepBtns[next].click();
+        } else if (e.code === "ArrowLeft") {
+          const prev = Math.max(0, currentBeatInfo().idx - 1);
+          stepBtns[prev].click();
+        }
+      });
+
+      // ---------- Drawing Primitives (960 x 540 virtual space) ----------
+      const SANS = '"IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      const MONO = '"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace';
+
+      function rr(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, r);
+      }
+
+      function text(str, x, y, color, size = 16, weight = 600, align = "center", font = SANS) {
+        ctx.fillStyle = color;
+        ctx.font = `${weight} ${size}px ${font}`;
+        ctx.textAlign = align;
+        ctx.textBaseline = "middle";
+        ctx.fillText(str, x, y);
+      }
+
+      function mono(str, x, y, color, size = 15, weight = 600, align = "center") {
+        text(str, x, y, color, size, weight, align, MONO);
+      }
+
+      function arrow(x1, y1, x2, y2, color, width = 3, headLen = 11) {
+        const ang = Math.atan2(y2 - y1, x2 - x1);
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = width;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - headLen * Math.cos(ang - 0.42), y2 - headLen * Math.sin(ang - 0.42));
+        ctx.lineTo(x2 - headLen * Math.cos(ang + 0.42), y2 - headLen * Math.sin(ang + 0.42));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function pill(x, y, w, h, label, bg, stroke, color, size = 14) {
+        ctx.save();
+        rr(x, y, w, h, h / 2);
+        ctx.fillStyle = bg;
+        ctx.fill();
+        if (stroke) {
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = stroke;
+          ctx.stroke();
+        }
+        text(label, x + w / 2, y + h / 2, color, size, 700);
+        ctx.restore();
+      }
+
+      function headerBand(c, stepNum, heading, subheading) {
+        text(`PART 3 · STEP ${stepNum} OF 9`, 48, 40, c.cyan, 13, 700, "left", MONO);
+        text(heading, 48, 72, c.ink, 28, 700, "left");
+        text(subheading, 48, 102, c.muted, 15, 500, "left");
+        ctx.strokeStyle = c.rule;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(48, 122);
+        ctx.lineTo(912, 122);
+        ctx.stroke();
+      }
+
+      function bottomBanner(c, msg, borderCol, bgCol, textCol) {
+        rr(48, 466, 864, 52, 12);
+        ctx.fillStyle = bgCol;
+        ctx.fill();
+        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = borderCol;
+        ctx.stroke();
+        text(msg, 480, 492, textCol, 16, 700);
+      }
+
+      // ---------- Beat 0: Tokenizer ----------
+      function drawTokenizer(c, p) {
+        headerBand(c, 1, "Computers split text into tokens & IDs", "Before AI reads meaning, a tokenizer breaks text into reusable pieces.");
+
+        // Raw text box
+        const a0 = seg(p, 0, 0.22);
+        ctx.save();
+        ctx.globalAlpha = a0;
+        text("RAW MENU TEXT", 480, 154, c.muted, 12, 700, "center", MONO);
+        rr(280, 170, 400, 62, 14);
+        ctx.fillStyle = c.surface;
+        ctx.fill();
+        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = c.cyan;
+        ctx.stroke();
+        mono('"spicy biryani"', 480, 201, c.ink, 26, 700);
+        ctx.restore();
+
+        // Split tokens
+        const tokens = [
+          { word: '"spicy"', id: "#312", col: c.cyan, bg: c.cyanSoft, cx: 230 },
+          { word: '"bir"', id: "#804", col: c.coral, bg: c.coralSoft, cx: 480 },
+          { word: '"yani"', id: "#19", col: c.warm, bg: c.warmSoft, cx: 730 },
+        ];
+
+        const a1 = seg(p, 0.22, 0.55);
+        const a2 = seg(p, 0.52, 0.84);
+
+        tokens.forEach((tk) => {
+          const curX = 480 + (tk.cx - 480) * a1;
+          ctx.save();
+          ctx.globalAlpha = a1;
+          arrow(480, 234, curX, 276, tk.col, 2.5, 10);
+          rr(curX - 96, 282, 192, 64, 12);
+          ctx.fillStyle = tk.bg;
+          ctx.fill();
+          ctx.lineWidth = 2.2;
+          ctx.strokeStyle = tk.col;
+          ctx.stroke();
+          mono(tk.word, curX, 314, c.ink, 22, 700);
+          ctx.restore();
+
+          if (a2 > 0.01) {
+            ctx.save();
+            ctx.globalAlpha = a2;
+            arrow(curX, 348, curX, 386, tk.col, 2.5, 10);
+            rr(curX - 78, 392, 156, 54, 12);
+            ctx.fillStyle = c.surface;
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = tk.col;
+            ctx.stroke();
+            mono(`ID ${tk.id}`, curX, 419, tk.col, 20, 700);
+            ctx.restore();
+          }
+        });
+
+        // Side labels
+        if (a1 > 0.2) text("TOKENS", 96, 314, c.muted, 12, 700, "center", MONO);
+        if (a2 > 0.2) text("ROLL NOS.", 96, 419, c.muted, 12, 700, "center", MONO);
+
+        bottomBanner(
+          c,
+          "Tokens = reusable word pieces  ·  IDs = dictionary roll numbers (illustrative)",
+          c.cyan,
+          c.cyanSoft,
+          c.ink,
+        );
+      }
+
+      // ---------- Beat 1: Why IDs Fail ----------
+      function drawWhyIdsFail(c, p) {
+        headerBand(c, 2, "The catch: roll numbers ignore meaning", "Two numbers being close does not mean two dishes taste alike.");
+
+        const lineX1 = 100;
+        const lineX2 = 860;
+        const lineY = 305;
+
+        // Number line
+        ctx.strokeStyle = c.rule;
+        ctx.lineWidth = 4;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(lineX1, lineY);
+        ctx.lineTo(lineX2, lineY);
+        ctx.stroke();
+
+        const ticks = [
+          { val: 0, label: "0" },
+          { val: 2500, label: "2,500" },
+          { val: 5000, label: "5,000" },
+          { val: 7500, label: "7,500" },
+          { val: 10000, label: "10,000" },
+        ];
+        ticks.forEach((tk) => {
+          const x = lineX1 + ((lineX2 - lineX1) * tk.val) / 10000;
+          ctx.strokeStyle = c.muted;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(x, lineY - 8);
+          ctx.lineTo(x, lineY + 8);
+          ctx.stroke();
+          mono(tk.label, x, lineY + 28, c.muted, 13, 600);
+        });
+        text("DICTIONARY ID NUMBER LINE (ILLUSTRATIVE)", 480, lineY + 56, c.muted, 12, 700, "center", MONO);
+
+        const aClose = seg(p, 0.05, 0.42);
+        const aFar = seg(p, 0.35, 0.72);
+        const aWarn = seg(p, 0.55, 0.88);
+
+        // Close neighbor dots: Biryani #42 & Gulab Jamun #45
+        const bx = lineX1 + 6;
+        const gx = lineX1 + 26;
+        const nx = lineX1 + ((lineX2 - lineX1) * 9105) / 10000;
+
+        ctx.save();
+        ctx.globalAlpha = aClose;
+        // Cards stacked neatly pointing to nearby IDs
+        rr(62, 150, 210, 82, 14);
+        ctx.fillStyle = c.coralSoft;
+        ctx.fill();
+        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = c.coral;
+        ctx.stroke();
+        text("Biryani", 167, 178, c.ink, 19, 700);
+        mono("ID #42 · Spicy", 167, 208, c.coral, 14, 700);
+        arrow(132, 234, bx, lineY - 12, c.coral, 2.2, 9);
+
+        rr(296, 150, 232, 82, 14);
+        ctx.fillStyle = c.cyanSoft;
+        ctx.fill();
+        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = c.cyan;
+        ctx.stroke();
+        text("Gulab Jamun", 412, 178, c.ink, 19, 700);
+        mono("ID #45 · Sweet", 412, 208, c.cyan, 14, 700);
+        arrow(356, 234, gx, lineY - 12, c.cyan, 2.2, 9);
+
+        // Dots
+        ctx.fillStyle = c.coral;
+        ctx.beginPath(); ctx.arc(bx, lineY, 9, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = c.cyan;
+        ctx.beginPath(); ctx.arc(gx, lineY, 9, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        // Far dish: Nihari #9105
+        ctx.save();
+        ctx.globalAlpha = aFar;
+        rr(670, 150, 224, 82, 14);
+        ctx.fillStyle = c.warmSoft;
+        ctx.fill();
+        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = c.warm;
+        ctx.stroke();
+        text("Nihari", 782, 178, c.ink, 19, 700);
+        mono("ID #9,105 · Spicy", 782, 208, c.warm, 14, 700);
+        arrow(790, 234, nx, lineY - 12, c.warm, 2.2, 9);
+        ctx.fillStyle = c.warm;
+        ctx.beginPath(); ctx.arc(nx, lineY, 9, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        // Warning badges
+        ctx.save();
+        ctx.globalAlpha = aWarn;
+        pill(90, 392, 342, 46, "Close IDs (#42 vs #45), opposite tastes!", c.redSoft, c.red, c.red, 14);
+        pill(526, 392, 344, 46, "Far ID (#42 vs #9,105), similar taste!", c.warmSoft, c.warm, c.warm, 14);
+        ctx.restore();
+
+        bottomBanner(
+          c,
+          "Problem: A single roll number cannot tell a computer what a dish tastes like.",
+          c.red,
+          c.redSoft,
+          c.ink,
+        );
+      }
+
+      // ---------- Beat 2: Embeddings Scorecard ----------
+      function drawScorecard(c, p) {
+        headerBand(c, 3, "Solution: give each dish a scorecard", "An embedding replaces 1 roll number with a list of meaningful scores (0 to 10).");
+
+        const tx = 48;
+        const ty = 152;
+        const tw = 864;
+
+        // Column headers
+        rr(tx, ty, tw, 44, 10);
+        ctx.fillStyle = c.surface2;
+        ctx.fill();
+        text("DISH", tx + 24, ty + 22, c.muted, 12, 700, "left", MONO);
+        text("SPICY (x) · 0 to 10", tx + 240, ty + 22, c.coral, 12, 700, "left", MONO);
+        text("SWEET (y) · 0 to 10", tx + 485, ty + 22, c.cyan, 12, 700, "left", MONO);
+        text("EMBEDDING [x, y]", tx + 730, ty + 22, c.muted, 12, 700, "left", MONO);
+
+        const rows = [
+          { name: "Biryani", tag: "Savory & hot", spicy: 9, sweet: 1, col: c.coral, start: 0.08, end: 0.42 },
+          { name: "Nihari", tag: "Savory & rich", spicy: 8, sweet: 2, col: c.warm, start: 0.28, end: 0.62 },
+          { name: "Gulab Jamun", tag: "Syrupy dessert", spicy: 0, sweet: 9, col: c.cyan, start: 0.48, end: 0.82 },
+        ];
+
+        rows.forEach((r, i) => {
+          const ry = ty + 62 + i * 82;
+          const prog = seg(p, r.start, r.end);
+
+          rr(tx, ry, tw, 68, 12);
+          ctx.fillStyle = c.surface;
+          ctx.fill();
+          ctx.lineWidth = 1.6;
+          ctx.strokeStyle = prog > 0.05 ? r.col : c.rule;
+          ctx.stroke();
+
+          // Dish name
+          ctx.fillStyle = r.col;
+          ctx.beginPath(); ctx.arc(tx + 28, ry + 34, 8, 0, Math.PI * 2); ctx.fill();
+          text(r.name, tx + 48, ry + 26, c.ink, 18, 700, "left");
+          text(r.tag, tx + 48, ry + 48, c.muted, 12, 500, "left");
+
+          // Spicy bar
+          const sx = tx + 240;
+          const bw = 165;
+          rr(sx, ry + 25, bw, 18, 9);
+          ctx.fillStyle = c.surface2;
+          ctx.fill();
+          if (r.spicy > 0) {
+            rr(sx, ry + 25, Math.max(12, bw * (r.spicy / 10) * prog), 18, 9);
+            ctx.fillStyle = c.coral;
+            ctx.fill();
+          }
+          mono(String(r.spicy), sx + bw + 20, ry + 34, c.coral, 16, 700);
+
+          // Sweet bar
+          const wx = tx + 485;
+          rr(wx, ry + 25, bw, 18, 9);
+          ctx.fillStyle = c.surface2;
+          ctx.fill();
+          if (r.sweet > 0) {
+            rr(wx, ry + 25, Math.max(12, bw * (r.sweet / 10) * prog), 18, 9);
+            ctx.fillStyle = c.cyan;
+            ctx.fill();
+          }
+          mono(String(r.sweet), wx + bw + 20, ry + 34, c.cyan, 16, 700);
+
+          // Vector chip
+          rr(tx + 728, ry + 14, 114, 40, 10);
+          ctx.fillStyle = c.surface2;
+          ctx.fill();
+          mono(`[${r.spicy}, ${r.sweet}]`, tx + 785, ry + 34, c.ink, 18, 700);
+        });
+
+        bottomBanner(
+          c,
+          "That list of numbers [Spicy, Sweet] is called an embedding (vector).",
+          c.green,
+          c.greenSoft,
+          c.ink,
+        );
+      }
+
+      // ---------- Beat 3: Who Sets the Scores? ----------
+      function drawWhoSetsScores(c, p) {
+        headerBand(c, 4, "Who decides those numbers, and why?", "In our toy demo, humans chose them. In real AI, training learns them from context.");
+
+        const aTop = seg(p, 0.04, 0.38);
+        const aBot = seg(p, 0.36, 0.78);
+
+        // Top section container: How training learns numbers from context
+        ctx.save();
+        ctx.globalAlpha = Math.max(0.2, aTop);
+        rr(48, 140, 864, 154, 14);
+        ctx.fillStyle = c.surface;
+        ctx.fill();
+        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = c.rule;
+        ctx.stroke();
+
+        text("HOW REAL AI LEARNS NUMBERS FROM SENTENCE CONTEXT", 72, 166, c.muted, 11.5, 700, "left", MONO);
+
+        // Left context group: PULL CLOSER
+        rr(72, 186, 400, 88, 12);
+        ctx.fillStyle = c.greenSoft;
+        ctx.fill();
+        ctx.lineWidth = 1.8;
+        ctx.strokeStyle = c.green;
+        ctx.stroke();
+        mono('"Hot _____ with raita"', 90, 212, c.ink, 14.5, 700, "left");
+        pill(90, 232, 92, 28, "Biryani", c.bg, c.coral, c.coral, 12);
+        pill(190, 232, 86, 28, "Nihari", c.bg, c.warm, c.warm, 12);
+        pill(326, 232, 128, 28, "PULL CLOSER", c.green, null, c.bg, 11);
+
+        // Right context group: PUSH APART
+        rr(492, 186, 396, 88, 12);
+        ctx.fillStyle = c.coralSoft;
+        ctx.fill();
+        ctx.lineWidth = 1.8;
+        ctx.strokeStyle = c.coral;
+        ctx.stroke();
+        mono('"Warm syrup dessert _____"', 510, 212, c.ink, 14.5, 700, "left");
+        pill(510, 232, 126, 28, "Gulab Jamun", c.bg, c.cyan, c.cyan, 12);
+        pill(742, 232, 128, 28, "PUSH APART", c.coral, null, c.bg, 11);
+        ctx.restore();
+
+        // Bottom comparison cards: Toy Demo vs Real AI
+        ctx.save();
+        ctx.globalAlpha = Math.max(0.2, aBot);
+
+        // Left card: QuickBite Demo
+        rr(48, 314, 418, 134, 14);
+        ctx.fillStyle = c.surface;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = c.warm;
+        ctx.stroke();
+        pill(70, 330, 148, 26, "OUR TOY EXAMPLE", c.warmSoft, c.warm, c.warm, 11);
+        text("2 human-named scores", 70, 374, c.ink, 19, 700, "left");
+        text("Spicy & Sweet picked by hand so you", 70, 402, c.muted, 13.5, 500, "left");
+        text("can plot and see the geometry in 2D.", 70, 424, c.muted, 13.5, 500, "left");
+
+        // Right card: Real Embedding Model
+        rr(494, 314, 418, 134, 14);
+        ctx.fillStyle = c.surface;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = c.cyan;
+        ctx.stroke();
+        pill(516, 330, 186, 26, "REAL EMBEDDING MODEL", c.cyanSoft, c.cyan, c.cyan, 11);
+        text("768+ learned numbers", 516, 374, c.ink, 19, 700, "left");
+        text("Learned from millions of sentences.", 516, 402, c.muted, 13.5, 500, "left");
+        text("No human labels each individual axis.", 516, 424, c.muted, 13.5, 500, "left");
+        ctx.restore();
+
+        bottomBanner(
+          c,
+          "Basis of the numbers: similar context in training data -> similar embedding numbers.",
+          c.green,
+          c.greenSoft,
+          c.ink,
+        );
+      }
+
+      // ---------- Shared 2D Plot Helper (Beats 4 & 5) ----------
+      function createPlot(gx, gy, gw, gh) {
+        const toX = (val) => gx + (val / 10) * gw;
+        const toY = (val) => gy + gh - (val / 10) * gh;
+        return { gx, gy, gw, gh, toX, toY };
+      }
+
+      function drawAxes(c, plot) {
+        const { gx, gy, gw, gh, toX, toY } = plot;
+
+        // Soft background
+        rr(gx, gy, gw, gh, 8);
+        ctx.fillStyle = c.surface;
+        ctx.fill();
+
+        // Corner regions (labels tucked away from data points)
+        ctx.save();
+        rr(gx + gw * 0.54, gy + gh * 0.54, gw * 0.44, gh * 0.44, 12);
+        ctx.fillStyle = c.coralSoft;
+        ctx.fill();
+        text("Spicy corner", gx + gw * 0.76, gy + gh * 0.615, c.coral, 12, 700);
+
+        rr(gx + 8, gy + 8, gw * 0.42, gh * 0.34, 12);
+        ctx.fillStyle = c.cyanSoft;
+        ctx.fill();
+        text("Sweet corner", gx + gw * 0.22, gy + gh * 0.34, c.cyan, 12, 700);
+        ctx.restore();
+
+        // Gridlines every 2
+        ctx.strokeStyle = c.rule;
+        ctx.lineWidth = 1;
+        for (let v = 0; v <= 10; v += 2) {
+          const x = toX(v);
+          const y = toY(v);
+          ctx.beginPath(); ctx.moveTo(x, gy); ctx.lineTo(x, gy + gh); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(gx, y); ctx.lineTo(gx + gw, y); ctx.stroke();
+          mono(String(v), x, gy + gh + 16, c.muted, 11, 600);
+          if (v > 0) mono(String(v), gx - 16, y, c.muted, 11, 600);
+        }
+
+        // Bold axes
+        ctx.strokeStyle = c.ink;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(gx, gy);
+        ctx.lineTo(gx, gy + gh);
+        ctx.lineTo(gx + gw, gy + gh);
+        ctx.stroke();
+
+        // Origin label
+        ctx.fillStyle = c.ink;
+        ctx.beginPath(); ctx.arc(toX(0), toY(0), 4.5, 0, Math.PI * 2); ctx.fill();
+        text("Spicy (x) ->", gx + gw / 2, gy + gh + 36, c.coral, 13, 700);
+        ctx.save();
+        ctx.translate(gx - 38, gy + gh / 2);
+        ctx.rotate(-Math.PI / 2);
+        text("Sweet (y) ->", 0, 0, c.cyan, 13, 700);
+        ctx.restore();
+      }
+
+      // ---------- Beat 4: 2D Map ----------
+      function draw2DMap(c, p) {
+        headerBand(c, 5, "Plot the scorecards on an x / y graph", "Each arrow starts at (0, 0) and points to the dish's meaning.");
+
+        const plot = createPlot(112, 142, 430, 270);
+        drawAxes(c, plot);
+
+        const dishes = [
+          { name: "Biryani [9, 1]", x: 9, y: 1, col: c.coral, start: 0.08, end: 0.40, lx: -6, ly: 20, align: "right" },
+          { name: "Nihari [8, 2]", x: 8, y: 2, col: c.warm, start: 0.30, end: 0.62, lx: 8, ly: -18, align: "center" },
+          { name: "Gulab Jamun [0, 9]", x: 0, y: 9, col: c.cyan, start: 0.52, end: 0.84, lx: 16, ly: 0, align: "left" },
+        ];
+
+        dishes.forEach((d) => {
+          const prog = seg(p, d.start, d.end);
+          if (prog <= 0.01) return;
+          const tx = plot.toX(d.x * prog);
+          const ty = plot.toY(d.y * prog);
+          const ox = plot.toX(0);
+          const oy = plot.toY(0);
+
+          if (prog > 0.7 && d.x > 0 && d.y > 0) {
+            ctx.save();
+            ctx.setLineDash([5, 5]);
+            ctx.strokeStyle = d.col;
+            ctx.globalAlpha = 0.45;
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(plot.toX(d.x), plot.toY(0));
+            ctx.lineTo(plot.toX(d.x), plot.toY(d.y));
+            ctx.lineTo(plot.toX(0), plot.toY(d.y));
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          arrow(ox, oy, tx, ty, d.col, 3.5, 11);
+          if (prog > 0.85) {
+            const fx = plot.toX(d.x);
+            const fy = plot.toY(d.y);
+            ctx.fillStyle = d.col;
+            ctx.beginPath(); ctx.arc(fx, fy, 6, 0, Math.PI * 2); ctx.fill();
+            text(d.name, fx + d.lx, fy + d.ly, c.ink, 13, 700, d.align);
+          }
+        });
+
+        // Right-side intuition cards
+        const rx = 590;
+        const rw = 322;
+        rr(rx, 152, rw, 114, 14);
+        ctx.fillStyle = c.surface;
+        ctx.fill();
+        ctx.lineWidth = 1.8;
+        ctx.strokeStyle = c.green;
+        ctx.stroke();
+        text("1. Same neighborhood", rx + 20, 180, c.green, 16, 700, "left");
+        text("Biryani [9, 1] and Nihari [8, 2]", rx + 20, 210, c.ink, 14, 600, "left");
+        text("point into the same spicy corner.", rx + 20, 234, c.muted, 14, 500, "left");
+
+        rr(rx, 286, rw, 114, 14);
+        ctx.fillStyle = c.surface;
+        ctx.fill();
+        ctx.lineWidth = 1.8;
+        ctx.strokeStyle = c.cyan;
+        ctx.stroke();
+        text("2. Opposite direction", rx + 20, 314, c.cyan, 16, 700, "left");
+        text("Gulab Jamun [0, 9] points", rx + 20, 344, c.ink, 14, 600, "left");
+        text("straight up to the sweet corner.", rx + 20, 368, c.muted, 14, 500, "left");
+
+        bottomBanner(
+          c,
+          "In math, an arrow from (0, 0) to [x, y] lets us measure meaning by direction.",
+          c.cyan,
+          c.cyanSoft,
+          c.ink,
+        );
+      }
+
+      // ---------- Beat 5: Cosine Similarity ----------
+      function drawCosine(c, p) {
+        headerBand(c, 6, "Cosine similarity compares arrow angles", "Small angle = close meaning (near 1.0). Wide angle = different (near 0).");
+
+        const plot = createPlot(108, 142, 412, 270);
+        drawAxes(c, plot);
+        const ox = plot.toX(0);
+        const oy = plot.toY(0);
+
+        const screenAng = (x, y) => Math.atan2(plot.toY(y) - oy, plot.toX(x) - ox);
+        const aB = screenAng(9, 1);
+        const aN = screenAng(8, 2);
+        const aG = screenAng(0, 9);
+
+        // Wide angle arc (Biryani vs Gulab Jamun = 84°)
+        const sWide = seg(p, 0.25, 0.62);
+        if (sWide > 0.01) {
+          ctx.save();
+          ctx.fillStyle = c.redSoft;
+          ctx.beginPath();
+          ctx.moveTo(ox, oy);
+          ctx.arc(ox, oy, 82, aG, aB, false);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = c.red;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(ox, oy, 82, aG, aG + (aB - aG) * sWide, false);
+          ctx.stroke();
+          mono("84°", ox + 44, oy - 46, c.red, 14, 700);
+          ctx.restore();
+        }
+
+        // Small angle arc (Biryani vs Nihari = 8°)
+        const sSmall = seg(p, 0.05, 0.40);
+        if (sSmall > 0.01) {
+          ctx.save();
+          const rSmall = 266;
+          ctx.strokeStyle = c.green;
+          ctx.lineWidth = 4.2;
+          ctx.beginPath();
+          ctx.arc(ox, oy, rSmall, aN, aN + (aB - aN) * sSmall, false);
+          ctx.stroke();
+          // Green pill clearly right of the arc, centered between the rays
+          pill(ox + rSmall + 10, oy - 50, 42, 22, "8°", c.greenSoft, c.green, c.green, 12);
+          ctx.restore();
+        }
+
+        // Arrows + crisp endpoint dots
+        const bx = plot.toX(9), by = plot.toY(1);
+        const nx = plot.toX(8), ny = plot.toY(2);
+        const gx = plot.toX(0), gy = plot.toY(9);
+
+        arrow(ox, oy, bx, by, c.coral, 3.6, 11);
+        arrow(ox, oy, nx, ny, c.warm, 3.6, 11);
+        arrow(ox, oy, gx, gy, c.cyan, 3.6, 11);
+
+        [
+          [bx, by, c.coral],
+          [nx, ny, c.warm],
+          [gx, gy, c.cyan],
+        ].forEach(([dx, dy, col]) => {
+          ctx.fillStyle = col;
+          ctx.beginPath(); ctx.arc(dx, dy, 5.2, 0, Math.PI * 2); ctx.fill();
+        });
+
+        text("Biryani [9,1]", bx - 2, by + 18, c.coral, 11.5, 700, "right");
+        text("Nihari [8,2]", nx, ny - 16, c.warm, 11.5, 700, "center");
+        text("Gulab Jamun [0,9]", gx + 14, gy, c.cyan, 11.5, 700, "left");
+
+        // Short query arrow along exact same ray as Biryani: [4.5, 0.5]
+        const sQuery = seg(p, 0.55, 0.88);
+        if (sQuery > 0.01) {
+          const qx = plot.toX(4.5 * sQuery);
+          const qy = plot.toY(0.5 * sQuery);
+          arrow(ox, oy, qx, qy, c.ink, 4.5, 11);
+          if (sQuery > 0.7) {
+            const qTipX = plot.toX(4.5);
+            const qTipY = plot.toY(0.5);
+            ctx.fillStyle = c.ink;
+            ctx.beginPath(); ctx.arc(qTipX, qTipY, 4.5, 0, Math.PI * 2); ctx.fill();
+            // Place callout cleanly above the red wedge and arrows with a thin pointer
+            const pillX = plot.toX(3.3) - 68;
+            const pillY = plot.toY(4.7);
+            ctx.save();
+            ctx.strokeStyle = c.ink;
+            ctx.lineWidth = 1.4;
+            ctx.setLineDash([4, 3]);
+            ctx.beginPath();
+            ctx.moveTo(pillX + 92, pillY + 26);
+            ctx.lineTo(qTipX - 4, qTipY - 6);
+            ctx.stroke();
+            ctx.restore();
+            pill(pillX, pillY, 152, 26, '"spicy rice" [4.5, 0.5]', c.bg, c.ink, c.ink, 11);
+          }
+        }
+
+        // Right-side scorecards
+        const rx = 556;
+        const rw = 356;
+
+        const cards = [
+          {
+            y: 146,
+            title: "Biryani  vs  Nihari",
+            angle: "Angle: 8° (almost parallel)",
+            score: "Cosine = 0.99  ·  Match!",
+            col: c.green,
+            bg: c.greenSoft,
+            vis: seg(p, 0.05, 0.35),
+          },
+          {
+            y: 242,
+            title: "Biryani  vs  Gulab Jamun",
+            angle: "Angle: 84° (nearly perpendicular)",
+            score: "Cosine = 0.11  ·  Different",
+            col: c.red,
+            bg: c.redSoft,
+            vis: seg(p, 0.25, 0.55),
+          },
+          {
+            y: 338,
+            title: '"spicy rice"  vs  Biryani',
+            angle: "Angle: 0° (shorter arrow, same line!)",
+            score: "Cosine = 1.00  ·  Angle beats length",
+            col: c.cyan,
+            bg: c.cyanSoft,
+            vis: seg(p, 0.55, 0.85),
+          },
+        ];
+
+        cards.forEach((cd) => {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0.18, cd.vis);
+          rr(rx, cd.y, rw, 84, 12);
+          ctx.fillStyle = cd.bg;
+          ctx.fill();
+          ctx.lineWidth = 1.9;
+          ctx.strokeStyle = cd.col;
+          ctx.stroke();
+          text(cd.title, rx + 18, cd.y + 22, c.ink, 15, 700, "left");
+          text(cd.angle, rx + 18, cd.y + 44, c.muted, 13, 500, "left");
+          mono(cd.score, rx + 18, cd.y + 66, cd.col, 13, 700, "left");
+          ctx.restore();
+        });
+
+        bottomBanner(
+          c,
+          "Same direction = high cosine (close to 1.0), even when one arrow is shorter.",
+          c.green,
+          c.greenSoft,
+          c.ink,
+        );
+      }
+
+      // ---------- Beat 6: Exact Cosine Math ----------
+      function drawCosineMath(c, p) {
+        headerBand(c, 7, "How the cosine score is calculated", "Three arithmetic steps turn two vectors into a single score from 0 to 1.");
+
+        // Left main card: Biryani [9, 1] vs Nihari [8, 2]
+        const lx = 48, ly = 142, lw = 556, lh = 304;
+        rr(lx, ly, lw, lh, 14);
+        ctx.fillStyle = c.surface;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = c.green;
+        ctx.stroke();
+
+        rr(lx, ly, lw, 46, [14, 14, 0, 0]);
+        ctx.fillStyle = c.greenSoft;
+        ctx.fill();
+        text("Biryani [9, 1]   vs   Nihari [8, 2]", lx + 22, ly + 23, c.green, 17, 700, "left");
+        mono("Angle = 8°", lx + lw - 22, ly + 23, c.green, 13, 700, "right");
+
+        const steps = [
+          {
+            y: ly + 62,
+            num: "1",
+            title: "Multiply matching pairs & add (dot product)",
+            eq: "(9 × 8) + (1 × 2) = 72 + 2 = 74",
+            col: c.cyan,
+            bg: c.cyanSoft,
+            s: 0.04,
+            e: 0.34,
+          },
+          {
+            y: ly + 142,
+            num: "2",
+            title: "Multiply both arrow lengths",
+            eq: "√(9²+1²) × √(8²+2²) = 9.06 × 8.25 = 74.7",
+            col: c.warm,
+            bg: c.warmSoft,
+            s: 0.30,
+            e: 0.62,
+          },
+          {
+            y: ly + 222,
+            num: "3",
+            title: "Divide (cancels out arrow size)",
+            eq: "74 ÷ 74.7 = 0.99   (Strong Match!)",
+            col: c.green,
+            bg: c.greenSoft,
+            s: 0.58,
+            e: 0.90,
+          },
+        ];
+
+        steps.forEach((st) => {
+          const vis = seg(p, st.s, st.e);
+          ctx.save();
+          ctx.globalAlpha = Math.max(0.2, vis);
+          rr(lx + 18, st.y, lw - 36, 66, 10);
+          ctx.fillStyle = st.bg;
+          ctx.fill();
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = st.col;
+          ctx.stroke();
+
+          ctx.fillStyle = st.col;
+          ctx.beginPath(); ctx.arc(lx + 42, st.y + 33, 13, 0, Math.PI * 2); ctx.fill();
+          text(st.num, lx + 42, st.y + 33, c.bg, 13, 700);
+
+          text(st.title, lx + 68, st.y + 21, c.muted, 12.5, 600, "left");
+          mono(st.eq, lx + 68, st.y + 45, c.ink, 15, 700, "left");
+          ctx.restore();
+        });
+
+        // Right contrast card: Biryani [9, 1] vs Gulab Jamun [0, 9]
+        const rx = 624, ry = 142, rw = 288, rh = 304;
+        const aContrast = seg(p, 0.45, 0.85);
+        ctx.save();
+        ctx.globalAlpha = Math.max(0.2, aContrast);
+        rr(rx, ry, rw, rh, 14);
+        ctx.fillStyle = c.surface;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = c.red;
+        ctx.stroke();
+
+        rr(rx, ry, rw, 46, [14, 14, 0, 0]);
+        ctx.fillStyle = c.redSoft;
+        ctx.fill();
+        text("Contrast Example", rx + 18, ry + 23, c.red, 16, 700, "left");
+
+        text("Biryani [9, 1] vs", rx + 18, ry + 72, c.ink, 14, 700, "left");
+        text("Gulab Jamun [0, 9]", rx + 18, ry + 94, c.cyan, 14, 700, "left");
+
+        text("1. Pairs:", rx + 18, ry + 132, c.muted, 12, 700, "left");
+        mono("(9×0) + (1×9) = 9", rx + 18, ry + 154, c.ink, 13.5, 700, "left");
+
+        text("2. Lengths:", rx + 18, ry + 188, c.muted, 12, 700, "left");
+        mono("9.06 × 9.00 = 81.5", rx + 18, ry + 210, c.ink, 13.5, 700, "left");
+
+        rr(rx + 18, ry + 234, rw - 36, 52, 10);
+        ctx.fillStyle = c.redSoft;
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = c.red;
+        ctx.stroke();
+        mono("9 ÷ 81.5 = 0.11", rx + rw / 2, ry + 252, c.red, 15, 700);
+        text("Different tastes", rx + rw / 2, ry + 273, c.muted, 11.5, 600);
+        ctx.restore();
+
+        bottomBanner(
+          c,
+          "Dividing by both lengths removes arrow size, so only the direction (angle) stays.",
+          c.cyan,
+          c.cyanSoft,
+          c.ink,
+        );
+      }
+
+      // ---------- Beat 7: Live Semantic Search ----------
+      function drawSemanticSearch(c, p) {
+        headerBand(c, 8, "Semantic search in action", "Embed the user query, score every item by cosine, and sort highest first.");
+
+        // Search bar UI
+        rr(48, 138, 864, 58, 14);
+        ctx.fillStyle = c.surface;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = c.cyan;
+        ctx.stroke();
+
+        // Simple drawn magnifying glass icon
+        ctx.strokeStyle = c.cyan;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.arc(82, 165, 9, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(89, 172); ctx.lineTo(96, 179); ctx.stroke();
+
+        text("SEARCH:", 112, 167, c.muted, 12, 700, "left", MONO);
+        mono('"fiery dinner"', 180, 167, c.ink, 20, 700, "left");
+        pill(632, 151, 258, 32, "Query vector -> [9, 0]", c.cyanSoft, c.cyan, c.cyan, 13);
+
+        // Left card: Keyword search (fails)
+        const aKw = seg(p, 0.05, 0.35);
+        ctx.save();
+        ctx.globalAlpha = Math.max(0.2, aKw);
+        rr(48, 214, 284, 234, 14);
+        ctx.fillStyle = c.surface;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = c.red;
+        ctx.stroke();
+
+        rr(48, 214, 284, 46, [14, 14, 0, 0]);
+        ctx.fillStyle = c.redSoft;
+        ctx.fill();
+        text("Keyword Search", 190, 237, c.red, 16, 700);
+
+        text("Exact word matching only", 190, 282, c.muted, 12.5, 600);
+        rr(74, 304, 232, 66, 12);
+        ctx.fillStyle = c.redSoft;
+        ctx.fill();
+        ctx.strokeStyle = c.red;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        mono("0 matches found", 190, 337, c.red, 17, 700);
+
+        text('Neither "fiery" nor "dinner"', 190, 398, c.muted, 13, 500);
+        text("appears in any menu dish name.", 190, 420, c.muted, 13, 500);
+        ctx.restore();
+
+        // Right card: Semantic search (ranked cosine hits)
+        const rx = 352, rw = 560;
+        rr(rx, 214, rw, 234, 14);
+        ctx.fillStyle = c.surface;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = c.green;
+        ctx.stroke();
+
+        rr(rx, 214, rw, 46, [14, 14, 0, 0]);
+        ctx.fillStyle = c.greenSoft;
+        ctx.fill();
+        text("Semantic Search (Ranked by Cosine)", rx + 22, 237, c.green, 16, 700, "left");
+
+        const results = [
+          { rank: "#1", name: "Biryani [9, 1]", score: 0.99, tag: "Top hit", col: c.green, bg: c.greenSoft, s: 0.25, e: 0.58 },
+          { rank: "#2", name: "Nihari [8, 2]", score: 0.97, tag: "Close #2", col: c.warm, bg: c.warmSoft, s: 0.42, e: 0.74 },
+          { rank: "#3", name: "Gulab Jamun [0, 9]", score: 0.00, tag: "Filtered out", col: c.red, bg: c.redSoft, s: 0.58, e: 0.88 },
+        ];
+
+        results.forEach((r, i) => {
+          const ry = 274 + i * 56;
+          const prog = seg(p, r.s, r.e);
+          ctx.save();
+          ctx.globalAlpha = Math.max(0.2, prog);
+
+          rr(rx + 18, ry, rw - 36, 46, 10);
+          ctx.fillStyle = c.surface2;
+          ctx.fill();
+
+          mono(r.rank, rx + 42, ry + 23, r.col, 14, 700);
+          text(r.name, rx + 68, ry + 23, c.ink, 14, 700, "left");
+
+          // Horizontal score bar (clean spacing before score and badge)
+          const bx = rx + 228, bw = 124;
+          rr(bx, ry + 15, bw, 16, 8);
+          ctx.fillStyle = c.bg;
+          ctx.fill();
+          if (r.score > 0) {
+            rr(bx, ry + 15, Math.max(10, bw * r.score * prog), 16, 8);
+            ctx.fillStyle = r.col;
+            ctx.fill();
+          }
+
+          mono(r.score.toFixed(2), bx + bw + 38, ry + 23, r.col, 15, 700);
+          pill(rx + rw - 122, ry + 11, 90, 24, r.tag, r.bg, r.col, r.col, 11);
+          ctx.restore();
+        });
+
+        bottomBanner(
+          c,
+          "Semantic search embeds your query, scores every item by cosine, and sorts highest first.",
+          c.green,
+          c.greenSoft,
+          c.ink,
+        );
+      }
+
+      // ---------- Beat 8: Real AI Pipeline ----------
+      function drawRealPipeline(c, p) {
+        headerBand(c, 9, "How real LLMs & search use this", "Same 3 steps, scaled from 2 food scores to hundreds of dimensions.");
+
+        const cols = [
+          {
+            x: 48,
+            title: "1. Tokenizer",
+            sub: "Split into pieces & IDs",
+            body1: '"fill blank cells"',
+            body2: "-> [812, 405, 921]",
+            foot: "Counts tokens, not words",
+            col: c.cyan,
+            bg: c.cyanSoft,
+            s: 0.02,
+            e: 0.34,
+          },
+          {
+            x: 348,
+            title: "2. Embedding",
+            sub: "IDs -> meaning vector",
+            body1: "2 numbers in QuickBite",
+            body2: "768+ numbers in real AI",
+            foot: "Learned during training",
+            col: c.warm,
+            bg: c.warmSoft,
+            s: 0.28,
+            e: 0.62,
+          },
+          {
+            x: 648,
+            title: "3. Cosine Angle",
+            sub: "Find closest meaning",
+            body1: "Matches different words",
+            body2: "Cosine = 0.91 (top hit)",
+            foot: "Powers RAG & AI search",
+            col: c.green,
+            bg: c.greenSoft,
+            s: 0.56,
+            e: 0.90,
+          },
+        ];
+
+        const cw = 264;
+        const cy = 152;
+        const ch = 178;
+
+        cols.forEach((col, i) => {
+          const vis = seg(p, col.s, col.e);
+          ctx.save();
+          ctx.globalAlpha = Math.max(0.2, vis);
+          rr(col.x, cy, cw, ch, 14);
+          ctx.fillStyle = c.surface;
+          ctx.fill();
+          ctx.lineWidth = 2.2;
+          ctx.strokeStyle = col.col;
+          ctx.stroke();
+
+          // Top ribbon
+          rr(col.x, cy, cw, 44, [14, 14, 0, 0]);
+          ctx.fillStyle = col.bg;
+          ctx.fill();
+          text(col.title, col.x + cw / 2, cy + 22, col.col, 17, 700);
+          text(col.sub, col.x + cw / 2, cy + 68, c.muted, 13, 600);
+          mono(col.body1, col.x + cw / 2, cy + 102, c.ink, 13, 700);
+          mono(col.body2, col.x + cw / 2, cy + 128, col.col, 13, 700);
+          text(col.foot, col.x + cw / 2, cy + 158, c.muted, 12, 500);
+          ctx.restore();
+
+          if (i < 2) {
+            arrow(col.x + cw + 4, cy + ch / 2, col.x + cw + 32, cy + ch / 2, c.muted, 2.8, 10);
+          }
+        });
+
+        // Concrete RAG match bar
+        const aMatch = seg(p, 0.52, 0.88);
+        ctx.save();
+        ctx.globalAlpha = Math.max(0.2, aMatch);
+        rr(48, 360, 864, 82, 14);
+        ctx.fillStyle = c.surface;
+        ctx.fill();
+        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = c.green;
+        ctx.stroke();
+
+        text("STUDENT SEARCH", 80, 384, c.muted, 11, 700, "left", MONO);
+        mono('"fill blank cells"', 80, 412, c.cyan, 16, 700, "left");
+
+        arrow(300, 401, 412, 401, c.green, 3, 10);
+        pill(308, 368, 96, 24, "cos = 0.91", c.greenSoft, c.green, c.green, 12);
+
+        text("MATCHED GUIDE PARAGRAPH (DIFFERENT WORDS!)", 432, 384, c.muted, 11, 700, "left", MONO);
+        mono('"pandas fillna() imputation"', 432, 412, c.green, 16, 700, "left");
+        ctx.restore();
+
+        bottomBanner(
+          c,
+          "Remember: Tokenize (split) -> Embed (score meaning) -> Cosine (compare angle).",
+          c.cyan,
+          c.cyanSoft,
+          c.ink,
+        );
+      }
+
+      const scenes = [
+        drawTokenizer,
+        drawWhyIdsFail,
+        drawScorecard,
+        drawWhoSetsScores,
+        draw2DMap,
+        drawCosine,
+        drawCosineMath,
+        drawSemanticSearch,
+        drawRealPipeline,
+      ];
+
+      function draw() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const targetW = Math.round(VW * dpr);
+        const targetH = Math.round(VH * dpr);
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const c = palette();
+        ctx.fillStyle = c.bg;
+        ctx.fillRect(0, 0, VW, VH);
+
+        const { idx, p } = currentBeatInfo();
+        const fn = scenes[idx] || scenes[0];
+        fn(c, p);
+      }
+
+      function tick() {
+        syncUI();
+        draw();
+        requestAnimationFrame(tick);
+      }
+
+      syncUI();
+      draw();
+      if (state.forcedBeat === null) {
+        requestAnimationFrame(tick);
+      }
+    })();
+  </script>
+</body>
+</html>

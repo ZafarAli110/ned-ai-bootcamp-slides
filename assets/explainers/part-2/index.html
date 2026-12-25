@@ -1,0 +1,948 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Part 2: Loss, Gradient Descent &amp; Backprop</title>
+  <style>
+    :root {
+      --bg: #0f1517;
+      --surface: #161e21;
+      --surface-2: #1e282c;
+      --ink: #ecf2f3;
+      --muted: #a1b2b5;
+      --border: #2c3b40;
+      --accent: #63c2ce;
+      --accent-ink: #0a171a;
+      --coral: #e58355;
+      --warm: #e5b869;
+      --green: #69c793;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.42);
+    }
+
+    html[data-theme="light"] {
+      --bg: #f3f6f7;
+      --surface: #ffffff;
+      --surface-2: #eef3f5;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --accent: #0b6e82;
+      --accent-ink: #ffffff;
+      --coral: #b84414;
+      --warm: #9a5a0a;
+      --green: #157347;
+      --shadow: 0 18px 42px rgba(15, 23, 42, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      display: flex;
+      justify-content: center;
+      padding: 20px 16px 36px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1020px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: clamp(18px, 2.4vw, 24px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .title-group p {
+      margin: 3px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: var(--surface);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .caption-bar {
+      min-height: 58px;
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .caption-tag {
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .caption-text {
+      margin: 0;
+      font-size: clamp(13px, 1.5vw, 15px);
+      line-height: 1.45;
+      color: var(--ink);
+    }
+
+    .controls {
+      padding: 14px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .transport {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .audio-notice {
+      display: none;
+      margin: 0;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--warm);
+      background: color-mix(in srgb, var(--warm) 14%, var(--surface));
+      color: var(--ink);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .audio-notice.visible { display: block; }
+
+    #audio {
+      width: 100%;
+      height: 36px;
+      display: block;
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-2);
+      color: var(--ink);
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: transform 0.08s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    button:hover { border-color: var(--accent); }
+    button:active { transform: scale(0.98); }
+
+    button.primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+      min-width: 96px;
+    }
+
+    .scrubber-wrap {
+      flex: 1;
+      min-width: 180px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+      cursor: pointer;
+      height: 6px;
+    }
+
+    .time-readout {
+      font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+      font-size: 12px;
+      color: var(--muted);
+      min-width: 82px;
+      text-align: right;
+    }
+
+    select {
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      cursor: pointer;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .step-btn {
+      padding: 8px 6px;
+      font-size: 12px;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      border-radius: 9px;
+      background: var(--surface);
+      color: var(--muted);
+    }
+
+    .step-btn.active {
+      background: color-mix(in srgb, var(--accent) 16%, var(--surface));
+      border-color: var(--accent);
+      color: var(--ink);
+    }
+
+    .note {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 4px;
+    }
+
+    @media (max-width: 720px) {
+      .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .caption-bar { flex-direction: column; align-items: flex-start; gap: 6px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="title-group">
+        <h1 id="pageTitle">Part 2: Loss, Gradient Descent &amp; Backprop</h1>
+        <p id="pageSub">AI &amp; LLM Journey (Prerequisite: Part 1: Neurons &amp; ReLU)</p>
+      </div>
+      <a class="badge" href="../index.html" style="text-decoration:none;color:var(--accent);border-color:var(--accent);">‹ All 6 Videos</a>
+    </header>
+
+    <section class="card">
+      <div class="stage-wrap">
+        <canvas id="stage" width="960" height="540" aria-label="Animated explanation of loss, gradient descent, and backpropagation"></canvas>
+      </div>
+
+      <div class="caption-bar">
+        <span class="caption-tag" id="captionTag">Step 1</span>
+        <p class="caption-text" id="captionText">Loading timeline...</p>
+      </div>
+
+      <div class="controls">
+        <div class="transport">
+          <button id="playBtn" class="primary" type="button">Play</button>
+          <div class="scrubber-wrap">
+            <input id="scrubber" type="range" min="0" max="100" step="0.05" value="0" aria-label="Playback position" />
+            <span class="time-readout" id="timeReadout">0:00 / 0:00</span>
+          </div>
+          <select id="speedSel" aria-label="Playback speed">
+            <option value="0.85">0.85x</option>
+            <option value="1" selected>1.0x</option>
+            <option value="1.25">1.25x</option>
+          </select>
+          <button id="themeBtn" type="button">Light mode</button>
+        </div>
+        <p id="audioNotice" class="audio-notice" role="status" aria-live="polite"></p>
+        <audio id="audio" controls preload="auto" src="./loss-gradient-backprop.mp3"></audio>
+        <div class="steps" id="stepsRow" role="tablist" aria-label="Explainer steps"></div>
+      </div>
+    </section>
+
+    <div class="note">
+      <span>Shortcuts: Space = Play/Pause · Left/Right = Jump step</span>
+      <span>Exact parabola: Loss(w1) = 16(w1 - 3)² -> (1, 64), (2, 16), (3, 0), (4, 16), (5, 64)</span>
+    </div>
+  </main>
+
+  <script src="./timeline.js"></script>
+  <script>
+    (() => {
+      const FALLBACK = {
+        title: "Part 2: Loss, Gradient Descent & Backprop",
+        subtitle: "AI & LLM Journey (Prerequisite: Part 1: Neurons & ReLU)",
+        duration: "2:20",
+        totalSec: 140,
+        beats: [
+          { id: "gd-0", label: "1. How AI Learns", caption: "Part 2 of 5 (prereq: Part 1 Neurons & ReLU). AI learns weights using Loss, Gradient Descent, and Backpropagation.", start: 0, end: 18 },
+          { id: "gd-1", label: "2. Forward & Error", caption: "Bad initial guess (w1 = 1) predicts 24 min vs actual 32 min. Error = -8 min.", start: 18, end: 35 },
+          { id: "gd-2", label: "3. Measuring Loss", caption: "Squared error Loss: w1 = 1 gives 64, w1 = 2 gives 16, and w1 = 3 gives 0 (perfect!).", start: 35, end: 52 },
+          { id: "gd-3", label: "4. 2D Loss Bowl", caption: "Every weight sits on the U-shaped loss bowl. Training searches for the valley bottom (w1 = 3, Loss = 0).", start: 52, end: 70 },
+          { id: "gd-4", label: "5. Gradient Slope", caption: "Gradient = local slope. Always step opposite the uphill slope to move downhill toward lower loss.", start: 70, end: 88 },
+          { id: "gd-5", label: "6. Learning Rate", caption: "new_w = old_w - (lr × gradient). Pick a balanced learning rate so training converges smoothly.", start: 88, end: 105 },
+          { id: "gd-6", label: "7. Backprop Relay", caption: "Backpropagation passes the error backward layer by layer using the chain rule.", start: 105, end: 122 },
+          { id: "gd-7", label: "8. PyTorch Loop", caption: "PyTorch training loop: forward -> loss -> zero_grad() + backward() -> step(). Next: Part 3 Tokens & Embeddings.", start: 122, end: 140 },
+        ],
+      };
+
+      const timeline = window.GD_TIMELINE || FALLBACK;
+      const params = new URLSearchParams(window.location.search);
+      const forcedBeatParam = params.get("beat");
+      const forcedProgressParam = params.get("p");
+      const THEME_KEY = "color-scheme";
+      const storedTheme = (() => { try { const v = localStorage.getItem(THEME_KEY); return v === "light" || v === "dark" ? v : null; } catch { return null; } })();
+      const forcedTheme = params.get("theme") || storedTheme;
+
+      if (forcedTheme === "light" || forcedTheme === "dark") {
+        document.documentElement.dataset.theme = forcedTheme;
+      }
+
+      const LIGHT = {
+        bg: "#FFFFFF",
+        surface: "#F1F5F9",
+        surface2: "#E2E8F0",
+        ink: "#0F172A",
+        muted: "#475569",
+        rule: "#CBD5E1",
+        cyan: "#0B6E82",
+        cyanSoft: "rgba(11, 110, 130, 0.13)",
+        coral: "#B84414",
+        coralSoft: "rgba(184, 68, 20, 0.13)",
+        warm: "#9A5A0A",
+        warmSoft: "rgba(154, 90, 10, 0.14)",
+        green: "#157347",
+        greenSoft: "rgba(21, 115, 71, 0.14)",
+        red: "#B42318",
+        redSoft: "rgba(180, 35, 24, 0.12)",
+      };
+
+      const DARK = {
+        bg: "#141C1E",
+        surface: "#1C2629",
+        surface2: "#243135",
+        ink: "#EDF3F4",
+        muted: "#A3B4B8",
+        rule: "#36474C",
+        cyan: "#63C2CE",
+        cyanSoft: "rgba(99, 194, 206, 0.15)",
+        coral: "#E58355",
+        coralSoft: "rgba(229, 131, 85, 0.16)",
+        warm: "#E5B869",
+        warmSoft: "rgba(229, 184, 105, 0.16)",
+        green: "#69C793",
+        greenSoft: "rgba(105, 199, 147, 0.16)",
+        red: "#F27474",
+        redSoft: "rgba(242, 116, 116, 0.16)",
+      };
+
+      const palette = () => (document.documentElement.dataset.theme === "light" ? LIGHT : DARK);
+
+      const VW = 960;
+      const VH = 540;
+      const canvas = document.getElementById("stage");
+      const ctx = canvas.getContext("2d");
+      const audio = document.getElementById("audio");
+      const playBtn = document.getElementById("playBtn");
+      const scrubber = document.getElementById("scrubber");
+      const timeReadout = document.getElementById("timeReadout");
+      const speedSel = document.getElementById("speedSel");
+      const themeBtn = document.getElementById("themeBtn");
+      const audioNotice = document.getElementById("audioNotice");
+      const stepsRow = document.getElementById("stepsRow");
+      const captionTag = document.getElementById("captionTag");
+      const captionText = document.getElementById("captionText");
+
+      document.getElementById("pageTitle").textContent = timeline.title;
+      document.getElementById("pageSub").textContent = timeline.subtitle + "";
+      scrubber.max = String(timeline.totalSec);
+
+      const stepBtns = timeline.beats.map((beat) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "step-btn";
+        b.setAttribute("role", "tab");
+        b.textContent = beat.label;
+        b.title = beat.label;
+        b.addEventListener("click", () => {
+          state.forcedBeat = null;
+          state.forcedProgress = null;
+          seekTo(Math.max(0, beat.start));
+          syncUI();
+          draw();
+        });
+        stepsRow.append(b);
+        return b;
+      });
+
+      const state = {
+        forcedBeat: forcedBeatParam !== null ? Math.max(0, Math.min(timeline.beats.length - 1, Number(forcedBeatParam))) : null,
+        forcedProgress: forcedProgressParam !== null ? Math.max(0, Math.min(1, Number(forcedProgressParam))) : null,
+        activeBeat: -1,
+        fallbackPlaying: false,
+        fallbackTime: 0,
+        fallbackLastMs: 0,
+        useFallback: false,
+      };
+
+      function showNotice(msg) {
+        if (!msg) { audioNotice.textContent = ""; audioNotice.classList.remove("visible"); return; }
+        audioNotice.textContent = msg;
+        audioNotice.classList.add("visible");
+      }
+
+      function getTime() {
+        if (state.useFallback) {
+          if (state.fallbackPlaying) {
+            const now = performance.now();
+            const dt = ((now - state.fallbackLastMs) / 1000) * Number(speedSel.value || 1);
+            state.fallbackLastMs = now;
+            state.fallbackTime = Math.min(timeline.totalSec, state.fallbackTime + Math.max(0, dt));
+            if (state.fallbackTime >= timeline.totalSec) state.fallbackPlaying = false;
+          }
+          return state.fallbackTime;
+        }
+        return Number.isFinite(audio.currentTime) ? audio.currentTime : 0;
+      }
+
+      function isPlaying() { return state.useFallback ? state.fallbackPlaying : !audio.paused; }
+
+      function seekTo(sec) {
+        const clamped = Math.max(0, Math.min(timeline.totalSec, sec));
+        state.fallbackTime = clamped;
+        state.fallbackLastMs = performance.now();
+        try { if (audio.readyState >= 1) audio.currentTime = clamped; } catch {}
+      }
+
+      function startFallback(reason) {
+        const cur = Number.isFinite(audio.currentTime) && audio.currentTime > 0 ? audio.currentTime : state.fallbackTime;
+        state.useFallback = true;
+        state.fallbackTime = cur >= timeline.totalSec - 0.1 ? 0 : cur;
+        state.fallbackPlaying = true;
+        state.fallbackLastMs = performance.now();
+        showNotice(reason || "Audio autoplay was blocked. Tap the play button on the audio bar below to hear narration.");
+      }
+
+      const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
+      const easeOut = (t) => 1 - Math.pow(1 - clamp(t), 3);
+      const seg = (p, a, b) => easeOut((p - a) / (b - a));
+      const fmt = (sec) => { const s = Math.max(0, Math.floor(sec)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+
+      function updateThemeButton() {
+        themeBtn.textContent = document.documentElement.dataset.theme === "light" ? "Dark mode" : "Light mode";
+      }
+      updateThemeButton();
+
+      function currentBeatInfo() {
+        if (state.forcedBeat !== null) {
+          return { idx: state.forcedBeat, p: state.forcedProgress !== null ? state.forcedProgress : 0.9, t: timeline.beats[state.forcedBeat].start };
+        }
+        const t = getTime();
+        let idx = 0;
+        for (let i = 0; i < timeline.beats.length; i++) if (t >= timeline.beats[i].start) idx = i;
+        const beat = timeline.beats[idx];
+        return { idx, p: clamp((t - beat.start) / Math.max(0.1, beat.end - beat.start)), t };
+      }
+
+      function syncUI() {
+        const { idx, t } = currentBeatInfo();
+        if (idx !== state.activeBeat) {
+          state.activeBeat = idx;
+          const beat = timeline.beats[idx];
+          captionTag.textContent = beat.label;
+          captionText.textContent = beat.caption;
+          stepBtns.forEach((b, i) => { b.classList.toggle("active", i === idx); b.setAttribute("aria-selected", String(i === idx)); });
+        }
+        scrubber.value = String(t);
+        timeReadout.textContent = `${fmt(t)} / ${fmt(timeline.totalSec)}`;
+        playBtn.textContent = isPlaying() ? "Pause" : "Play";
+      }
+
+      playBtn.addEventListener("click", async () => {
+        state.forcedBeat = null; state.forcedProgress = null;
+        if (isPlaying()) { if (state.useFallback) state.fallbackPlaying = false; else audio.pause(); syncUI(); return; }
+        if (getTime() >= timeline.totalSec - 0.1) seekTo(0);
+        state.useFallback = false; showNotice("");
+        try {
+          if (audio.error) throw new Error("media error code " + audio.error.code);
+          audio.muted = false; audio.volume = 1;
+          await audio.play();
+          const startPos = audio.currentTime;
+          setTimeout(() => {
+            if (!audio.paused && Math.abs(audio.currentTime - startPos) < 0.01 && audio.readyState < 3) {
+              startFallback("Audio stalled. Tap the play button on the audio bar below to hear narration.");
+              syncUI();
+            }
+          }, 900);
+        } catch (err) {
+          const detail = [err?.name, err?.message].filter(Boolean).join(": ") || "blocked";
+          startFallback(`Audio autoplay was blocked (${detail}). Tap the play button on the audio bar below to hear narration.`);
+        }
+        syncUI();
+      });
+
+      scrubber.addEventListener("input", () => { state.forcedBeat = null; state.forcedProgress = null; seekTo(Number(scrubber.value)); syncUI(); draw(); });
+      speedSel.addEventListener("change", () => { audio.playbackRate = Number(speedSel.value); });
+      themeBtn.addEventListener("click", () => { const nextTheme = document.documentElement.dataset.theme === "light" ? "dark" : "light"; document.documentElement.dataset.theme = nextTheme; try { localStorage.setItem(THEME_KEY, nextTheme); } catch {} updateThemeButton(); draw(); });
+      audio.addEventListener("play", () => { state.useFallback = false; showNotice(""); syncUI(); });
+      audio.addEventListener("pause", syncUI);
+      audio.addEventListener("ended", syncUI);
+      audio.addEventListener("error", () => showNotice("Audio could not load. Check your connection and tap play again."));
+
+      window.addEventListener("keydown", (e) => {
+        if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT")) return;
+        if (e.code === "Space") { e.preventDefault(); playBtn.click(); }
+        else if (e.code === "ArrowRight") stepBtns[Math.min(timeline.beats.length - 1, currentBeatInfo().idx + 1)].click();
+        else if (e.code === "ArrowLeft") stepBtns[Math.max(0, currentBeatInfo().idx - 1)].click();
+      });
+
+      // ---------- Drawing Primitives (960 x 540 virtual space) ----------
+      const SANS = '"IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      const MONO = '"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace';
+      const rr = (x, y, w, h, r) => { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); };
+      const text = (str, x, y, color, size = 16, weight = 600, align = "center", font = SANS) => {
+        ctx.fillStyle = color; ctx.font = `${weight} ${size}px ${font}`; ctx.textAlign = align; ctx.textBaseline = "middle"; ctx.fillText(str, x, y);
+      };
+      const mono = (str, x, y, color, size = 15, weight = 600, align = "center") => text(str, x, y, color, size, weight, align, MONO);
+      function arrow(x1, y1, x2, y2, color, width = 3, headLen = 10) {
+        const ang = Math.atan2(y2 - y1, x2 - x1);
+        ctx.save(); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = width; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - headLen * Math.cos(ang - 0.42), y2 - headLen * Math.sin(ang - 0.42));
+        ctx.lineTo(x2 - headLen * Math.cos(ang + 0.42), y2 - headLen * Math.sin(ang + 0.42));
+        ctx.closePath(); ctx.fill(); ctx.restore();
+      }
+      function pill(x, y, w, h, label, bg, stroke, color, size = 12) {
+        ctx.save(); rr(x, y, w, h, h / 2); ctx.fillStyle = bg; ctx.fill();
+        if (stroke) { ctx.lineWidth = 1.5; ctx.strokeStyle = stroke; ctx.stroke(); }
+        text(label, x + w / 2, y + h / 2, color, size, 700); ctx.restore();
+      }
+      function headerBand(c, stepNum, heading, subheading) {
+        text(`PART 2 · STEP ${stepNum} OF 8`, 48, 40, c.cyan, 13, 700, "left", MONO);
+        text(heading, 48, 72, c.ink, 28, 700, "left");
+        text(subheading, 48, 102, c.muted, 15, 500, "left");
+        ctx.strokeStyle = c.rule; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(48, 122); ctx.lineTo(912, 122); ctx.stroke();
+      }
+      function bottomBanner(c, msg, borderCol, bgCol, textCol) {
+        rr(48, 466, 864, 52, 12); ctx.fillStyle = bgCol; ctx.fill(); ctx.lineWidth = 1.6; ctx.strokeStyle = borderCol; ctx.stroke();
+        text(msg, 480, 492, textCol, 15.5, 700);
+      }
+
+      // ---------- Beat 0: Roadmap & How AI Learns ----------
+      function drawIntro(c, p) {
+        headerBand(c, 1, "How does AI actually learn its weights?", "Part 2 of 5 (Prerequisite: Part 1: Neurons & ReLU). Three tools work together.");
+
+        rr(48, 138, 864, 108, 14); ctx.fillStyle = c.surface; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = c.rule; ctx.stroke();
+        text("5-PART AI & LLM JOURNEY · OPTION B (BOTTOM-UP)", 70, 159, c.muted, 11.5, 700, "left", MONO);
+
+        const parts = [
+          { tag: "PREREQUISITE", title: "Part 1 ✓", sub: "Neurons & ReLU", col: c.green, bg: c.greenSoft },
+          { tag: "YOU ARE HERE", title: "Part 2", sub: "Loss & Backprop", col: c.cyan, bg: c.cyanSoft, active: true },
+          { tag: "NEXT", title: "Part 3", sub: "Tokens & Embed", col: c.green, bg: c.greenSoft },
+          { tag: "LATER", title: "Part 4", sub: "Attention", col: c.green, bg: c.greenSoft },
+          { tag: "UP NEXT", title: "Part 5", sub: "Transformers", col: c.muted, bg: c.surface2 },
+        ];
+        const pw = 148, gap = 20, sx = 70;
+        parts.forEach((pt, i) => {
+          const x = sx + i * (pw + gap);
+          rr(x, 174, pw, 58, 10); ctx.fillStyle = pt.bg; ctx.fill();
+          ctx.lineWidth = pt.active ? 2.4 : 1.3; ctx.strokeStyle = pt.col; ctx.stroke();
+          text(pt.tag, x + pw / 2, 189, pt.col, 9, 700, "center", MONO);
+          text(pt.title, x + pw / 2, 205, c.ink, 13, 700);
+          text(pt.sub, x + pw / 2, 221, c.muted, 10.5, 500);
+          if (i < parts.length - 1) arrow(x + pw + 2, 203, x + pw + gap - 2, 203, i === 0 ? c.green : c.rule, 1.8, 6);
+        });
+
+        const cards = [
+          { x: 48, title: "1. Loss", body: "Scores how wrong the prediction is.\n0 = perfect, high = bad guess.", col: c.coral, bg: c.coralSoft, s: 0.08, e: 0.42 },
+          { x: 348, title: "2. Gradient Descent", body: "Feels the slope and steps downhill\ntoward the lowest possible loss.", col: c.cyan, bg: c.cyanSoft, s: 0.28, e: 0.62 },
+          { x: 648, title: "3. Backpropagation", body: "Passes error blame backward so\nevery layer knows how to nudge.", col: c.green, bg: c.greenSoft, s: 0.48, e: 0.85 },
+        ];
+        cards.forEach((cd, i) => {
+          const vis = seg(p, cd.s, cd.e);
+          ctx.save(); ctx.globalAlpha = Math.max(0.25, vis);
+          rr(cd.x, 270, 264, 170, 14); ctx.fillStyle = c.surface; ctx.fill(); ctx.lineWidth = 2.2; ctx.strokeStyle = cd.col; ctx.stroke();
+          rr(cd.x, 270, 264, 46, [14, 14, 0, 0]); ctx.fillStyle = cd.bg; ctx.fill();
+          text(cd.title, cd.x + 132, 293, cd.col, 16.5, 700);
+          const lines = cd.body.split("\n");
+          text(lines[0], cd.x + 132, 354, c.ink, 13.5, 600);
+          text(lines[1], cd.x + 132, 382, c.muted, 13, 500);
+          ctx.restore();
+          if (i < 2) arrow(cd.x + 268, 355, cd.x + 296, 355, c.muted, 2.4, 8);
+        });
+
+        bottomBanner(c, "Repeat this 3-step loop thousands of times and random weights turn into real intelligence.", c.green, c.greenSoft, c.ink);
+      }
+
+      // ---------- Beat 1: Forward & Error ----------
+      function drawForwardError(c, p) {
+        headerBand(c, 2, "Start with a bad guess and measure the miss", "QuickBite example: 4 km distance, 15 min prep, actual delivery = 32 min.");
+
+        rr(48, 160, 240, 118, 14); ctx.fillStyle = c.surface; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = c.cyan; ctx.stroke();
+        text("INPUT ORDER", 168, 186, c.cyan, 11.5, 700, "center", MONO);
+        mono("x1 = 4 km", 168, 218, c.ink, 18, 700);
+        mono("x2 = 15 min", 168, 248, c.muted, 16, 600);
+
+        rr(48, 304, 240, 108, 14); ctx.fillStyle = c.warmSoft; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = c.warm; ctx.stroke();
+        text("INITIAL WEIGHTS (BAD)", 168, 330, c.warm, 11, 700, "center", MONO);
+        mono("w1 = 1  (guess!)", 168, 362, c.ink, 17, 700);
+        text("w2 = 1,  bias = 5", 168, 389, c.muted, 13, 600);
+
+        arrow(294, 219, 366, 282, c.cyan, 2.8, 9);
+        arrow(294, 358, 366, 296, c.warm, 2.8, 9);
+
+        rr(372, 224, 232, 130, 14); ctx.fillStyle = c.surface; ctx.fill(); ctx.lineWidth = 2.4; ctx.strokeStyle = c.coral; ctx.stroke();
+        text("PREDICTION (ŷ)", 488, 250, c.coral, 11.5, 700, "center", MONO);
+        mono("24 min", 488, 286, c.coral, 30, 700);
+        mono("(4×1) + 15 + 5", 488, 326, c.muted, 12.5, 600);
+
+        const aErr = seg(p, 0.35, 0.85);
+        ctx.save(); ctx.globalAlpha = Math.max(0.25, aErr);
+        arrow(610, 289, 668, 289, c.red, 3, 10);
+        rr(674, 184, 238, 210, 14); ctx.fillStyle = c.redSoft; ctx.fill(); ctx.lineWidth = 2.2; ctx.strokeStyle = c.red; ctx.stroke();
+        text("COMPARE WITH ACTUAL", 793, 212, c.red, 11, 700, "center", MONO);
+        mono("Actual: 32 min", 793, 250, c.green, 17, 700);
+        mono("Pred:   24 min", 793, 280, c.coral, 17, 700);
+        ctx.strokeStyle = c.rule; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(710, 304); ctx.lineTo(876, 304); ctx.stroke();
+        mono("Error = -8 min", 793, 336, c.red, 21, 700);
+        text("Too low by 8 minutes!", 793, 368, c.muted, 12.5, 600);
+        ctx.restore();
+
+        bottomBanner(c, "Next step: turn that -8 min error into a penalty score called Loss.", c.coral, c.coralSoft, c.ink);
+      }
+
+      // ---------- Beat 2: Measuring Loss ----------
+      function drawLossTable(c, p) {
+        headerBand(c, 3, "Loss squares the error to score mistakes", "Squaring removes minus signs and punishes big errors much more than tiny ones.");
+
+        rr(48, 138, 864, 52, 12); ctx.fillStyle = c.coralSoft; ctx.fill(); ctx.lineWidth = 1.8; ctx.strokeStyle = c.coral; ctx.stroke();
+        mono("Squared Error Loss  =  (Predicted - Actual)²  =  (-8)²  =  64", 480, 164, c.ink, 16, 700);
+
+        const tx = 48, ty = 212, tw = 864;
+        rr(tx, ty, tw, 42, 10); ctx.fillStyle = c.surface2; ctx.fill();
+        text("WEIGHT (w1)", tx + 90, ty + 21, c.muted, 12, 700, "center", MONO);
+        text("PREDICTION", tx + 270, ty + 21, c.muted, 12, 700, "center", MONO);
+        text("ERROR (ŷ - y)", tx + 460, ty + 21, c.muted, 12, 700, "center", MONO);
+        text("LOSS (ERROR²)", tx + 650, ty + 21, c.coral, 12, 700, "center", MONO);
+        text("STATUS", tx + 798, ty + 21, c.muted, 12, 700, "center", MONO);
+
+        const rows = [
+          { w: "w1 = 1", pred: "24 min", err: "-8 min", loss: "64", tag: "High loss", col: c.red, bg: c.redSoft, s: 0.08, e: 0.36 },
+          { w: "w1 = 2", pred: "28 min", err: "-4 min", loss: "16", tag: "Better!", col: c.warm, bg: c.warmSoft, s: 0.32, e: 0.60 },
+          { w: "w1 = 3", pred: "32 min", err: " 0 min", loss: "0", tag: "Perfect!", col: c.green, bg: c.greenSoft, s: 0.56, e: 0.85 },
+        ];
+        rows.forEach((r, i) => {
+          const ry = ty + 54 + i * 64;
+          const vis = seg(p, r.s, r.e);
+          ctx.save(); ctx.globalAlpha = Math.max(0.25, vis);
+          rr(tx, ry, tw, 52, 10); ctx.fillStyle = c.surface; ctx.fill(); ctx.lineWidth = 1.8; ctx.strokeStyle = r.col; ctx.stroke();
+          mono(r.w, tx + 90, ry + 26, c.ink, 16, 700);
+          mono(r.pred, tx + 270, ry + 26, c.ink, 16, 700);
+          mono(r.err, tx + 460, ry + 26, r.col, 16, 700);
+          mono(r.loss, tx + 650, ry + 26, r.col, 20, 700);
+          pill(tx + 748, ry + 13, 100, 26, r.tag, r.bg, r.col, r.col, 11.5);
+          ctx.restore();
+        });
+
+        bottomBanner(c, "Goal of training: adjust weights so Loss drops as close to 0 as possible.", c.green, c.greenSoft, c.ink);
+      }
+
+      // ---------- Shared Parabola Helper ----------
+      function drawBowlPlot(c, gx, gy, gw, gh) {
+        const toX = (w) => gx + (w / 6) * gw;
+        const toY = (l) => gy + gh - (l / 100) * gh;
+        const lossFn = (w) => 16 * (w - 3) * (w - 3);
+
+        ctx.strokeStyle = c.rule; ctx.globalAlpha = 0.3; ctx.lineWidth = 1;
+        for (let w = 0; w <= 6; w++) { ctx.beginPath(); ctx.moveTo(toX(w), gy); ctx.lineTo(toX(w), gy + gh); ctx.stroke(); }
+        for (let l = 0; l <= 100; l += 25) { ctx.beginPath(); ctx.moveTo(gx, toY(l)); ctx.lineTo(gx + gw, toY(l)); ctx.stroke(); }
+        ctx.globalAlpha = 1;
+
+        ctx.strokeStyle = c.ink; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx, gy + gh); ctx.lineTo(gx + gw, gy + gh); ctx.stroke();
+        for (let w = 0; w <= 6; w++) mono(String(w), toX(w), gy + gh + 16, c.muted, 11, 600);
+        for (const l of [0, 25, 50, 75, 100]) mono(String(l), gx - 20, toY(l), c.muted, 11, 600);
+        text("Weight w1 ->", gx + gw / 2, gy + gh + 36, c.cyan, 12.5, 700);
+        ctx.save(); ctx.translate(gx - 42, gy + gh / 2); ctx.rotate(-Math.PI / 2); text("Loss (error²)", 0, 0, c.coral, 12.5, 700); ctx.restore();
+
+        // Curve
+        ctx.strokeStyle = c.cyan; ctx.lineWidth = 4; ctx.beginPath();
+        for (let w = 0.5; w <= 5.5; w += 0.05) {
+          const x = toX(w), y = toY(Math.min(100, lossFn(w)));
+          if (w === 0.5) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        return { toX, toY, lossFn };
+      }
+
+      // ---------- Beat 3: 2D Loss Bowl ----------
+      function drawLossBowl(c, p) {
+        headerBand(c, 4, "Plot Loss vs Weight: a U-shaped bowl", "Every possible weight value sits at some height on this curve.");
+
+        rr(48, 142, 540, 304, 14); ctx.fillStyle = c.surface; ctx.fill(); ctx.lineWidth = 1.6; ctx.strokeStyle = c.rule; ctx.stroke();
+        const { toX, toY, lossFn } = drawBowlPlot(c, 108, 162, 444, 230);
+
+        const pts = [
+          { w: 1, l: 64, col: c.red, lbl: "(1, 64)", dx: 36, dy: 0 },
+          { w: 2, l: 16, col: c.warm, lbl: "(2, 16)", dx: 36, dy: -8 },
+          { w: 3, l: 0, col: c.green, lbl: "Valley (3, 0)", dx: 0, dy: -22 },
+          { w: 4, l: 16, col: c.warm, lbl: "(4, 16)", dx: -36, dy: -8 },
+          { w: 5, l: 64, col: c.red, lbl: "(5, 64)", dx: -36, dy: 0 },
+        ];
+        pts.forEach((pt) => {
+          ctx.fillStyle = pt.col;
+          ctx.beginPath(); ctx.arc(toX(pt.w), toY(pt.l), pt.w === 3 ? 8 : 6, 0, Math.PI * 2); ctx.fill();
+          mono(pt.lbl, toX(pt.w) + pt.dx, toY(pt.l) + pt.dy, pt.col, 11.5, 700);
+        });
+
+        // Animated ball rolling from w1=1 to w1=3
+        const rollW = 1 + 2 * seg(p, 0.2, 0.85);
+        ctx.fillStyle = c.warm; ctx.strokeStyle = c.ink; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(toX(rollW), toY(lossFn(rollW)), 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        // Right explanation cards
+        rr(608, 154, 304, 126, 14); ctx.fillStyle = c.surface; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = c.red; ctx.stroke();
+        text("High walls = Bad guesses", 630, 184, c.red, 16, 700, "left");
+        text("w1 = 1 gives Loss 64 (too low).", 630, 214, c.ink, 13.5, 500, "left");
+        text("w1 = 5 gives Loss 64 (too high).", 630, 238, c.muted, 13.5, 500, "left");
+
+        rr(608, 300, 304, 126, 14); ctx.fillStyle = c.surface; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = c.green; ctx.stroke();
+        text("Bottom = Best weight", 630, 330, c.green, 16, 700, "left");
+        text("At w1 = 3, Loss drops to 0.", 630, 360, c.ink, 13.5, 500, "left");
+        text("That is the target of training.", 630, 384, c.muted, 13.5, 500, "left");
+
+        bottomBanner(c, "Gradient Descent rolls the weight ball downhill to the lowest point of this bowl.", c.cyan, c.cyanSoft, c.ink);
+      }
+
+      // ---------- Beat 4: Gradient Slope ----------
+      function drawGradient(c, p) {
+        headerBand(c, 5, "The gradient tells you which way is downhill", "The model feels the local slope under its feet and steps the opposite direction.");
+
+        rr(48, 142, 540, 304, 14); ctx.fillStyle = c.surface; ctx.fill(); ctx.lineWidth = 1.6; ctx.strokeStyle = c.rule; ctx.stroke();
+        const { toX, toY } = drawBowlPlot(c, 108, 162, 444, 230);
+
+        // Left tangent at w=1 (slope -64 -> downhill right)
+        ctx.strokeStyle = c.coral; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(toX(0.55), toY(92.8)); ctx.lineTo(toX(1.65), toY(22.4)); ctx.stroke();
+        ctx.fillStyle = c.coral; ctx.beginPath(); ctx.arc(toX(1), toY(64), 8, 0, Math.PI * 2); ctx.fill();
+        arrow(toX(1.12), toY(64), toX(2.0), toY(32), c.green, 3.2, 9);
+
+        // Right tangent at w=5 (slope +64 -> downhill left)
+        const aRight = seg(p, 0.25, 0.78);
+        ctx.save(); ctx.globalAlpha = Math.max(0.25, aRight);
+        ctx.strokeStyle = c.warm; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(toX(4.35), toY(22.4)); ctx.lineTo(toX(5.45), toY(92.8)); ctx.stroke();
+        ctx.fillStyle = c.warm; ctx.beginPath(); ctx.arc(toX(5), toY(64), 8, 0, Math.PI * 2); ctx.fill();
+        arrow(toX(4.88), toY(64), toX(4.0), toY(32), c.green, 3.2, 9);
+        ctx.restore();
+
+        // Target dot
+        ctx.fillStyle = c.green; ctx.beginPath(); ctx.arc(toX(3), toY(0), 7, 0, Math.PI * 2); ctx.fill();
+
+        // Right cards
+        rr(608, 152, 304, 132, 14); ctx.fillStyle = c.coralSoft; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = c.coral; ctx.stroke();
+        text("At w1 = 1 (Left wall)", 630, 180, c.coral, 15.5, 700, "left");
+        mono("Slope is negative (-)", 630, 210, c.ink, 13.5, 700, "left");
+        text("Downhill is right -> increase w1", 630, 240, c.muted, 13, 600, "left");
+
+        rr(608, 300, 304, 132, 14); ctx.fillStyle = c.warmSoft; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = c.warm; ctx.stroke();
+        text("At w1 = 5 (Right wall)", 630, 328, c.warm, 15.5, 700, "left");
+        mono("Slope is positive (+)", 630, 358, c.ink, 13.5, 700, "left");
+        text("Downhill is left -> decrease w1", 630, 388, c.muted, 13, 600, "left");
+
+        bottomBanner(c, "Subtracting the slope always moves opposite uphill, straight toward the valley!", c.green, c.greenSoft, c.ink);
+      }
+
+      // ---------- Beat 5: Learning Rate ----------
+      function drawLearningRate(c, p) {
+        headerBand(c, 6, "Learning rate controls the step size", "new_w = old_w - (learning_rate × gradient)");
+
+        const panels = [
+          { x: 48, title: "Too Small (crawls)", note: "Takes thousands of steps", col: c.warm, bg: c.warmSoft, path: [[1, 64], [1.18, 53], [1.35, 43.5], [1.5, 36]] },
+          { x: 348, title: "Too Big (bounces!)", note: "Overshoots past the valley", col: c.red, bg: c.redSoft, path: [[1, 64], [4.8, 51.8], [0.7, 84.6], [5.2, 77.4]] },
+          { x: 648, title: "Balanced (just right)", note: "Settles smoothly at w1 = 3", col: c.green, bg: c.greenSoft, path: [[1, 64], [2.1, 13], [2.75, 1], [3.0, 0]] },
+        ];
+
+        panels.forEach((pn, idx) => {
+          rr(pn.x, 148, 264, 294, 14); ctx.fillStyle = c.surface; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = pn.col; ctx.stroke();
+          rr(pn.x, 148, 264, 44, [14, 14, 0, 0]); ctx.fillStyle = pn.bg; ctx.fill();
+          text(pn.title, pn.x + 132, 170, pn.col, 15, 700);
+
+          const px = pn.x + 26, py = 216, pw = 212, ph = 158;
+          const tx = (w) => px + (w / 6) * pw;
+          const ty = (l) => py + ph - (Math.min(100, l) / 100) * ph;
+
+          ctx.strokeStyle = c.rule; ctx.lineWidth = 2.4; ctx.beginPath();
+          for (let w = 0.5; w <= 5.5; w += 0.1) {
+            const x = tx(w), y = ty(16 * (w - 3) * (w - 3));
+            if (w === 0.5) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+
+          const vis = seg(p, idx * 0.18, 0.55 + idx * 0.15);
+          const steps = Math.max(1, Math.round(vis * (pn.path.length - 1)));
+          for (let i = 0; i < steps; i++) {
+            const [w1, l1] = pn.path[i], [w2, l2] = pn.path[i + 1];
+            arrow(tx(w1), ty(l1), tx(w2), ty(l2), pn.col, 2.2, 7);
+          }
+          pn.path.slice(0, steps + 1).forEach(([w, l], i) => {
+            ctx.fillStyle = i === 0 ? c.ink : pn.col;
+            ctx.beginPath(); ctx.arc(tx(w), ty(l), i === 0 ? 5 : 4.5, 0, Math.PI * 2); ctx.fill();
+          });
+
+          text(pn.note, pn.x + 132, 412, c.muted, 12.5, 600);
+        });
+
+        bottomBanner(c, "new_w = old_w - (lr × gradient). Always watch the loss curve to tune step size.", c.cyan, c.cyanSoft, c.ink);
+      }
+
+      // ---------- Beat 6: Backprop Relay ----------
+      function drawBackprop(c, p) {
+        headerBand(c, 7, "Backpropagation: pass the blame backward", "The chain rule multiplies incoming error by each layer's local slope.");
+
+        rr(48, 144, 864, 304, 14); ctx.fillStyle = c.surface; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = c.rule; ctx.stroke();
+
+        const cols = [150, 340, 530, 720];
+        const rows = [[238, 338], [214, 288, 362], [238, 338], [288]];
+
+        // Backward red edges
+        const aBack = seg(p, 0.1, 0.8);
+        for (let l = cols.length - 1; l > 0; l--) {
+          rows[l].forEach((y1) => {
+            rows[l - 1].forEach((y2) => {
+              ctx.strokeStyle = c.coral; ctx.globalAlpha = 0.25 + 0.55 * aBack; ctx.lineWidth = 2.2;
+              ctx.beginPath(); ctx.moveTo(cols[l], y1); ctx.lineTo(cols[l - 1], y2); ctx.stroke();
+            });
+          });
+        }
+        ctx.globalAlpha = 1;
+
+        // Nodes
+        cols.forEach((cx, l) => {
+          rows[l].forEach((cy) => {
+            ctx.beginPath(); ctx.arc(cx, cy, 22, 0, Math.PI * 2);
+            ctx.fillStyle = l === 3 ? c.redSoft : c.surface2; ctx.fill();
+            ctx.lineWidth = 2.4; ctx.strokeStyle = l === 3 ? c.red : c.coral; ctx.stroke();
+          });
+        });
+
+        // Big backward banner arrows across top
+        arrow(700, 178, 550, 178, c.coral, 3.2, 10);
+        arrow(510, 178, 360, 178, c.coral, 3.2, 10);
+        arrow(320, 178, 170, 178, c.coral, 3.2, 10);
+        text("← ERROR SIGNAL FLOWS BACKWARD (CHAIN RULE) ←", 435, 160, c.coral, 11.5, 700, "center", MONO);
+
+        mono("Loss = 64", 826, 256, c.red, 14, 700);
+        mono("Err = -8m", 826, 282, c.coral, 13, 600);
+
+        text("Input", 150, 404, c.muted, 12.5, 700);
+        text("Hidden 1", 340, 404, c.muted, 12.5, 700);
+        text("Hidden 2", 530, 404, c.muted, 12.5, 700);
+        text("Output", 720, 404, c.red, 12.5, 700);
+        text("Each layer reuses the slope passed from ahead instead of redoing all math from scratch.", 480, 430, c.muted, 12, 500);
+
+        bottomBanner(c, "Like a relay team: each layer hands the exact gradient backward so every weight updates.", c.coral, c.coralSoft, c.ink);
+      }
+
+      // ---------- Beat 7: PyTorch Training Loop ----------
+      function drawPyTorchLoop(c, p) {
+        headerBand(c, 8, "The real 4-step PyTorch training loop", "Every modern neural network and LLM trains using this exact cycle.");
+
+        const steps = [
+          { y: 150, num: "1", code: "pred = model(X_batch)", desc: "Forward pass: make predictions", col: c.cyan, bg: c.cyanSoft },
+          { y: 224, num: "2", code: "loss = loss_fn(pred, y_batch)", desc: "Score how wrong predictions are", col: c.coral, bg: c.coralSoft },
+          { y: 298, num: "3", code: "optimizer.zero_grad(); loss.backward()", desc: "Clear old slopes & run backprop", col: c.warm, bg: c.warmSoft },
+          { y: 372, num: "4", code: "optimizer.step()", desc: "Nudge every weight downhill", col: c.green, bg: c.greenSoft },
+        ];
+
+        steps.forEach((st, i) => {
+          const vis = seg(p, i * 0.14, 0.35 + i * 0.16);
+          ctx.save(); ctx.globalAlpha = Math.max(0.25, vis);
+          rr(48, st.y, 864, 60, 12); ctx.fillStyle = st.bg; ctx.fill(); ctx.lineWidth = 1.8; ctx.strokeStyle = st.col; ctx.stroke();
+
+          ctx.fillStyle = st.col; ctx.beginPath(); ctx.arc(82, st.y + 30, 16, 0, Math.PI * 2); ctx.fill();
+          text(st.num, 82, st.y + 30, c.bg, 14, 700);
+
+          mono(st.code, 118, st.y + 30, c.ink, 15.5, 700, "left");
+          text(st.desc, 888, st.y + 30, c.muted, 13.5, 600, "right");
+          ctx.restore();
+          if (i < 3) arrow(82, st.y + 60, 82, st.y + 74, c.muted, 2, 6);
+        });
+
+        bottomBanner(c, "Up next in Part 3: Tokens, Embeddings & Cosine Similarity.", c.green, c.greenSoft, c.ink);
+      }
+
+      const scenes = [drawIntro, drawForwardError, drawLossTable, drawLossBowl, drawGradient, drawLearningRate, drawBackprop, drawPyTorchLoop];
+
+      function draw() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const targetW = Math.round(VW * dpr), targetH = Math.round(VH * dpr);
+        if (canvas.width !== targetW || canvas.height !== targetH) { canvas.width = targetW; canvas.height = targetH; }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const c = palette();
+        ctx.fillStyle = c.bg; ctx.fillRect(0, 0, VW, VH);
+        const { idx, p } = currentBeatInfo();
+        (scenes[idx] || scenes[0])(c, p);
+      }
+
+      function tick() { syncUI(); draw(); requestAnimationFrame(tick); }
+      syncUI(); draw();
+      if (state.forcedBeat === null) requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

@@ -1,5 +1,3 @@
-import { audioBriefings, type VisualExplainer } from "./audio-briefings";
-import { mountVisualStage } from "./visual-stage";
 import { course, team, guideUrl, intro } from "./course";
 import classes from "./classes.json";
 import {
@@ -150,19 +148,70 @@ export function labLink(box: HTMLElement, lab: string) {
   );
 }
 const repository = "https://github.com/ZafarAli110/ned-ai-bootcamp";
+const explainers = [
+  {
+    slug: "part-1",
+    badge: "Part 1 of 5",
+    duration: "2:33",
+    steps: 8,
+    title: "Neural Networks & ReLU",
+    summary:
+      "QuickBite neuron math, weights & bias, why 1 linear neuron equals Linear Regression, ReLU switch, layers, and parameters.",
+  },
+  {
+    slug: "part-2",
+    badge: "Part 2 of 5",
+    duration: "2:14",
+    steps: 8,
+    title: "Loss, Gradient Descent & Backpropagation",
+    summary:
+      "Squared error loss bowl, gradient slope, learning rate curves, backprop relay, and the 4-step PyTorch training loop.",
+  },
+  {
+    slug: "part-3",
+    badge: "Part 3 of 5",
+    duration: "2:50",
+    steps: 9,
+    title: "Tokens, Embeddings & Cosine Similarity",
+    summary:
+      "Subword tokens, why roll numbers fail, embeddings, context training, 2D map, exact cosine math, and live semantic search.",
+  },
+  {
+    slug: "part-4",
+    badge: "Part 4 of 5",
+    duration: "2:40",
+    steps: 9,
+    title: "Attention & Self-Attention",
+    summary:
+      "How LLMs resolve context using Query, Key, and Value vectors, dot products, softmax weights, value mixing, and multi-head attention.",
+  },
+  {
+    slug: "part-5",
+    badge: "Part 5 of 5",
+    duration: "2:23",
+    steps: 8,
+    title: "Transformers & Next-Word Prediction",
+    summary:
+      "Position embeddings, Transformer blocks (Attention + ReLU + skip connections), probability bars, temperature, and generation loop.",
+  },
+  {
+    slug: "llm-architecture",
+    badge: "Full Overview",
+    duration: "2:23",
+    steps: 8,
+    title: "Complete LLM Architecture (End-to-End)",
+    summary:
+      "Standalone walkthrough: Tokenizer, Position, Multi-Head Attention, LayerNorm, Residuals, MLP, LM Head logits, and KV Cache.",
+  },
+] as const;
+
 export function installGuide(box: HTMLElement, host: Actions) {
   const [, number, day] = document.body.dataset.deck!.match(
     /module-0?(\d+)-day-(\d)/,
   )!;
   const current = course[Number(number) - 1]!;
   const saved = new Set<number>();
-  let stopStage: (() => void) | null = null;
-  const cleanupStage = () => {
-    stopStage?.();
-    stopStage = null;
-  };
   const start = (label: string, showGuideBack = true) => {
-    cleanupStage();
     host.open(label);
     if (showGuideBack && label !== "Bootcamp Guide")
       btn(box, "‹ Bootcamp Guide", home);
@@ -349,98 +398,6 @@ export function installGuide(box: HTMLElement, host: Actions) {
         );
     };
   }
-  function playerPage(item: VisualExplainer) {
-    start(item.title, false);
-    btn(box, "‹ Visual Explainers", audioPage);
-    const wrap = add(box, "section");
-    wrap.className = "visual-player-card";
-
-    const meta = add(wrap, "div");
-    meta.className = "audio-meta";
-    const pill = add(meta, "span", "M" + item.module);
-    pill.className = "guide-mod-num";
-    add(meta, "small", item.duration + " · Chatterbox voice · 0 AI tokens");
-
-    const canvas = add(wrap, "canvas");
-    canvas.className = "visual-canvas";
-    canvas.setAttribute("role", "img");
-    canvas.setAttribute("aria-label", "Animated explanation: " + item.title);
-
-    const caption = add(wrap, "p", item.beats[0]?.caption ?? item.summary);
-    caption.className = "visual-caption";
-
-    const audio = add(wrap, "audio");
-    audio.className = "audio-player";
-    audio.controls = true;
-    audio.preload = "metadata";
-    audio.src = item.file;
-    audio.setAttribute("aria-label", item.title);
-
-    let activeBeat = 0;
-    let manualBeat: number | null = null;
-    const pills = add(wrap, "div");
-    pills.className = "visual-beats";
-    const beatButtons = item.beats.map((beat, idx) => {
-      const b = btn(pills, `${idx + 1} · ${beat.label}`, () => {
-        manualBeat = idx;
-        updateBeatUI(idx);
-        const slot = item.timeline[idx];
-        if (slot && Number.isFinite(audio.duration) && audio.duration > 0) {
-          audio.currentTime = slot.start;
-          void audio.play().catch(() => {});
-        }
-      });
-      b.className = idx === 0 ? "visual-beat is-active" : "visual-beat";
-      return b;
-    });
-    audio.addEventListener("play", () => {
-      manualBeat = null;
-    });
-
-    const updateBeatUI = (idx: number) => {
-      if (idx === activeBeat) return;
-      activeBeat = idx;
-      caption.textContent = item.beats[idx]?.caption ?? item.summary;
-      beatButtons.forEach((b, i) => {
-        b.classList.toggle("is-active", i === idx);
-      });
-    };
-
-    const getState = () => {
-      const t = audio.currentTime || 0;
-      let idx = 0;
-      if (manualBeat !== null && audio.paused) {
-        idx = manualBeat;
-      } else {
-        for (let i = 0; i < item.timeline.length; i++) {
-          if (t >= item.timeline[i]!.start) idx = i;
-        }
-      }
-      const slot = item.timeline[idx]!;
-      const span = Math.max(0.1, slot.end - slot.start);
-      const prog = Math.max(0, Math.min(1, (t - slot.start) / span));
-      updateBeatUI(idx);
-      const ambientTime = audio.paused ? performance.now() / 1000 : t;
-      return {
-        beatIndex: idx,
-        beatProgress: audio.paused ? 0.65 : prog,
-        time: ambientTime,
-        playing: !audio.paused,
-      };
-    };
-
-    stopStage = mountVisualStage(canvas, item.id, getState);
-    const tx = fold(wrap, "Read full transcript");
-    add(tx, "p", item.transcript);
-    const actions = add(wrap, "div");
-    actions.className = "row";
-    btn(actions, "Deep dive with AI", () =>
-      host.ask(
-        "Deep dive into " + item.title + " with curated resources.",
-        item.summary,
-      ),
-    );
-  }
   function audioPage() {
     start("Visual Explainers");
     const hero = add(box, "div");
@@ -449,28 +406,28 @@ export function installGuide(box: HTMLElement, host: Actions) {
     add(
       hero,
       "small",
-      audioBriefings.length +
-        " bootcamp-specific lessons synced to Chatterbox voice (0 AI tokens). Tap any topic to play.",
+      explainers.length +
+        " beginner-friendly animated lessons synced to Chatterbox voice (0 AI tokens). Each video opens full-size.",
     );
+    const hubRow = add(hero, "div");
+    hubRow.className = "row";
+    link(hubRow, "Open all 6 videos hub", "../explainers/index.html");
     const list = add(box, "div");
     list.className = "audio-list";
-    const sorted = [...audioBriefings].sort((a, b) => {
-      const aMatch = a.module === current.n ? 0 : 1;
-      const bMatch = b.module === current.n ? 0 : 1;
-      return aMatch - bMatch || a.module - b.module;
-    });
-    for (const item of sorted) {
-      const card = add(list, "button");
-      card.type = "button";
+    for (const item of explainers) {
+      const card = add(list, "a");
+      card.href = "../explainers/" + item.slug + "/index.html";
+      card.target = "_blank";
+      card.rel = "noopener noreferrer";
       card.className = "audio-picker-card";
+      card.style.textDecoration = "none";
       const meta = add(card, "div");
       meta.className = "audio-meta";
-      const pill = add(meta, "span", "M" + item.module);
+      const pill = add(meta, "span", item.badge);
       pill.className = "guide-mod-num";
-      add(meta, "small", item.duration);
+      add(meta, "small", item.duration + " · " + item.steps + " steps");
       add(card, "strong", item.title);
       add(card, "small", item.summary);
-      card.onclick = () => playerPage(item);
     }
   }
   function home() {
@@ -511,7 +468,7 @@ export function installGuide(box: HTMLElement, host: Actions) {
     guideCard(
       grid,
       "Visual Explainers",
-      audioBriefings.length + " animated lessons · Chatterbox voice · 0 AI tokens",
+      "6 animated lessons · Chatterbox voice · 0 AI tokens",
       [
         "M2 6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6z",
         "m10 9 5 3-5 3V9z",
