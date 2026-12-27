@@ -194,7 +194,15 @@ export const slides: Slide[] = [
       "What are the model’s data, compute and usage limitations?"
     ],
     notes:"Close with a short explanation from each team. Ask what evidence would be needed before using the model in a real product." },
+  { id:"bonus-transformer-section",part:"transformer-bonus",layout:"section",eyebrow:"Optional bonus · Self-study only",
+    title:"Inside the Transformer",
+    subtitle:"Optional deep dive (not covered in class): the 16-sentence toy model, manual Q/K/V arithmetic, scaling, and tensor shapes.",
+    notes:"Everything from this slide onward is optional self-study. Stop the live class on the previous reflection slide." },
   ...transformerBonus,
+  { id:"bonus-hidden-section",part:"hidden-bonus",layout:"section",eyebrow:"Optional bonus · Self-study only",
+    title:"Hidden layers and ReLU bends",
+    subtitle:"Optional self-study walkthrough of two ReLU hidden neurons and 04_mini_exam_predictor.py.",
+    notes:"Optional self-study bonus from the student-marks recap." },
   ...hiddenBonus,
   ...bootcampOutlineSlides,
 ];
