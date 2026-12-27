@@ -1781,97 +1781,337 @@ export const SLIDES_INDEX: readonly RepoEntry[] = [
     path: "slides/module-04-day-2#cover",
     title: "M4 D2 · Transformers, inference and a reproducible model demo",
     snippet:
-      "Understand attention and pretrained-model inference, then apply deep-learning foundations in a reproducible prediction project.",
+      "Build a neuron that predicts exam marks, explore autocomplete and demonstrate a trained model.",
   },
   {
     path: "slides/module-04-day-2#day2-roadmap",
     title: "M4 D2 · One trainer-led class and a TA project sprint",
     snippet:
-      "The morning completes Transformer and inference foundations. The afternoon is a separate, TA-led deep-learning project. | Class 4 explains Transformer inference. Class 5 applies the week’s deep-learning workflow in a sma",
+      "Start with a neuron. Finish with a working prediction app. | Keep your saved image model ready for the afternoon project. | 9:00 AM – 9:40 AM Student marks and CNNs Train a neuron and find an edge in a picture; 9:40 AM –",
+  },
+  {
+    path: "slides/module-04-day-2#marks-predict",
+    title: "M4 D2 · What would you predict for four hours?",
+    snippet:
+      "Three students took the same exam. These invented records show how many hours each studied. | Which two rows did you compare? Explain your rule before writing any Python. | Study hours Marks out of 100 1 30 2 40 3 50 4 h",
+  },
+  {
+    path: "slides/module-04-day-2#marks-weight",
+    title: "M4 D2 · Where does the 10 come from?",
+    snippet:
+      "From one hour to two, the marks rise from 30 to 40. Check the next pair too. | Another 10 marks after 50 gives 60 at four hours. But 4 × 10 gives only 40. What is missing? | Study hours Marks out of 100 1 30 2 40 3 50 (4",
+  },
+  {
+    path: "slides/module-04-day-2#marks-bias",
+    title: "M4 D2 · Where does the 20 come from?",
+    snippet:
+      "Subtract the part explained by hours from each recorded mark. | The line predicts 20 marks at zero hours. We have no record for zero hours. | Hours Recorded Hours × 10 Difference 1 30 10 30 − 10 = 20 2 40 20 40 − 20 = 20",
+  },
+  {
+    path: "slides/module-04-day-2#marks-equation",
+    title: "M4 D2 · The linear regression equation",
+    snippet:
+      "Predicted marks equal marks per hour times study hours, plus the fixed starting amount. | When the recorded mark y differs from the prediction, we write the prediction as ŷ, pronounced “y hat”. | y = wx + b Read it as “y",
+  },
+  {
+    path: "slides/module-04-day-2#marks-neuron",
+    title: "M4 D2 · What is a linear neuron?",
+    snippet:
+      "A neuron adds up weighted inputs and a bias, then applies a rule called an activation. | The score is already in marks. We name identity to show the activation choice. | def weighted_score(hours, weight, bias): return ho",
+  },
+  {
+    path: "slides/module-04-day-2#marks-line",
+    title: "M4 D2 · Can you fit all three marks?",
+    snippet:
+      "Move the weight while keeping the bias at 20. Then change only the bias. The dots are recorded marks. | The weight changes the steepness. The bias moves the whole line up or down without changing its steepness. | At weig",
+  },
+  {
+    path: "slides/module-04-day-2#marks-changed",
+    title: "M4 D2 · What if the marks change?",
+    snippet:
+      "Study hours stay the same. Only the recorded marks change. Does the same increase in hours always give the same increase in marks? | Try weights 8, 10 and 12 with bias 20. If every line misses at least one student, how c",
+  },
+  {
+    path: "slides/module-04-day-2#marks-error",
+    title: "M4 D2 · What does the sign of an error tell us?",
+    snippet:
+      "An error is the signed difference between a prediction and its recorded answer. We subtract the recorded mark from the prediction. | Negative means too low. Positive means too high. Adding the two errors hides both misse",
+  },
+  {
+    path: "slides/module-04-day-2#marks-penalty",
+    title: "M4 D2 · How does a loss function score a mistake?",
+    snippet:
+      'A loss function assigns a penalty by comparing a prediction with its answer. | With squared loss, −2 and +2 each cost 4 squared marks. A perfect guess costs zero. | def prediction_error(prediction, actual): """Keep the d',
+  },
+  {
+    path: "slides/module-04-day-2#marks-errors",
+    title: "M4 D2 · Follow the weight 8 guess through all three rows",
+    snippet:
+      "Predict with 8 marks per hour and a bias of 20. Which record contributes the largest penalty? | The third prediction misses by 8 marks. Squaring gives 64 squared marks. How can we summarize the three penalties? | Hours R",
+  },
+  {
+    path: "slides/module-04-day-2#marks-loss",
+    title: "M4 D2 · One number for all three mistakes",
+    snippet:
+      "A loss measures how far our predictions miss the answers. Mean squared error (MSE) averages the squared errors. | Weight 10 has the lowest loss of these three guesses. Could a weight between 10 and 12 do better? | (16 + ",
+  },
+  {
+    path: "slides/module-04-day-2#marks-decimals",
+    title: "M4 D2 · Can a decimal weight beat 10?",
+    snippet:
+      "Keep the same three students and bias 20. Predict whether the next loss will rise or fall before trying each guess. | Each dot represents a weight you tried. When would you stop moving right? Where would you look more cl",
+  },
+  {
+    path: "slides/module-04-day-2#marks-search",
+    title: "M4 D2 · Who chose the next weight?",
+    snippet:
+      "At 10.3, moving right to 10.4 made the loss worse. A smaller move to the left gave us another candidate. | Python compared our guesses. We chose every one. With thousands of weights, how could Python choose a direction a",
+  },
+  {
+    path: "slides/module-04-day-2#marks-slope",
+    title: "M4 D2 · Which way should the weight move?",
+    snippet:
+      "Keep the bias at 20. Each point on the loss curve asks how badly one possible weight fits the same three students. | The gradient here is the slope of loss against weight. A downhill slope to the right means increasing t",
+  },
+  {
+    path: "slides/module-04-day-2#marks-gradient",
+    title: "M4 D2 · Where does the slope at 8 come from?",
+    snippet:
+      "Compare weights half a step on either side of 8. Use the same hours, marks and bias of 20 each time. | The negative sign tells us loss falls as we move right near 8. PyTorch can calculate the slope directly. | Weight Pre",
+  },
+  {
+    path: "slides/module-04-day-2#marks-step",
+    title: "M4 D2 · Gradient descent takes one step downhill",
+    snippet:
+      "At weight 8, PyTorch finds a loss slope of about −21.33. The learning rate controls how much of that slope we use. | Gradient descent repeats this update. Here the loss falls from 28 to about 3.73. What if we take a larg",
+  },
+  {
+    path: "slides/module-04-day-2#marks-train",
+    title: "M4 D2 · Watch the line and loss move together",
+    snippet:
+      "Step once. Watch the line on the left and the loss on the right. Bias stays at 20. | Try 0.01, 0.10 and 0.25. Changing the rate restarts training. Which steps go too far? | Step 0 uses weight 8 and loss 28. At rate 0.1 t",
+  },
+  {
+    path: "slides/module-04-day-2#marks-tensor",
+    title: "M4 D2 · Why use a tensor for three students?",
+    snippet:
+      "A tensor is a collection of numbers arranged in a shape. Here the shape [3] means three numbers along one dimension. | Each input keeps its place. The first hour value still matches 32 marks. The same neuron can process ",
+  },
+  {
+    path: "slides/module-04-day-2#marks-forward",
+    title: "M4 D2 · What happens in the forward pass?",
+    snippet:
+      "A forward pass takes inputs through the model to produce predictions. Here we use one neuron for the whole batch of three students. | We chose 8 marks per hour as our first guess. requires_grad=True tells PyTorch to trac",
+  },
+  {
+    path: "slides/module-04-day-2#marks-square",
+    title: "M4 D2 · How steep is the penalty curve at error −4?",
+    snippet:
+      "We predicted 28 marks. The student scored 32. Our error is −4. Compare the two dots one mark either side of −4. | Slope = change in penalty ÷ change in error. Bring the dots closer. Then try errors −2, 0 and +2. What pat",
+  },
+  {
+    path: "slides/module-04-day-2#marks-twice",
+    title: "M4 D2 · Why does squaring give us a 2?",
+    snippet:
+      "As error moves from −5 to −3, the penalty shrinks from 25 to 9. Picture a square losing two strips. | The lengths average 4, so their sum is twice 4. The penalty fell, so the slope is negative. For a squared penalty, slo",
+  },
+  {
+    path: "slides/module-04-day-2#marks-hours",
+    title: "M4 D2 · Why multiply by study hours?",
+    snippet:
+      "Raise the weight from 8 to 8.1 marks per hour. Keep the bias at 20. If one hour adds 0.1 to the prediction, what happens at three hours? | The recorded mark stays fixed, so the error moves just as much as the prediction.",
+  },
+  {
+    path: "slides/module-04-day-2#marks-links",
+    title: "M4 D2 · Why multiply the two slopes?",
+    snippet:
+      "The third student studied 3 hours and scored 52. Our prediction was 44. If we raise the weight by 0.1, which change reaches the penalty? | The chain rule says to multiply slopes along a path of linked calculations. Here ",
+  },
+  {
+    path: "slides/module-04-day-2#marks-chain",
+    title: "M4 D2 · How close is the chain rule estimate?",
+    snippet:
+      "Start at weight 8 and bias 20 every time. For the three-hour student, the error is −8 and the penalty is 64. Try a smaller weight increase. | The chain rule gives the exact slope at 8. The penalty curve bends, so the slo",
+  },
+  {
+    path: "slides/module-04-day-2#marks-torch",
+    title: "M4 D2 · How does backpropagation work backwards?",
+    snippet:
+      "Backpropagation works backwards from the loss. It uses the chain rule to find how the loss changes with each weight. | Multiply the two slopes to get 2 × error × hours for each student. Our loss is an average, so we aver",
+  },
+  {
+    path: "slides/module-04-day-2#marks-optimizer",
+    title: "M4 D2 · Which line changes the weight?",
+    snippet:
+      "An optimizer uses gradients to update the numbers we want to learn. Continue with the same three students. | Inside backpropagation, loss.backward() finds the slope. The first optimizer.step() changes 8 to 10.13. Each pa",
+  },
+  {
+    path: "slides/module-04-day-2#marks-shift",
+    title: "M4 D2 · Why did we keep the bias at 20?",
+    snippet:
+      "Our first line gave 20 marks at zero hours. We kept 20 to study the weight alone. The marks changed, so should we still trust 20? | Keep the weight at 8. Raise the bias by 1. Each prediction rises by 1 mark because we ad",
+  },
+  {
+    path: "slides/module-04-day-2#marks-two-slopes",
+    title: "M4 D2 · How do we calculate both gradients?",
+    snippet:
+      "Start at weight 8 and bias 20. For each slope, imagine moving just one number. The weight counts once per hour. The bias counts once per student. | These two slopes form the gradient of our mean loss. Both are negative, ",
+  },
+  {
+    path: "slides/module-04-day-2#marks-both",
+    title: "M4 D2 · How do we update both numbers together?",
+    snippet:
+      "Use the same predictions to find both slopes. For each number, subtract 0.1 times its own slope. Move to step 1 to check your answers. | In demo_3, PyTorch tracks both numbers. One backward pass finds both slopes. With [",
+  },
+  {
+    path: "slides/module-04-day-2#marks-adam",
+    title: "M4 D2 · What changes with a different optimizer?",
+    snippet:
+      "With many weights, some may need smaller updates than others. An optimizer decides how to apply each gradient. | Compare one change at a time on the same validation rows, examples kept aside to help choose a model. | Opt",
+  },
+  {
+    path: "slides/module-04-day-2#marks-pixels",
+    title: "M4 D2 · Where does the window begin?",
+    snippet:
+      "A pixel is one tiny square of a picture. In this picture 0 means dark wall and 1 means bright window. Where does dark change to bright? | Look at two neighbouring pixels at a time. Which pair changes from 0 to 1? | 0 0 1",
+  },
+  {
+    path: "slides/module-04-day-2#marks-pair",
+    title: "M4 D2 · Can two pixels tell us where the edge is?",
+    snippet:
+      "Subtract the left pixel from the right pixel. A positive answer means the picture gets brighter as we move right. | Our neuron can do the same subtraction. Give the left pixel weight −1 and the right pixel weight +1. Kee",
+  },
+  {
+    path: "slides/module-04-day-2#marks-cnn",
+    title: "M4 D2 · How does a CNN find the edge?",
+    snippet:
+      "A convolutional neural network (CNN) looks for patterns in images. A filter is a small grid of weights. Slide it across the picture. | At each stop, add the two row scores. ReLU keeps a positive score and turns a negativ",
+  },
+  {
+    path: "slides/module-04-day-2#marks-map",
+    title: "M4 D2 · What does the row of scores tell us?",
+    snippet:
+      "A feature map records the score at each position. Here a high score tells us where the picture changes from dark to bright. | Change both rows to [0, 1, 1, 1]. Predict where the 2 will move. A full CNN can combine many s",
+  },
+  {
+    path: "slides/module-04-day-2#marks-sigmoid",
+    title: "M4 D2 · What if we want a chance of passing?",
+    snippet:
+      "Use a separate example score, hours − 3.5. At two hours that gives −1.5. A probability must stay between 0 and 1. | Sigmoid bends a straight score into an S-shaped probability curve. A linear score followed by sigmoid is",
+  },
+  {
+    path: "slides/module-04-day-2#marks-activations",
+    title: "M4 D2 · One score, three types of neuron",
+    snippet:
+      "Give each neuron the same hours, weight 1 and bias −6. Only the activation differs. Try 4, 6 and 8 hours. | Each neuron calls weighted_score first. The activation decides what goes to the next layer. These outputs illust",
+  },
+  {
+    path: "slides/module-04-day-2#marks-softmax",
+    title: "M4 D2 · Which grade is most likely?",
+    snippet:
+      "Softmax acts on a whole list of scores. It gives each grade a share of one total. Raise only B. | Apply math.exp to each score, then divide each result by their sum. The shares total 100%. | Scores 3, 2, 1, 0 give A 64.4",
+  },
+  {
+    path: "slides/module-04-day-2#marks-tasks",
+    title: "M4 D2 · One exam, three different questions",
+    snippet:
+      "Regression predicts a number. Classification predicts a category. The answer determines which output rule we use. | Deep learning uses multiple layers to learn useful intermediate values. The question determines the fina",
+  },
+  {
+    path: "slides/module-04-day-2#marks-practice",
+    title: "M4 D2 · Your turn with a fresh exam",
+    snippet:
+      "Open lab_0_student_marks.md in week4/day2/00_student_marks. Write a neuron in a blank file. | Compare your function with 01_neuron.py. Which numbers stay fixed when you predict for a new student? | Hours Marks 1 25 2 40 ",
+  },
+  {
+    path: "slides/module-04-day-2#marks-bridge",
+    title: "M4 D2 · From exam marks to the next word",
+    snippet:
+      "Check your line first. Then follow how the input and the possible answers change across three projects. | Using learned weights to make a prediction is inference. Which earlier words should affect the next suggestion? | ",
   },
   {
     path: "slides/module-04-day-2#class4",
     title: "M4 D2 · Attention, Transformers & model inference",
     snippet:
-      "Follow text from token IDs through embeddings and attention, then inspect a pretrained model’s inputs, outputs, latency and failure cases.",
+      "Split a sentence into tokens, look up a word and test the editor’s next suggestion.",
   },
   {
     path: "slides/module-04-day-2#ghost-text",
-    title: "M4 D2 · The model suggests. The user stays in control",
+    title: "M4 D2 · What should appear in grey?",
     snippet:
-      "What should happen when someone types a partial sentence? | Autocomplete should never silently replace what the user typed. Show a suggestion, make acceptance explicit and let the user ignore it. | I am interested in mac",
+      "Imagine your editor suggests the next word. Compare both sentences before writing any code. | The earlier words give the clue. Today we see how a pretrained Transformer uses that context to predict the next token. | Prom",
   },
   {
-    path: "slides/module-04-day-2#autocomplete-engines",
-    title: "M4 D2 · Keep the interface. Improve the prediction engine",
+    path: "slides/module-04-day-2#what-is-transformer",
+    title: "M4 D2 · What is a Transformer?",
     snippet:
-      "Autocomplete predicts a likely continuation from the text already entered. It is a simple way to observe next-token prediction. | Keep the interface fixed so you can compare the prediction engines. | 1 · Prefix lookup Fi",
-  },
-  {
-    path: "slides/module-04-day-2#tokens",
-    title: "M4 D2 · A model reads token IDs, not raw text",
-    snippet:
-      "Tokenization converts text into a sequence of discrete units that a model can process. | Tokenization determines the model's basic units and affects sequence length and vocabulary size. | Character tokens Each character ",
-  },
-  {
-    path: "slides/module-04-day-2#next-char",
-    title: "M4 D2 · Training examples teach the model what comes next",
-    snippet:
-      "A language model learns to predict the next token from the tokens that came before it. | Training uses known next characters. At inference time the model uses its own predictions to continue. | Context Take a short text ",
-  },
-  {
-    path: "slides/module-04-day-2#embeddings",
-    title: "M4 D2 · An embedding gives each token a learned vector",
-    snippet:
-      "An embedding is a trainable lookup table that maps a token ID to a vector of numbers. | The token ID is a label. The embedding vector is the learned numeric representation. | Lookup An integer ID selects one row from the",
-  },
-  {
-    path: "slides/module-04-day-2#attention",
-    title: "M4 D2 · Attention lets a token use earlier context",
-    snippet:
-      "Self-attention calculates how strongly each position should use information from other positions in the same sequence. | A causal language model masks future positions so a prediction cannot look at the answer it is supp",
-  },
-  {
-    path: "slides/module-04-day-2#sampling",
-    title: "M4 D2 · Sampling chooses one possible next token",
-    snippet:
-      "Sampling selects a next token from the model's probability distribution instead of always taking the highest score. | Temperature and sampling settings change variety, not the model's underlying learned knowledge. | Alwa",
-  },
-  {
-    path: "slides/module-04-day-2#tiny-model",
-    title: "M4 D2 · Train once, then suggest while typing",
-    snippet:
-      "Run the commands from the repository root after installing the Week 4 requirements. The first training run creates a checkpoint. Streamlit then loads it. Compare the simple prefix baseline with the trained GRU using the ",
-  },
-  {
-    path: "slides/module-04-day-2#position-info",
-    title: "M4 D2 · Position tells a Transformer where a token appears",
-    snippet:
-      "Positional information gives the model a representation of each token's place in the sequence. | Without position information, attention alone does not distinguish the order of the same tokens. | Token identity An embedd",
-  },
-  {
-    path: "slides/module-04-day-2#multi-head",
-    title: "M4 D2 · Multiple attention heads can learn different relationships",
-    snippet:
-      "Multi-head attention runs several attention calculations in parallel and combines their results. | The heads are not manually assigned jobs. Training learns how each head contributes. | One head Can focus on one kind of ",
+      "A Transformer is the neural-network architecture behind modern LLMs. It reads text as tokens, mixes context with attention, and scores what comes next. | Big LLMs like GPT, Claude and Gemini are Transformers scaled up to",
   },
   {
     path: "slides/module-04-day-2#encoder-decoder",
-    title: "M4 D2 · Encoder and decoder blocks have different roles",
+    title: "M4 D2 · Two ways to use a Transformer",
     snippet:
-      "A Transformer is a neural-network architecture built from attention and feed-forward blocks. Different variants use encoder blocks, decoder blocks, or both. | Learn the architecture roles. Do not implement a full Transfo",
+      "Different tasks need different visibility. Compare reading a full review with predicting the next word. | Our autocomplete app uses a causal decoder. It can never peek at words that have not been typed yet. | Design What",
   },
   {
-    path: "slides/module-04-day-2#sequence-length",
-    title: "M4 D2 · Sequence length counts the tokens the model receives",
+    path: "slides/module-04-day-2#simple-tokens",
+    title: "M4 D2 · Step 1a · Tokenization in plain Python",
     snippet:
-      "Sequence length is the number of tokens in the input sequence after tokenization. | Always inspect token IDs and input shape. The visible character count is not the same as token count. | Token count The tokenizer may sp",
+      "Start simple: split a sentence at spaces and assign each word its index as an ID. | That is the core idea: split text and give each piece an integer ID. What happens when a brand-new word like ‘unbelievable’ appears? | w",
+  },
+  {
+    path: "slides/module-04-day-2#tokens",
+    title: "M4 D2 · Step 1b · Real model tokenizer (Pythia-14M)",
+    snippet:
+      "A model reads integer token IDs, not raw letters. Run 01_tokenization.py with the real Pythia-14M tokenizer. | Notice ‘Ġ’ marks a leading space. Both sentences end in ID 5145 (‘ machine’). Try adding ‘unbelievable’ to se",
+  },
+  {
+    path: "slides/module-04-day-2#embeddings",
+    title: "M4 D2 · Step 2 · Embeddings and word order",
+    snippet:
+      "Each token ID looks up a learned row of numbers called an embedding. Pythia-14M stores 128 numbers per token. | ‘ machine’ gets the exact same starting vector in both sentences. Adding positional information keeps ‘dog b",
+  },
+  {
+    path: "slides/module-04-day-2#attention",
+    title: "M4 D2 · Step 3 · Self-attention uses earlier words",
+    snippet:
+      "If ‘ machine’ starts with the same vector in both sentences, how can the model tell studying from repairing? Suppose we share 100% of focus across earlier words. | Self-attention lets each token pull context from earlier",
+  },
+  {
+    path: "slides/module-04-day-2#qkv-roles",
+    title: "M4 D2 · Query, Key and Value (no math)",
+    snippet:
+      "Think of self-attention like searching a shelf of folders. Every token creates three roles from its own vector. | Q and K decide how strongly two words match. V supplies the information blended together. Training learns ",
+  },
+  {
+    path: "slides/module-04-day-2#multi-head",
+    title: "M4 D2 · Multiple heads and the causal mask",
+    snippet:
+      "Instead of reading a sentence with one highlighter, a Transformer uses several attention heads in parallel. | Together, multiple heads plus the causal mask let the model understand context without cheating by seeing futu",
+  },
+  {
+    path: "slides/module-04-day-2#logits-softmax",
+    title: "M4 D2 · Logits and softmax: raw scores to percentages",
+    snippet:
+      "The final layer outputs one raw score (a logit) for each of the 50,304 possible tokens. How do we turn those into percentages? | In code, call model.eval() and torch.inference_mode() before reading logits so predictions ",
   },
   {
     path: "slides/module-04-day-2#pretrained-inference",
-    title: "M4 D2 · Run a tiny pretrained language model",
+    title: "M4 D2 · Step 4 · Ask Pythia-14M what comes next",
     snippet:
-      "Install week4/requirements-transformers.txt. The first run downloads the small checkpoint. Tokenization turns the prompt into integer IDs shaped [batch, sequence]. generate() reuses learned weights. It does not train the",
+      "Run 03_next_token_prediction.py on real Pythia-14M (28 MB, CPU-friendly). Compare the top candidate next tokens for three prompts. | Same ending word, different predictions. Always test real prompts: small models sound f",
+  },
+  {
+    path: "slides/module-04-day-2#ghost-text-playground",
+    title: "M4 D2 · How does one token become a sentence?",
+    snippet:
+      "A causal model generates text one piece at a time. Each chosen token is appended to the prompt for the next step. | With Pythia-14M, model.generate() repeats this loop automatically until max_new_tokens or a stop token i",
+  },
+  {
+    path: "slides/module-04-day-2#sampling",
+    title: "M4 D2 · Greedy choice vs sampling",
+    snippet:
+      "Try sampling from three example scores. Greedy always picks the highest score; sampling draws using the probabilities. | Lower temperature favours the leader. Top-k keeps only the k highest-scoring tokens. Sampling chang",
   },
   {
     path: "slides/module-04-day-2#inference-cost",
@@ -1889,7 +2129,7 @@ export const SLIDES_INDEX: readonly RepoEntry[] = [
     path: "slides/module-04-day-2#fastapi-intro",
     title: "M4 D2 · Expose model inference through a FastAPI endpoint",
     snippet:
-      'This excerpt assumes FastAPI, BaseModel and Field are imported, app = FastAPI() is created, and get_model_bundle() loads the model once. A JSON request such as {"prompt":"A neural network learns"} is validated before inf',
+      'This excerpt assumes FastAPI, BaseModel and Field are imported, app = FastAPI() is created, and get_model_bundle() loads the model once. A JSON request such as {"prompt":"I am interested in machine"} is validated before ',
   },
   {
     path: "slides/module-04-day-2#fastapi-run",
@@ -1904,16 +2144,16 @@ export const SLIDES_INDEX: readonly RepoEntry[] = [
       "A language model learns statistical patterns from the examples used to train it. | A model's fluent output is not proof that it is correct, private or appropriate. | Use suitable data Use synthetic or approved text for c",
   },
   {
-    path: "slides/module-04-day-2#ghost-text-playground",
-    title: "M4 D2 · Type a prefix and accept only what you want",
-    snippet:
-      "Try the same autocomplete interaction used in the mini-project. | The model proposes a continuation. The user decides whether it becomes part of the text. | Type here Accept suggestion · Tab Dismiss · Esc Grey text is a ",
-  },
-  {
     path: "slides/module-04-day-2#streamlit-inference",
     title: "M4 D2 · Give the prediction a simple user interface",
     snippet:
       "A model interface accepts an input, prepares it for inference and displays the model's output. | Keep the interface separate from training. The app validates an input, applies the model’s preprocessing, loads a saved mod",
+  },
+  {
+    path: "slides/module-04-day-2#autocomplete-lab",
+    title: "M4 D2 · Test a pretrained Transformer",
+    snippet:
+      "Open lab4_attention_and_inference.md. Run all three scripts with EleutherAI/pythia-14m. | Tokenize a sentence with a new word (like ‘unbelievable’) to see subword pieces.; Check that ‘ machine’ gets the same starting emb",
   },
   {
     path: "slides/module-04-day-2#class5",
@@ -1926,6 +2166,12 @@ export const SLIDES_INDEX: readonly RepoEntry[] = [
     title: "M4 D2 · Move from a dataset to a working prediction",
     snippet:
       "Record the data, model, settings and evaluation so another person can reproduce the result. | The project is one complete, reproducible deep-learning workflow, not a requirement to combine unrelated models. | 1 · Prepare",
+  },
+  {
+    path: "slides/module-04-day-2#capstone-starter",
+    title: "M4 D2 · Start from the Class 5 starter repo",
+    snippet:
+      "Five test PNGs sit in sample_images/. Review vision.py, add the optional extensions in app.py and tests/, and complete MODEL_CARD.md and README.md.",
   },
   {
     path: "slides/module-04-day-2#capstone-criteria",
@@ -1944,6 +2190,240 @@ export const SLIDES_INDEX: readonly RepoEntry[] = [
     title: "M4 D2 · Explain your model from data to prediction",
     snippet:
       "In pairs, explain your project so someone who did not attend the class could reproduce and evaluate it. | What data, labels and split did you use?; What baseline did you compare against?; What do the learning curves and ",
+  },
+  {
+    path: "slides/module-04-day-2#word-split",
+    title: "M4 D2 · Toy tokenizer · Split at spaces",
+    snippet:
+      'Tokenization means splitting text into pieces called tokens. Our tiny rule simply splits at spaces. | Add the word “learning” at the end. How many tokens will you have now? | sentence = "I am interested in machine" # Low',
+  },
+  {
+    path: "slides/module-04-day-2#bonus-tokens",
+    title: "M4 D2 · Toy tokenizer · Interactive ID lookup",
+    snippet:
+      "Select a sentence and a word in the 16-sentence Tiny Transformer vocabulary. | A vocabulary is the list of possible tokens. A token ID selects a row in that list. A larger ID gives a word no extra importance. | i → 6, am",
+  },
+  {
+    path: "slides/module-04-day-2#saved-embedding",
+    title: "M4 D2 · Toy model · Look up a saved word row",
+    snippet:
+      "An embedding is a list of numbers the model learned for a token. An ID selects that list. Switch sentences and compare the last word. | The same word gets the same row. The editor can still use the earlier words when cho",
+  },
+  {
+    path: "slides/module-04-day-2#tiny-model",
+    title: "M4 D2 · Toy model · Run the local Tiny Transformer",
+    snippet:
+      "Read both sentences aloud, then compare with the 16-sentence Tiny Transformer. | A model trained on 16 sentences shows why real pretrained weights generalize far better. | # From the repository root after setup cd week4/",
+  },
+  {
+    path: "slides/module-04-day-2#model-check",
+    title: "M4 D2 · Toy model · One saved CPU run",
+    snippet:
+      "Here are the top three next words from the 16-sentence Tiny Transformer. | Even with earlier words changing the probabilities, the tiny model still picked learning twice. | Prompt learning today vision I am interested in",
+  },
+  {
+    path: "slides/module-04-day-2#pythia-run",
+    title: "M4 D2 · Pretrained script reference",
+    snippet:
+      "From the repository root, install the optional dependencies once. Use the cached model on later runs. | The script prints the token pieces, probabilities, sampled text and generation time. A stop token can end the sugges",
+  },
+  {
+    path: "slides/module-04-day-2#autocomplete-engines",
+    title: "M4 D2 · Version 1 · Copy a familiar ending",
+    snippet:
+      'A prefix is the beginning you already typed. Look for a saved sentence that begins with the same text. | Try “I love machine” next. Does a stored sentence have to begin exactly that way? | text = "I am interested in mach',
+  },
+  {
+    path: "slides/module-04-day-2#lookup-live",
+    title: "M4 D2 · Try to break prefix lookup",
+    snippet:
+      "Press Tab to accept the suggested text. Then replace the input with “I love machine”. | No sentence in our training list begins with “I love machine”. How can we break the text into reusable pieces? | Type here Accept · ",
+  },
+  {
+    path: "slides/module-04-day-2#id-test",
+    title: "M4 D2 · Why can’t we use an ID like study hours?",
+    snippet:
+      "Study hours measure time. An ID is a label, like a student’s roll number. Try the old rule with weight 10 and bias 0. What if we relabel machine? | Only the label changed. Multiplying the ID treats a larger label as more",
+  },
+  {
+    path: "slides/module-04-day-2#bonus-embeddings",
+    title: "M4 D2 · Where did [0.6, 0.2] come from?",
+    snippet:
+      "We chose those two numbers by hand to make the example easy. An embedding is a row of numbers the model can learn for a token. Select a word. | The ID selects the row. We can change one word’s numbers without renumbering",
+  },
+  {
+    path: "slides/module-04-day-2#embedding-training",
+    title: "M4 D2 · Where do the real numbers come from?",
+    snippet:
+      "PyTorch starts each word with 16 random numbers. Follow the first two for machine in one recorded training run. What stays fixed? | A wrong prediction contributes to the loss. Backpropagation finds slopes for the numbers",
+  },
+  {
+    path: "slides/module-04-day-2#position-info",
+    title: "M4 D2 · Does machine change when it moves?",
+    snippet:
+      "Back to our hand-made table. A vector is a list of numbers in order. Move machine from the fifth word to the first. Which vector changes? | The word keeps ID 0 and the same word vector. A second table gives each position",
+  },
+  {
+    path: "slides/module-04-day-2#context-gap",
+    title: "M4 D2 · What does machine know so far?",
+    snippet:
+      "Switch sentences. Watch the last word. Can its word and position numbers alone tell us whether someone is studying or repairing something? | The earlier words carry different clues. The last position still has the same n",
+  },
+  {
+    path: "slides/module-04-day-2#qkv-source",
+    title: "M4 D2 · Where do Q, K and V come from?",
+    snippet:
+      "Start a separate hand calculation. We chose [1, 0] for machine to keep the sums small. Select a word and follow its two numbers through three rules. | Each rule uses different weights, like our neuron. We chose easy weig",
+  },
+  {
+    path: "slides/module-04-day-2#qkv-weights",
+    title: "M4 D2 · Who chooses those weights?",
+    snippet:
+      "Our practice value uses weights 20 and 10. Keep the input for machine fixed at [1, 0]. What does each weight multiply? | In our app, PyTorch starts the weights randomly. Backpropagation and the optimizer adjust them as t",
+  },
+  {
+    path: "slides/module-04-day-2#qkv-match",
+    title: "M4 D2 · How well does each key match?",
+    snippet:
+      "Keep the query we calculated for machine, [1, 2]. Compare it with each key. Multiply matching numbers, then add. | This multiply-and-add operation is a dot product. Which word has the highest match score? What will its s",
+  },
+  {
+    path: "slides/module-04-day-2#qkv-shares",
+    title: "M4 D2 · Turn three scores into three shares",
+    snippet:
+      "Use the same softmax as the grade example. Python’s math.exp turns each score into a positive amount. Then divide by the total. | The three amounts total about 30.19 before rounding individual entries. Together the share",
+  },
+  {
+    path: "slides/module-04-day-2#qkv-mix",
+    title: "M4 D2 · How does a match become information?",
+    snippet:
+      "First use softmax directly. It turns scores 1, 3 and 2 into shares. Give each word one number to contribute as its value. | Using full precision, the contributions sum to 25.75 when rounded. This is one combined number i",
+  },
+  {
+    path: "slides/module-04-day-2#qkv-live",
+    title: "M4 D2 · Change one number at a time",
+    snippet:
+      "Change only V for “in”. Reset and try K, then Q. Which columns move? | Queries and keys choose the shares. Values supply the information we mix. | Query [1, 2] gives shares 9.0%, 66.5%, 24.5% and a combined value of 25.7",
+  },
+  {
+    path: "slides/module-04-day-2#context-result",
+    title: "M4 D2 · Can machine now use the earlier words?",
+    snippet:
+      "Switch sentences. Keep the query fixed. Which keys and values change? | The last position now uses earlier words. A later layer scores possible next words. | Before attention, machine has the same practice input [1, 0]. ",
+  },
+  {
+    path: "slides/module-04-day-2#qkv-scale",
+    title: "M4 D2 · Why divide the scores before softmax?",
+    snippet:
+      "With long keys, dot products can grow large. Softmax may give nearly everything to one position. Scaling helps control this effect. | The square root of 2 is the positive number that multiplies by itself to give 2. Switc",
+  },
+  {
+    path: "slides/module-04-day-2#attention-python",
+    title: "M4 D2 · The same calculation in PyTorch",
+    snippet:
+      "Each row of keys meets the query once. The @ operator does the multiply-and-add calculation for us. | Uncomment demo_4() in bonus/02_attention.py to check the scaled result. Both calculations use the same keys and values",
+  },
+  {
+    path: "slides/module-04-day-2#next-char",
+    title: "M4 D2 · One sentence gives several training questions",
+    snippet:
+      "A token is one piece of text. For our small model one word is one token. Predict the next word using only what comes before it. | The same idea as predicting a grade applies here. Give each possible answer a score, then ",
+  },
+  {
+    path: "slides/module-04-day-2#mask",
+    title: "M4 D2 · How could a model cheat during training?",
+    snippet:
+      "Each row predicts the word immediately to its right. Select a row and inspect which words it can see. Try turning protection off. | A causal mask blocks future positions before softmax. A blocked position gets zero share",
+  },
+  {
+    path: "slides/module-04-day-2#bonus-multi-head",
+    title: "M4 D2 · Saved attention shares from two heads",
+    snippet:
+      "Inspect how two learned heads attended inside one saved Tiny Transformer run. | These are measured input shares from one training run. The model combines the two results. A high share alone cannot explain a prediction. |",
+  },
+  {
+    path: "slides/module-04-day-2#block",
+    title: "M4 D2 · Follow one sentence through the block",
+    snippet:
+      "Start with five words. A block is a set of layers that can be repeated. Keep track of the numbers for each word. | Attention mixes information across words. The feed-forward network applies the same hidden layer separate",
+  },
+  {
+    path: "slides/module-04-day-2#sequence-length",
+    title: "M4 D2 · Read the shapes before running Python",
+    snippet:
+      "A batch groups sentences. Sequence length counts positions in each sentence. For one prompt, i am interested in machine, length is five. | The final row contains 51 possible next answers. Its softmax is over the vocabula",
+  },
+  {
+    path: "slides/module-04-day-2#choose-word",
+    title: "M4 D2 · Which word gets the highest score?",
+    snippet:
+      "Attention combines information from the input. A separate output layer scores the possible next tokens. Try three invented scores for “I am interested in machine”. | Choosing the largest probability gives learning. These",
+  },
+  {
+    path: "slides/module-04-day-2#counts",
+    title: "M4 D2 · Optional comparison · Count what follows machine",
+    snippet:
+      "In 16 invented training sentences, machine has a following word 11 times. Each occurrence is one vote. | Divide each count by the total to get a share. Add votes for today. How many does it need to win outright? | Learni",
+  },
+  {
+    path: "slides/module-04-day-2#same-ending",
+    title: "M4 D2 · Where does the counter fail?",
+    snippet:
+      "Cover the first four words in both rows. If the program sees only machine, can it tell the prompts apart? | Uncover the earlier words. Which clues changed your prediction? The counter ignores all the earlier words. | Sta",
+  },
+  {
+    path: "slides/module-04-day-2#marks-bend",
+    title: "M4 D2 · Can a straight line rise and then fall?",
+    snippet:
+      "Six new students took our invented exam. The first four marks follow 10 × hours + 20. What does that line predict at 8 hours? | The line predicts 100 marks at 8 hours. We recorded 60. Try moving the weight and bias. Can ",
+  },
+  {
+    path: "slides/module-04-day-2#marks-hidden",
+    title: "M4 D2 · Can two linear neurons fix the mistake?",
+    snippet:
+      "A neural network connects neurons. The first neuron sends its answer to the next one. Try doubling the hours first. | We chose 2 and 5 because 2 × 5 = 10. Even with different weights, a chain of linear neurons still give",
+  },
+  {
+    path: "slides/module-04-day-2#marks-layers",
+    title: "M4 D2 · What is a hidden layer?",
+    snippet:
+      "A layer is one stage of a network. A hidden layer is a group of one or more neurons between the input and the final prediction. | The record contains 8 hours and 60 marks. The network calculates 16 internally. That is wh",
+  },
+  {
+    path: "slides/module-04-day-2#marks-relu",
+    title: "M4 D2 · How many hours came after hour six?",
+    snippet:
+      "Subtract 6 from the study time. At 4 hours the score is −2. How many extra hours should we count? | ReLU means Rectified Linear Unit. This activation keeps the larger of zero and the score. The graph bends at six hours, ",
+  },
+  {
+    path: "slides/module-04-day-2#marks-correction",
+    title: "M4 D2 · Why give extra hours a weight of −20?",
+    snippet:
+      "Our first hidden neuron keeps all hours. Our second counts hours beyond six. At 8 hours they give 8 and 2. The original line gives 100 marks. We need 60. | We need to remove 40 marks across 2 extra hours. That gives −20 ",
+  },
+  {
+    path: "slides/module-04-day-2#marks-connect",
+    title: "M4 D2 · How do we connect three neurons?",
+    snippet:
+      "Both hidden neurons receive the same hours. Each sends one number to the output neuron. Try 4, 6 and 8 hours. | We have two hidden neurons side by side and one output neuron. The input is the study time. The two hidden v",
+  },
+  {
+    path: "slides/module-04-day-2#marks-network",
+    title: "M4 D2 · Build the bend with two hidden neurons",
+    snippet:
+      "Compare the same six records. Start with all hours. Then include the extra hours. Which predictions change? | After six hours each extra hour adds 10 and subtracts 20. The net change is −10. We chose these weights by han",
+  },
+  {
+    path: "slides/module-04-day-2#marks-network-code",
+    title: "M4 D2 · Can you trace seven hours through Python?",
+    snippet:
+      "A forward pass uses the hidden layer first and the output layer second. Predict both hidden values before running demo_1 in 03_hidden_layer.py. | We chose the numbers by hand. In the mini-project, we keep the hidden calc",
+  },
+  {
+    path: "slides/module-04-day-2#marks-project",
+    title: "M4 D2 · Can Python learn the three numbers?",
+    snippet:
+      "Run 04_mini_exam_predictor.py. We supply the bend at six hours. The output neuron learns two weights and a bias from six invented records. | Compare the average, straight line and two hidden neurons on the same three val",
   },
   {
     path: "curriculum/module-01",

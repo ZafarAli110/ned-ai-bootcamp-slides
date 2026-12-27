@@ -901,39 +901,33 @@ export const miniEntries = [
       'actual_label == predicted_label,\n            ])\n\n    print("Saved checkpoint:", best_checkpoint)\n    print("Saved curve:", ARTIFACTS / "learning_curve.png")\n    print("Saved confusion matrix:", ARTIFACTS / "confusion_matrix.png")\n    print("Saved predictions:", predictions_path)\n\n\nmain()',
   },
   {
-    path: "week4/day2/01_transformers_and_inference/web/README.md#L1-L10",
+    path: "week4/day2/01_transformers_and_inference/web/README.md#L1-L17",
     title: "Ghost-text Autocomplete",
     snippet:
-      "# Chapter 4 Mini-project · Ghost-text Autocomplete\n\n## Problem Statement\n> Modern coding and writing tools suggest the next few words as faint ghost text while you type, without taking over your cursor. To understand how next-token prediction actually works under the hood before building LLM apps in Module 5, your team builds one shared autocomplete UI and swaps the prediction engine from simple lookup rules up to a trained neural model and a pretrained Transformer.\n\n## What We Are Trying to Achieve\n- Compare four prediction engines behind the exact same UI: prefix lookup, n-gram counts, a small trained PyTorch character model, and an optional pretrained `sshleifer/tiny-gpt2` Transformer.\n- Inspect token IDs, input/output tensor shapes, temperature sampling, latency, and real failure cases (such as out-of-domain prompts).\n- Practice serving pretrained model inference behind an optional FastAPI endpoint (`POST /complete`) and a Streamlit UI.",
+      "# Autocomplete lab\n\nKeep the input fixed while changing the prediction method. Start with **I am interested in machine** and **I am repairing the machine**. These are invented classroom examples.\n\nFrom the repository root, activate the [Week 4 environment](../../../README.md#setup).\n\n```bash\npython week4/day2/01_transformers_and_inference/web/train_transformer.py\npython -m streamlit run week4/day2/01_transformers_and_inference/web/app.py\n```\n\nOpen [the autocomplete app](http://127.0.0.1:8501) and choose **Tiny Transformer**. If the saved model already exists, skip training. Streamlit prints the address to use if port 8501 is busy.\n\n1. **Tokens** shows one box per word with its ID. Try repeating a word.\n2. **Embedding** shows the start of a learned row. Select machine and switch sentences.\n3. **Next word** shows the top three choices. Click **Accept suggestion** to add one word and predict again.",
   },
   {
-    path: "week4/day2/01_transformers_and_inference/web/README.md#L11-L19",
+    path: "week4/day2/01_transformers_and_inference/web/README.md#L18-L28",
     title: "Ghost-text Autocomplete",
     snippet:
-      "For the guided student exercise, see [lab4_attention_and_inference.md](../lab4_attention_and_inference.md).\n\n## Prediction stages\n\n1. **Prefix lookup:** find a known teaching sentence that begins with the typed text. This is a lookup baseline, not a trained language model.\n2. **N-gram counts:** count which character most often follows the last character in the teaching corpus. This simple baseline uses very little context.\n3. **Tiny GRU:** train a neural model that embeds character IDs and uses a recurrent layer to score the next character from a fixed context window.\n4. **Pretrained tiny GPT-2:** optional inference-only demonstration using a pretrained causal language model.",
+      "Uvicorn starts the separate optional API. Its [interactive docs](http://127.0.0.1:8000/docs) and [health check](http://127.0.0.1:8000/health) work when that server is running. Visiting its root returns 404 because the API has no home page.\n\n## Which engine should I choose?\n\n| Engine | What it uses | What to inspect |\n|---|---|---|\n| Prefix lookup | First matching training sentence | Try “I love machine”. No match means no suggestion. |\n| Last word counts | The word immediately before the cursor | Both example prompts give the same counts. |\n| Tiny Transformer | Up to 16 known words and their positions | Try each sentence. Click Accept suggestion to add a word. Inspect attention only as a bonus. |\n| Last character counts | Just the final character, including a space | Why does a trailing space change the answer? |\n| Character GRU | A recurrent model that reads up to 24 characters in order | Optional. First run `python week4/day2/01_transformers_and_inference/web/train.py`. |",
   },
   {
-    path: "week4/day2/01_transformers_and_inference/web/README.md#L20-L32",
+    path: "week4/day2/01_transformers_and_inference/web/README.md#L29-L36",
     title: "Ghost-text Autocomplete",
     snippet:
-      "## Run the local character model\n\nFrom the repository root:\n\n```bash\npython week4/day2/01_transformers_and_inference/web/train.py\nstreamlit run week4/day2/01_transformers_and_inference/web/app.py\n```\n\nTraining uses the first eight synthetic sentences and reserves the remaining sentences for validation. It records training and validation loss, stops when validation loss stops improving, and saves the best checkpoint plus a learning curve under the ignored `artifacts/` folder.\n\nIn the app, select an engine, type a prefix and inspect the muted continuation. The suggestion is not inserted automatically, so the user must explicitly accept it.",
+      "| Pretrained Pythia-14M | A separate Transformer with its own tokenizer | Optional. Inspect the shapes and generation time. |\n\nThe **Bonus · Q, K and V by hand** tab works without a checkpoint. It uses invented numbers from [bonus/02_attention.py](../bonus/02_attention.py). The two attention displays under Tiny Transformer use the actual trained model. The offline [keyboard demo](ghost_text.html) implements just prefix lookup. Press Tab to accept and Esc to dismiss.\n\n## What training does\n\n[examples.py](examples.py) separates 16 training sentences, three validation sentences and two reserved test sentences before creating examples. The counting rules and vocabularies use training text only. The local word model trains on CPU with seed 42, two heads, 16 numbers per word and one block. It saves the lowest validation loss checkpoint to `artifacts/word_transformer.pt`. The optional GRU has separate weights and a learning curve. The scripts leave test rows unused. No benchmark claim is intended.",
   },
   {
-    path: "week4/day2/01_transformers_and_inference/web/README.md#L33-L41",
+    path: "week4/day2/01_transformers_and_inference/web/README.md#L37-L48",
     title: "Ghost-text Autocomplete",
     snippet:
-      "## Standalone keyboard interaction\n\nOpen `ghost_text.html` directly in a browser to try the prefix-lookup baseline without Python:\n\n- Type a phrase from the small teaching corpus.\n- Press **Tab** to accept the grey continuation.\n- Press **Esc** to dismiss it.\n- Use **Clear** to start again.",
+      "The tiny word model lowercases text and splits on spaces. Unknown words, punctuation it has never seen and inputs over 16 words are reported. It can memorize examples or produce poor suggestions. Compare word and character models qualitatively because their prediction units differ. Use invented text and keep private records out of the app.\n\n## Optional pretrained inference and API\n\nOpen another terminal at the repository root. Activate the environment there too. The first call needs internet to download Pythia-14M. After it is cached you can run locally.\n\n```bash\npython -m pip install -r week4/requirements-transformers.txt\npython week4/day2/01_transformers_and_inference/bonus/05_pretrained_inference.py\npython -m uvicorn api:app --app-dir week4/day2/01_transformers_and_inference/web --port 8000\n```",
   },
   {
-    path: "week4/day2/01_transformers_and_inference/web/README.md#L42-L63",
+    path: "week4/day2/01_transformers_and_inference/web/README.md#L49-L49",
     title: "Ghost-text Autocomplete",
     snippet:
-      "## Optional pretrained inference and API\n\nInstall the optional packages:\n\n```bash\npython -m pip install -r week4/requirements-transformers.txt\n```\n\nRun the inference example:\n\n```bash\npython week4/day2/01_transformers_and_inference/web/pretrained_inference.py\n```\n\nStart the optional FastAPI service:\n\n```bash\nuvicorn api:app --app-dir week4/day2/01_transformers_and_inference/web --reload\n```\n\nThe first pretrained run downloads `sshleifer/tiny-gpt2`. The API exposes `GET /health` and `POST /complete`, returning a continuation, input/output tensor shapes, and latency. CPU is supported, and a GPU is optional.",
-  },
-  {
-    path: "week4/day2/01_transformers_and_inference/web/README.md#L64-L66",
-    title: "Ghost-text Autocomplete",
-    snippet:
-      "## Data and limitations\n\nThe GRU uses a short synthetic classroom corpus. It is intentionally too small to behave like a useful production language model. The pretrained model is a demonstration, not a production coding assistant. Outputs can be awkward, repetitive, factually wrong or inappropriate. Do not train on private student data. Prompt engineering and RAG are outside this class.",
+      'Visit [the local API documentation](http://127.0.0.1:8000/docs). Choose `POST /complete`, then **Try it out**. Supply `{"prompt":"I am interested in machine","max_new_tokens":4}`. Inspect the continuation, elapsed time and full output shape including the original input. The API serves Pythia. The tiny word model runs in Streamlit.',
   },
 ];

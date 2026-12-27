@@ -7,6 +7,12 @@ export interface RepoEntry {
 
 export const REPO_INDEX: RepoEntry[] = [
   {
+    path: "playground/dl/README.md",
+    title: "Module 4 Interactive Deep Learning Playground",
+    snippet:
+      "Offline-first interactive playground for Week 4 (Deep Learning in Practice). Open index.html directly in any browser ( file:// ) or serve it locally with python3 -m http.server from this folder. Interactive labs included",
+  },
+  {
     path: "playground/ml/README.md",
     title: "Week 3 · ML Playground",
     snippet:
@@ -927,85 +933,180 @@ export const REPO_INDEX: RepoEntry[] = [
       "Contains cifar10_classroom_subset.zip (balanced 1,200 train/val images + 300 held-out test images across all 10 CIFAR-10 classes, compressed ~3.5 MB ). - 05_mini_cifar10_transfer.py automatically unzips this archive with",
   },
   {
+    path: "week4/day2/00_student_marks/01_neuron.py",
+    title: "Problem statement",
+    snippet:
+      "APIs: ReLU | Symbols: line_separator, demo_1, demo_2, demo_3 | A fourth student studied for four hours. Can we predict their exam mark out of 100 from th",
+  },
+  {
+    path: "week4/day2/00_student_marks/02_learning.py",
+    title: "Problem statement",
+    snippet:
+      "APIs: zero_grad, backward, optimizer.step, SGD | Symbols: demo_0, show_marks, demo_1, squared_loss_slope | In demo_6 we supplied every guess. Can Python choose the next weight itself? Start again a",
+  },
+  {
+    path: "week4/day2/00_student_marks/03_cnn.py",
+    title: "Problem statement",
+    snippet:
+      "APIs: ReLU | Symbols: compare_pixels, demo_1, scan_patch, demo_2 | Imagine a bright window beside a dark wall. Where does the wall end? Find the change from",
+  },
+  {
+    path: "week4/day2/00_student_marks/03_hidden_layer.py",
+    title: "Optional bonus after 03_cnn.py",
+    snippet:
+      "APIs: ReLU, softmax | Symbols: compare_linear_neurons, relu, relu_neuron, demo_0 | Problem statement We still predict marks from hours. This time we have six new invented re",
+  },
+  {
+    path: "week4/day2/00_student_marks/04_mini_exam_predictor.py",
+    title:
+      "Optional bonus mini-project · Can our neuron learn the exam pattern?",
+    snippet:
+      "APIs: zero_grad, backward, optimizer.step, nn.Linear, ReLU | Symbols: make_table, hidden_layer, predict | A student studied for seven hours. Predict their mark out of 100. In 03_hidden_layer.py we",
+  },
+  {
+    path: "week4/day2/00_student_marks/README.md",
+    title: "From a straight line to a neural network",
+    snippet:
+      "Use invented exam marks out of 100 to see what a neuron calculates. These tiny examples explain the mechanics. They cannot establish how studying affects real students or predict performance on new data reliably. From th",
+  },
+  {
+    path: "week4/day2/00_student_marks/neuron_helpers.py",
+    title:
+      "Shared calculations for lessons 01, 02 and the hidden-layer bonus. Open this file alongsid",
+    snippet:
+      "APIs: backward, ReLU | Symbols: weighted_score, identity, linear_neuron, prediction_error | Try one student first. Lesson 02 uses the same arithmetic on a tensor, so each student get",
+  },
+  {
     path: "week4/day2/01_transformers_and_inference/01_tokenization.py",
-    title: "Week 4, Chapter 4, Lesson 1: Tokenization and Sequence Length",
+    title: "Class 4, Lesson 1: Tokenization (Plain Python -> Pretrained Model)",
     snippet:
-      "Symbols: demo_1_character_tokens, demo_2_decode_tokens, demo_3_sequence_length, main | WHAT IS TOKENIZATION? - Neural networks only understand numbers, not raw text strings. - A",
+      "Symbols: demo_1_simple_word_ids, demo_2_pretrained_tokenizer, main | Install once if needed:",
   },
   {
-    path: "week4/day2/01_transformers_and_inference/02_next_token_prediction.py",
-    title: "Week 4, Chapter 4, Lesson 2: Predict the Next Token",
-    snippet:
-      "Symbols: build_next_character_counts, demo_1_count_following_characters, demo_2_predict_from_context, demo_3_limitations | WHAT IS NEXT-TOKEN PREDICTION? - Every modern LLM (like GPT or Gemini) is trained on one c",
+    path: "week4/day2/01_transformers_and_inference/02_embeddings.py",
+    title: "Class 4, Lesson 2: Embeddings from a Pretrained Model",
+    snippet: "APIs: Dropout, attention | Install once if needed:",
   },
   {
-    path: "week4/day2/01_transformers_and_inference/03_embeddings.py",
-    title: "Week 4, Chapter 4, Lesson 3: Embeddings",
+    path: "week4/day2/01_transformers_and_inference/03_next_token_prediction.py",
+    title: "Class 4, Lesson 3: Next-Token Prediction with a Pretrained Model",
     snippet:
-      'Symbols: demo_1_lookup_vectors, demo_2_same_id_same_vector, demo_3_sequence_of_embeddings, main | WHAT IS AN EMBEDDING? - Token IDs like 1, 4, and 9 are arbitrary labels: ID 9 is not "bigg',
-  },
-  {
-    path: "week4/day2/01_transformers_and_inference/04_attention.py",
-    title:
-      "Week 4, Chapter 4, Lesson 4: Queries, Keys, Values and Multi-Head Attention",
-    snippet:
-      'APIs: attention, softmax | Symbols: demo_1_scaled_dot_product_attention, demo_2_multi_head_attention, main | WHAT IS SELF-ATTENTION (Q, K, V)? - Words change meaning depending on surrounding words ("',
-  },
-  {
-    path: "week4/day2/01_transformers_and_inference/05_tiny_transformer.py",
-    title:
-      "Week 4, Chapter 4, Lesson 5: Position and Causal Transformer Blocks",
-    snippet:
-      "APIs: attention | Symbols: demo_1_positional_information, demo_2_causal_attention_mask, demo_3_transformer_encoder_shape, main | WHAT IS A TRANSFORMER? - A Transformer stacks repeated blocks of Multi-Head Self-Attention",
-  },
-  {
-    path: "week4/day2/01_transformers_and_inference/06_pretrained_inference.py",
-    title: "Week 4, Chapter 4, Lesson 6: Pretrained Transformer Inference",
-    snippet:
-      "APIs: torch.no_grad | Symbols: demo_1_pretrained_model, main | Install the optional packages: pip install -r week4/requirements-transformers.txt WHAT IS",
+      "APIs: Dropout, softmax | Symbols: show_top_next_tokens | Install once if needed: PLAIN-ENGLISH GLOSSARY (read before stepping through the code) 1.",
   },
   {
     path: "week4/day2/01_transformers_and_inference/README.md",
-    title: "Chapter 4 · Attention, Transformers & Model Inference",
+    title: "Class 4 · Transformers & Pretrained Model Inference",
     snippet:
-      "Learning outcome: explain tokenization, embeddings, positional information, Q/K/V, self-attention and Transformer blocks at a high level; inspect a pretrained model's input/output and failure cases. Key ideas - Tokenizat",
+      "Try finishing I am interested in machine and I am repairing the machine . How does a Transformer turn your sentence into a next-token prediction? Setup (once) Stay in the repository root with week4/.venv active ( source ",
+  },
+  {
+    path: "week4/day2/01_transformers_and_inference/bonus/01_embedding_math.py",
+    title: "Optional bonus",
+    snippet:
+      'Symbols: demo_1, demo_2, demo_3, demo_4 | Problem statement In "I am interested in machine", machine has ID 0. Does that mean the wo',
+  },
+  {
+    path: "week4/day2/01_transformers_and_inference/bonus/02_attention.py",
+    title: "Optional bonus",
+    snippet:
+      'APIs: attention, softmax | Symbols: demo_1, make_query, make_key, make_value | Problem statement "I am interested in machine" and "I am repairing the machine" both end w',
+  },
+  {
+    path: "week4/day2/01_transformers_and_inference/bonus/03_scores.py",
+    title: "Optional bonus",
+    snippet:
+      "APIs: attention, softmax | Symbols: demo_1, demo_2, optional_counting_rule | Problem statement After attention has mixed information from the earlier words, how does o",
+  },
+  {
+    path: "week4/day2/01_transformers_and_inference/bonus/04_tiny_transformer.py",
+    title: "Problem statement",
+    snippet:
+      'APIs: torch.no_grad, attention, softmax | Symbols: demo_1, demo_2 | Do earlier words change what the model suggests after "machine"? Compare the words each at',
+  },
+  {
+    path: "week4/day2/01_transformers_and_inference/bonus/05_pretrained_inference.py",
+    title: "Problem statement",
+    snippet:
+      'APIs: softmax | Symbols: demo_1 | Does a model trained by someone else give " learning" the same chance after "I am interest',
   },
   {
     path: "week4/day2/01_transformers_and_inference/web/README.md",
-    title: "Chapter 4 Mini-project · Ghost-text Autocomplete",
+    title: "Autocomplete lab",
     snippet:
-      "Problem Statement Modern coding and writing tools suggest the next few words as faint ghost text while you type, without taking over your cursor. To understand how next-token prediction actually works under the hood befo",
+      "Keep the input fixed while changing the prediction method. Start with I am interested in machine and I am repairing the machine . These are invented classroom examples. From the repository root, activate the [Week 4 envi",
   },
   {
     path: "week4/day2/01_transformers_and_inference/web/api.py",
-    title: "Optional FastAPI endpoint for pretrained Transformer inference.",
+    title: "Problem statement",
     snippet:
-      "APIs: FastAPI, Pydantic | Symbols: CompletionRequest, get_model_bundle, health, complete | uvicorn api:app --app-dir week4/day2/01_transformers_and_inference/web --reload Install op",
+      "APIs: FastAPI, Pydantic | Symbols: CompletionRequest, get_model_bundle, health, complete | How can another program request a completion from Pythia? Start the optional FastAPI serve",
   },
   {
     path: "week4/day2/01_transformers_and_inference/web/app.py",
-    title: "Week 4, Chapter 4 Mini-project: Ghost-Text Autocomplete",
+    title: "Problem statement",
     snippet:
-      "APIs: state_dict, torch.no_grad, softmax, Streamlit | Symbols: load_neural_model, cached_neural_model, cached_pretrained_model, prefix_completion | streamlit run week4/day2/01_transformers_and_inference/web/app.py Choose",
+      "APIs: softmax, Streamlit | Symbols: local_model, pretrained_model, edit, refresh | Can an editor tell the difference between studying a machine and repairing one? Try both s",
+  },
+  {
+    path: "week4/day2/01_transformers_and_inference/web/engines.py",
+    title:
+      "Prediction rules for the editor. Training stays in separate scripts.",
+    snippet:
+      "APIs: state_dict, attention, softmax, Streamlit | Symbols: prefix_completion, followers, load_local, word_prediction | This is a helper file. Python loads it when you run the lesson below.",
+  },
+  {
+    path: "week4/day2/01_transformers_and_inference/web/examples.py",
+    title:
+      "Invented classroom sentences. Split complete sentences before making examples.",
+    snippet:
+      "APIs: attention | This is a helper file. Python loads it when you run the lesson below.",
+  },
+  {
+    path: "week4/day2/01_transformers_and_inference/web/inspectors.py",
+    title:
+      "Small displays for the real model and the separate hand calculation.",
+    snippet:
+      "APIs: attention, Streamlit | Symbols: show_tokens, show_embedding, show_prediction, hand_calculation | This is a helper file. Python loads it when you run the lesson below.",
+  },
+  {
+    path: "week4/day2/01_transformers_and_inference/web/lesson_model.py",
+    title:
+      "Shared access to the saved autocomplete model. The lessons call these functions.",
+    snippet:
+      "APIs: attention | Symbols: load_editor, lookup_embedding, suggest_next_word",
   },
   {
     path: "week4/day2/01_transformers_and_inference/web/model.py",
     title:
       "Shared model definition and tiny teaching corpus for the autocomplete project.",
     snippet:
-      "APIs: nn.Module, nn.Linear, state_dict, attention | Symbols: TinyCharModel, make_context_pairs",
+      "APIs: nn.Module, nn.Linear, state_dict | Symbols: TinyCharModel, make_context_pairs | This is a helper file. Python loads it when you run the lesson below.",
   },
   {
     path: "week4/day2/01_transformers_and_inference/web/pretrained_inference.py",
-    title: "Optional pretrained Transformer inference demo.",
+    title:
+      "Load Pythia-14M and generate text for the pretrained model bonus, Streamlit and FastAPI.",
     snippet:
-      "APIs: torch.no_grad | Symbols: load_pretrained_model, generate_completion, main | Install the optional dependencies first: The first run downloads sshleifer/tiny-gpt2. It i",
+      "APIs: Dropout, attention, softmax, FastAPI | Symbols: load_pretrained_model, generate_completion, inspect_prompt | See bonus/05_pretrained_inference.py for installation and download instructions. This is a",
   },
   {
     path: "week4/day2/01_transformers_and_inference/web/train.py",
-    title: "Week 4, Chapter 4 Mini-project: Train a Tiny Next-Character Model",
+    title: "Problem statement",
     snippet:
-      "APIs: zero_grad, backward, optimizer.step, DataLoader, AdamW | Symbols: evaluate, main | PROBLEM STATEMENT: Before building LLM apps in Module 5, we want to see how next-token pre",
+      "APIs: zero_grad, backward, optimizer.step, DataLoader, AdamW | Symbols: evaluate, main | Can an editor suggest the next character instead of a whole word? Train the optional chara",
+  },
+  {
+    path: "week4/day2/01_transformers_and_inference/web/train_transformer.py",
+    title: "Problem statement",
+    snippet:
+      "APIs: zero_grad, backward, optimizer.step, AdamW, CrossEntropyLoss | Symbols: make_batch, show_machine_row, train | Can a small model learn to suggest the next word using the earlier words? Train on our inv",
+  },
+  {
+    path: "week4/day2/01_transformers_and_inference/web/transformer.py",
+    title:
+      "One small Transformer block. Every row predicts the word to its right.",
+    snippet:
+      "APIs: nn.Module, nn.Linear, ReLU, attention, softmax | Symbols: encode, future_mask, TinyTransformer | This is a helper file. Python loads it when you run the lesson below.",
   },
   {
     path: "week4/day2/02_prediction_studio_starter/README.md",

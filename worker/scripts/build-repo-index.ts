@@ -20,12 +20,14 @@ const SKIP_DIRS = new Set([
   ".git",
   ".pytest_cache",
   "instructor-solutions",
+  "models",
 ]);
 const INCLUDE_ROOTS = [
   "week1",
   "week2",
   "week3",
   "week4",
+  "playground/dl",
   "playground/ml",
   "playground/vectors",
 ];
