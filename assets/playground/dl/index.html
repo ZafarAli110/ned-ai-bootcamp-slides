@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Deep Learning Playground · Module 4</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap header-bar">
+        <div class="brand">
+          <span class="logo" aria-hidden="true">DL</span>
+          <span>Deep Learning Playground · Module 4</span>
+        </div>
+        <nav aria-label="Module 4 interactive labs">
+          <a href="#neuron" data-tab="neuron">1. Neuron & Activations</a>
+          <a href="#backprop" data-tab="backprop">2. Backprop & Optimizers</a>
+          <a href="#cnn" data-tab="cnn">3. CNN Filter & Pooling</a>
+          <a href="#attention" data-tab="attention">4. Attention & Sampling</a>
+        </nav>
+        <button id="theme-toggle" type="button" aria-label="Switch light or dark theme">
+          ◐ Theme
+        </button>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <div class="hero">
+        <h1 id="lab-title">Neuron & Activations</h1>
+        <p id="lab-subtitle">
+          Adjust inputs, weights, bias, and activation functions to see how one neuron transforms numbers.
+        </p>
+      </div>
+      <div id="app" aria-live="polite"></div>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>

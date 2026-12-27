@@ -11,8 +11,7 @@ for (const kind of ["ml", "dl"]) {
     "app.js",
     "index.html",
     "style.css",
-    "examples.js",
-    ...(kind === "ml" ? ["day1.js", "day2.js", "delivery.html"] : []),
+    ...(kind === "ml" ? ["examples.js", "day1.js", "day2.js", "delivery.html"] : []),
   ]) {
     const source = resolve(base, kind, file);
     const dest = resolve(target, file);
