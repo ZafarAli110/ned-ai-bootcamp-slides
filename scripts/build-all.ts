@@ -77,6 +77,22 @@ export const DECKS: DeckEntry[] = [
     summary: "Class 4: student marks and gradient descent, tokenization, embeddings, positional information, attention, pretrained inference, latency and serving. Class 5: TA-led reproducible neural-network or transfer-learning project with a Streamlit prediction UI.",
     slidesCount: 104,
   },
+  {
+    slug: "module-05-day-1",
+    module: "Module 5",
+    day: "Day 1 · Saturday",
+    title: "Generative AI & LLM Engineering",
+    summary: "Follow a delivery complaint through Qwen, compare prompts, and check structured replies with Python and Pydantic.",
+    slidesCount: 85,
+  },
+  {
+    slug: "module-05-day-2",
+    module: "Module 5",
+    day: "Day 2 · Sunday",
+    title: "Build and test SupportIQ",
+    summary: "Compare meanings, trace a LangChain workflow and build a tested ticket assistant with FastAPI and Streamlit.",
+    slidesCount: 81,
+  },
 ];
 
 const root = resolve(import.meta.dir, "..");

@@ -62,3 +62,11 @@ git commit -m "feat: add Module 1 bootcamp slides and Pages workflow"
 gh repo create ZafarAli110/ned-ai-bootcamp-slides --public --source=. --push
 ```
 Then in GitHub repo **Settings -> Pages**, set **Source** to **GitHub Actions**.
+
+## Module 5 · Saturday
+
+Open `dist/module-05-day-1/index.html` after `bun run build:all`. The [instructor guide](decks/module-05/README.md) covers local Qwen setup, six labs, replay options and the independent ticket check.
+
+## Module 5 · Sunday
+
+Open `dist/module-05-day-2/index.html` after `bun run build:all`. The [Sunday guide](decks/module-05/SUNDAY.md) covers the six embedded Python downloads, local Qwen, the recorded API exercise and the SupportIQ project.

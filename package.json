@@ -12,7 +12,7 @@
     "build": "bun src/build.ts",
     "build:all": "bun scripts/build-all.ts",
     "check": "bun src/build.ts && bun src/check.ts",
-    "check:all": "bun scripts/build-all.ts && bun src/check.ts dist/module-01-day-1/index.html && bun src/check.ts dist/module-01-day-2/index.html && bun src/check.ts dist/module-02-day-1/index.html && bun src/check.ts dist/module-02-day-2/index.html && bun src/check.ts dist/module-03-day-1/index.html && bun src/check.ts dist/module-03-day-2/index.html && bun src/check.ts dist/module-04-day-1/index.html && bun src/check.ts dist/module-04-day-2/index.html && bun scripts/check-saturday.ts",
+    "check:all": "bun scripts/build-all.ts && bun src/check.ts dist/module-01-day-1/index.html && bun src/check.ts dist/module-01-day-2/index.html && bun src/check.ts dist/module-02-day-1/index.html && bun src/check.ts dist/module-02-day-2/index.html && bun src/check.ts dist/module-03-day-1/index.html && bun src/check.ts dist/module-03-day-2/index.html && bun src/check.ts dist/module-04-day-1/index.html && bun src/check.ts dist/module-04-day-2/index.html && bun src/check.ts dist/module-05-day-1/index.html && bun src/check.ts dist/module-05-day-2/index.html && bun scripts/check-saturday.ts && bun scripts/check-module5.ts && bun scripts/check-module5-sunday.ts",
     "show": "bun src/build.ts && bun src/open.ts",
     "dev": "bun src/dev.ts",
     "dev:template": "bun src/dev.ts --template",
