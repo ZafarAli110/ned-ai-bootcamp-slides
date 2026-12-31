@@ -33,7 +33,7 @@ try {
   await visible("bootcamp-outline");
   for(const theme of ["light","dark"]){
     await page.evaluate(name=>document.documentElement.dataset.theme=name,theme);
-    for(const [key,values] of Object.entries({draw:[[60,"late"],[61,"cold"],[85,"cold"],[86,"today"]],heat:[[1,"80.9%"],[2,"60.0%"],[4,"Temperature 2"]],budget:[[0,"90 free"],[40,"50 fit"],[90,"50 short"]]})){
+    for(const [key,values] of Object.entries({draw:[[60,"7"],[61,"3"],[85,"3"],[86,"4"]],heat:[[1,"80.9%"],[2,"60.0%"],[4,"Temperature 2"]],budget:[[0,"90 free"],[40,"50 fit"],[90,"50 short"]]})){
       const root=page.locator('[data-experiment="'+key+'"]');
       const slider=root.locator("input");
       const start=await slider.inputValue();
@@ -46,9 +46,9 @@ try {
     }
     const history=page.locator("[data-history] button");
     await history.click();
-    assert((await page.locator("[data-sent]").innerText()).includes("4821"));
+    assert((await page.locator("[data-sent]").innerText()).includes("Zafar"));
     await history.click();
-    assert(!(await page.locator("[data-sent]").innerText()).includes("4821"));
+    assert(!(await page.locator("[data-sent]").innerText()).includes("Zafar"));
     for(const version of [1,0]){
       await page.locator("[data-version]").nth(version).click();
       assert((await page.locator("[data-grade]").innerText()).includes("V"+(version+1)));

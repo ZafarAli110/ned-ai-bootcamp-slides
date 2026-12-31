@@ -69,7 +69,7 @@ for(const root of document.querySelectorAll<HTMLElement>("[data-sunday]")){
 const practice:Record<string,string[]>={
   "similarity.py":["numpy"],
   "lesson.py":["model","recorded","policy","direct","template","fake","pipe","fail"],
-  "live.py":["live","instructions","timing"],
+  "live.py":["select","live","instructions","timing"],
   "api.py":["api","route"],
   "app.py":["form","submit"],
   "test_api.py":["test","spy"]

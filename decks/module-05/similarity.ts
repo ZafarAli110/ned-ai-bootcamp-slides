@@ -1,4 +1,4 @@
-import {chapter,table,ask,panel,py,lab,box,control} from "./sunday.ts";
+import {chapter,table,ask,panel,py,lab,section,explain,box,control} from "./sunday.ts";
 
 chapter("sun-start","Sunday · Class 3","9:00 AM");
 panel("sun-order","Would you send this ticket to the clerk?",
@@ -30,11 +30,22 @@ table("sun-plan","Sunday · Build, break and test SupportIQ","",
  "","Protect 80 minutes of morning work. Point out the project handoff and final solo task.");
 panel("sun-map","Sunday chapter map","Choose a chapter. Press O to return here and N for presenter notes.",
  '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">'+
- [["sun-words","01 · Compare meanings"],["sun-repeat","02 · Build a chain"],["sun-swap","03 · Change models"],["sun-journey","04 · Connect the form"],["sun-break","05 · Handle failures"],["sun-tests","06 · Measure reliability"],["sun-brief","07 · Build SupportIQ"],["sun-demos","08 · Demo and transfer"]].map(([id,title])=>'<button '+control+' data-go="'+id+'">'+title+'</button>').join("")+'</div>',
+ [["sun-ch1-intro","01 · Compare meanings"],["sun-ch2-intro","02 · Build a chain"],["sun-ch3-intro","03 · Change models"],["sun-ch4-intro","04 · Connect the form"],["sun-ch5-intro","05 · Handle failures"],["sun-ch6-intro","06 · Measure reliability"],["sun-ch7-intro","07 · Build SupportIQ"],["sun-ch8-intro","08 · Demo and transfer"]].map(([id,title])=>'<button '+control+' data-go="'+id+'">'+title+'</button>').join("")+'</div>',
  "Saturday gave us a checked record. Today a clerk will ask for one through a form.",
  "Ask what happens when a model returns a perfectly shaped lie. Refer back to the lost zeros.");
 
 chapter("meaning","01 · Compare meanings","9:05 AM");
+section("sun-ch1-intro","Embeddings & Semantic Similarity","Move beyond exact keyword matching to measure whether two messages share meaning, setting up retrieval and RAG in Module 6.",
+  "9:05 AM. Frame Chapter 1 technically before the two-message comparison. Reconnect to Week 2's vector playground.");
+explain("sun-ch1-tech","Why exact matching misses paraphrases",
+  "Keyword search checks shared characters; embeddings represent meaning as numeric vectors so similar ideas point in similar directions.",
+  [
+    {label:"Vector representation",text:"Each message becomes an ordered list of numbers produced by the same embedding model.",example:"Today we use 2D hand-picked scores so you can draw them."},
+    {label:"Cosine similarity",text:"Dividing the dot product by both vector lengths measures direction, ignoring message length.",example:"1 = same direction · 0 = unrelated (right angle)."},
+    {label:"Know when NOT to embed",text:"Use exact matching for IDs like `#0071`; use embeddings for paraphrases like “late” vs “delayed”.",example:"Module 6 builds full document retrieval (RAG) on this."},
+  ],
+  "Similarity scores rank candidates; they never prove factual truth or replace exact ID checks.",
+  "Bridge cleanly into the Food came late vs Delivery was delayed exercise.");
 panel("sun-words","Which complaint belongs with “Food came late”?","Our support desk wants to find earlier reports of a delay.",
  box("Earlier message A","Delivery was delayed.")+box("Earlier message B","Food tasted great."),
  "Pick one by shared words. Now pick one by meaning. Explain the difference to a partner.",
@@ -81,8 +92,8 @@ table("sun-embed","How would software get these numbers?","An embedding is a lis
   ["Rank","Sort from highest score to lowest.","Delayed delivery comes first."]],
   "This ranking is similarity search. Use exact matching for #0071. Use meaning to look for paraphrases.",
   "Explain paraphrase as the same idea in different words. A real embedding model will produce different numbers. No retrieval system is needed today.");
-panel("sun-tools","Open a Python 3.12 practice folder","Use the prepared classroom environment. Keep the morning exercises separate from the afternoon project.",
- '<div style="display:grid;gap:20px"><pre>python -m pip install numpy pydantic langchain-openai\npython -m pip install fastapi uvicorn streamlit pytest httpx</pre><div data-sunday-files style="display:flex;gap:20px;flex-wrap:wrap"></div><div>'+["ned-ai-bootcamp","ned-ai-bootcamp-slides"].map((name,index)=>'<a style="color:var(--cyan2);margin-right:32px" target="_blank" rel="noopener" href="https://github.com/ZafarAli110/'+name+'">'+(index?"Slides repository":"Course code")+' ↗</a>').join("")+'</div></div>',
+panel("sun-tools","Open a Python 3.12 practice folder","Use week5/day2/01_langchain/02_similarity.py or download the six standalone files below.",
+ '<div style="display:grid;gap:20px"><pre># macOS / Linux:   source week5/.venv/bin/activate\n# Windows (PS):    .\\week5\\.venv\\Scripts\\Activate.ps1\npython -m pip install -r week5/requirements.txt</pre><div data-sunday-files style="display:flex;gap:20px;flex-wrap:wrap"></div><div><a style="color:var(--cyan2);margin-right:28px" target="_blank" rel="noopener" href="https://github.com/ZafarAli110/ned-ai-bootcamp">Course code · ned-ai-bootcamp ↗</a><span style="color:var(--muted);font-size:0.9em">Playground: <code>playground/llm/index.html</code></span></div></div>',
  "Save these six examples together. Start with similarity.py. Only live.py needs a model server.",
  "Use the prepared environment to avoid installation delays. Offline, work from the displayed arithmetic and the next two slides.");
 py("sun-numpy","Recreate the two scores in Python","In similarity.py, NumPy’s dot multiplies matching entries and adds. Its norm measures arrow length.",

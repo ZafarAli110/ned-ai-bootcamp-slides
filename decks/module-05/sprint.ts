@@ -1,6 +1,8 @@
-import {chapter,table,ask,flow,panel,lab,py,box,experiment} from "./sunday.ts";
+import {chapter,table,ask,flow,panel,lab,py,section,box,experiment} from "./sunday.ts";
 
 chapter("sun-project","07 · Build SupportIQ","12:50 PM");
+section("sun-ch7-intro","TA Project Sprint: Build SupportIQ","Combine Saturday’s prompt and validation rules with Sunday’s FastAPI service, Streamlit form and pytest suite in 150 minutes.",
+  "12:50 PM. Open the capstone project section clearly before walking through the brief, files and rubric.");
 panel("sun-brief","Project brief · A clerk needs a draft ticket","SupportIQ accepts a fictional delivery complaint. A staff member must be able to check the draft against the customer’s words before acting.",
  box("Your application","Form → API → model service\n→ checked response → form\n\nKeep the provider configurable.")+
  box("Human responsibility","Staff investigate uncertain claims. Only staff decide whether to issue a refund. Your application cannot move money."),
@@ -86,9 +88,11 @@ lab("sun-docs","Checkpoint 7 · Hand over a runnable project","4:20 PM to 4:30 P
  "Record the model choice, expected use, known failures, privacy rules and human review policy.",
  "Check the GitHub repository for secrets, real messages and model files before sharing.",
  "Rehearse one success and one failure. Explain which checks used a live model."],
- "Keep the model card tracked. If everything works early, optionally track cost and time, repeat prompt tests or try another provider or Foundry deployment. No extra framework is required.");
+ "Keep the model card tracked. If everything works early, optionally track cost and time, repeat prompt tests or compare Gemini with Qwen. No extra framework is required.");
 
 chapter("sun-close","08 · Demo and transfer","4:30 PM");
+section("sun-ch8-intro","Team Demos, Transfer & Next Module","Present one working ticket and one safe failure, test your skills on a fresh meeting-note task, and preview RAG in Module 6.",
+  "4:30 PM. Transition cleanly from the 150-minute sprint to demos and the solo transfer challenge.");
 flow("sun-demos","Three teams · Five minutes each","4:30 PM to 4:45 PM · Demonstrate the data moving through your program. Other teams exchange run instructions and test evidence.",
  [["1 minute","Read the input and predict the fields."],["2 minutes","Show one successful submission."],["1 minute","Trigger a safe failure."],["1 minute","Explain a limitation and answer a question."]],
  "Which behavior did the model produce, and which decision did your Python code enforce?",

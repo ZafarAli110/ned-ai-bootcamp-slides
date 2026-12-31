@@ -1,6 +1,39 @@
-import {chapter,table,ask,flow,panel,lab,py,box,experiment} from "./sunday.ts";
+import {chapter,table,ask,flow,panel,lab,py,section,explain,box,experiment} from "./sunday.ts";
 
 chapter("sun-web","04 · Connect the form","11:30 AM");
+section("sun-ch4-intro","Serving LLM Apps: FastAPI & Streamlit","Place a validated HTTP API between the browser form and the model service so credentials stay server-side and every response follows a contract.",
+  "11:30 AM. Frame Chapter 4 technically before tracing the clerk's Submit click.");
+const servingSvg=`<svg viewBox="0 0 1080 250" style="width:100%;max-width:1080px;height:auto" role="img" aria-label="Three-tier SupportIQ serving architecture: Streamlit on port 8501 sends JSON to FastAPI on port 8000, which calls llm_service.py inside the API process and talks to Qwen on port 8080 or Gemini">
+  <defs><marker id="m5s" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L10 5L0 9Z" fill="var(--cyan)"/></marker></defs>
+  <rect x="20" y="54" width="215" height="106" rx="10" fill="var(--panel)" stroke="var(--cyan)" stroke-width="2.5"/>
+  <text x="127" y="92" text-anchor="middle" style="font:700 17px var(--sans);fill:var(--ink)">Streamlit UI</text>
+  <text x="127" y="118" text-anchor="middle" style="font:700 13px var(--mono);fill:var(--cyan2)">port 8501 · browser</text>
+  <text x="127" y="142" text-anchor="middle" style="font:400 13px var(--sans);fill:var(--muted)">No API keys here</text>
+  <line x1="235" y1="107" x2="292" y2="107" stroke="var(--cyan)" stroke-width="2.5" marker-end="url(#m5s)"/>
+  <text x="263" y="95" text-anchor="middle" style="font:600 11.5px var(--mono);fill:var(--muted)">POST</text>
+  <rect x="298" y="34" width="465" height="146" rx="12" fill="none" stroke="var(--coral)" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="530" y="56" text-anchor="middle" style="font:700 12.5px var(--mono);fill:var(--coral)">SERVER BOUNDARY (SECRETS &amp; POLICY LIVE HERE)</text>
+  <rect x="318" y="68" width="195" height="92" rx="9" fill="var(--panel)" stroke="var(--cyan)" stroke-width="2"/>
+  <text x="415" y="102" text-anchor="middle" style="font:700 16px var(--sans);fill:var(--ink)">FastAPI (api.py)</text>
+  <text x="415" y="126" text-anchor="middle" style="font:700 13px var(--mono);fill:var(--cyan2)">port 8000 · /analyze</text>
+  <text x="415" y="146" text-anchor="middle" style="font:400 12.5px var(--sans);fill:var(--muted)">422 · 502 · 503 · 504</text>
+  <line x1="513" y1="114" x2="544" y2="114" stroke="var(--cyan)" stroke-width="2.5" marker-end="url(#m5s)"/>
+  <rect x="550" y="68" width="193" height="92" rx="9" fill="var(--panel)" stroke="var(--cyan)" stroke-width="2"/>
+  <text x="646" y="102" text-anchor="middle" style="font:700 16px var(--sans);fill:var(--ink)">llm_service.py</text>
+  <text x="646" y="126" text-anchor="middle" style="font:400 12.5px var(--sans);fill:var(--muted)">Prompt · Check · Retry</text>
+  <text x="646" y="146" text-anchor="middle" style="font:400 12.5px var(--sans);fill:var(--muted)">8s total budget</text>
+  <line x1="743" y1="114" x2="826" y2="114" stroke="var(--cyan)" stroke-width="2.5" marker-end="url(#m5s)"/>
+  <text x="795" y="102" text-anchor="middle" style="font:600 11.5px var(--mono);fill:var(--muted)">key</text>
+  <rect x="832" y="54" width="226" height="106" rx="10" fill="var(--panel)" stroke="var(--rule)" stroke-width="2.5"/>
+  <text x="945" y="92" text-anchor="middle" style="font:700 17px var(--sans);fill:var(--ink)">Model Provider</text>
+  <text x="945" y="118" text-anchor="middle" style="font:700 13px var(--mono);fill:var(--muted)">Qwen :8080 or Gemini</text>
+  <text x="945" y="142" text-anchor="middle" style="font:400 13px var(--sans);fill:var(--muted)">or offline replay</text>
+  <text x="540" y="220" text-anchor="middle" style="font:600 15px var(--sans);fill:var(--muted)">Three separate processes (8501, 8000, 8080). llm_service.py runs inside the FastAPI process.</text>
+</svg>`;
+panel("sun-ch4-arch","Three-tier serving architecture","Separate UI rendering, HTTP validation and model access so each layer can be tested and swapped independently.",
+  servingSvg,
+  "If the browser calls the API directly, you can replace Streamlit tomorrow without touching prompts or provider keys.",
+  "Point to the dashed server boundary. Trace blank spaces failing at FastAPI (422) before llm_service ever calls a provider.");
 ask("sun-journey","What happens when the clerk clicks Submit?",
  "The model runs on port 8080. A clerk has a browser and a complaint. We want one checked ticket, even if the clerk clicks with an empty form.",
  "Which program should reject a blank message before a model call?",
@@ -78,6 +111,17 @@ lab("sun-lab9","Lab 9 · Follow a form submission","11:40 AM to 12:00 PM · Use 
  "Ask a pair to identify the form, API and provider ports. Restart the API before the break. Protect noon to 12:15 PM.");
 
 chapter("sun-errors","05 · Handle failures","12:15 PM");
+section("sun-ch5-intro","Resilience: Timeouts, Retries & Safe Errors","Real LLM APIs stall, rate-limit and return broken JSON. Design explicit failure paths, shared deadlines and privacy-safe logs.",
+  "12:15 PM. Welcome back from break. Frame production error handling before the retry question.");
+explain("sun-ch5-tech","Why LLM calls fail differently",
+  "LLM calls fail from bad input, broken JSON, rate limits or slow servers. Each needs its own response.",
+  [
+    {label:"Classify before retrying",text:"Never retry blank input (422) or ID mismatches (502). Cap attempts at two.",example:"Retry only temporary outages or one broken shape."},
+    {label:"One shared deadline",text:"Track remaining seconds across waits and retries so requests never hang.",example:"See 01_deadline.py."},
+    {label:"Safe errors & logs",text:"Log request ID, prompt version, model, time and status. Never log keys or raw text.",example:"Clear any previous ticket on error."},
+  ],
+  "Every error path must leave the clerk with a clear next step.",
+  "Move straight into deciding who can fix each type of failure.");
 ask("sun-break","Should we try again after every failure?",
  "A clerk sends spaces. A model stops halfway through JSON. A provider says it is too busy. Each request failed for a different reason.",
  "Which one can the clerk fix? Which one might a second call repair?",
@@ -112,10 +156,21 @@ panel("sun-log","Could a teammate debug this without the complaint?","A log reco
  "Ask whether an order number is needed in this log. Prefer a separate request ID. An access error should reach the operator through a safe category.");
 
 chapter("sun-quality","06 · Measure reliability","12:23 PM");
+section("sun-ch6-intro","Testing & Evaluation for LLM Apps","Combine fast, deterministic API tests with repeatable model evaluations so changes never silently break yesterday’s behavior.",
+  "12:23 PM. Frame testing technically before the regression question.");
+explain("sun-ch6-tech","Two separate kinds of testing",
+  "Automated code tests verify your application rules; model evaluations measure how reliably the LLM behaves across repeated runs.",
+  [
+    {label:"Deterministic API tests (pytest)",text:"Use FastAPI `TestClient` and mocks to test 422, 502, 503, 504 and zero-call guarantees offline.",example:"See week5/day2/03_llm_applications/test_api.py."},
+    {label:"Model evaluation (repeat runs)",text:"Score golden cases on facts, completeness, format and safety across multiple runs to spot flakiness.",example:"See week5/day2/03_llm_applications/02_mini_evaluation.py."},
+    {label:"Release gate rule",text:"One unsafe approval failure blocks release even when the overall pass rate looks high.",example:"7 of 10 passing still fails if case D approves a refund."},
+  ],
+  "Fast mocked tests catch code bugs in milliseconds; repeat evaluations expose model risk before users do.",
+  "Lead into checking whether yesterday's demo broke after a prompt edit.");
 ask("sun-tests","Yesterday’s demo passed. Did today’s change break it?",
  "Ticket C was correct yesterday. Someone edits the prompt and today the answer says the customer wants a refund.",
  "What evidence would tell us whether the change caused a problem?",
- "Connect to Tiny Harness evals.ts. Repeat the same task and grade it against a check written earlier. Keep tools and shell execution outside the lesson.");
+ "Connect to Saturday's prompt comparison. Repeat the exact same cases and grade against rules written in advance.");
 table("sun-golden","Write the expected result before the run","A golden case is an input with expected behavior recorded in advance. A regression is behavior that used to pass and now fails.",
  ["Input","Expected behavior","What a failed test tells us"],[
  ["C · No refund wanted","0071, false, no review","A field or rule changed."],

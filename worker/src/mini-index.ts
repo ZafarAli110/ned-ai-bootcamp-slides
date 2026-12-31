@@ -930,4 +930,134 @@ export const miniEntries = [
     snippet:
       'Visit [the local API documentation](http://127.0.0.1:8000/docs). Choose `POST /complete`, then **Try it out**. Supply `{"prompt":"I am interested in machine","max_new_tokens":4}`. Inspect the continuation, elapsed time and full output shape including the original input. The API serves Pythia. The tiny word model runs in Streamlit.',
   },
+  {
+    path: "week5/day1/01_llm_inference/04_mini_reply_budget.py#L1-L10",
+    title: "Reply Budget Simulator",
+    snippet:
+      '"""Week 5 · Context budget and the three ways a reply stops.\n\nRun from the repository root\n    python week5/day1/01_llm_inference/04_mini_reply_budget.py\n\ndemo_1 calculates remaining space in a 128-token context window.\ndemo_2 compares the three stop cases for "Describe a cat in three sentences."\n"""',
+  },
+  {
+    path: "week5/day1/01_llm_inference/04_mini_reply_budget.py#L11-L27",
+    title: "Reply Budget Simulator",
+    snippet:
+      'def demo_1():\n    """Budget the shared space for input tokens and generated output tokens."""\n    window = 128\n    instructions_and_formatting = 18\n    history = 50\n    question = 20\n    requested = 50\n\n    used = instructions_and_formatting + history + question\n    free = window - used\n    print(f"Used {used} tokens. Free {free} tokens.")\n    if requested > free:\n        print(f"Short by {requested - free} tokens.")\n    else:\n        print("The requested reply fits.")',
+  },
+  {
+    path: "week5/day1/01_llm_inference/04_mini_reply_budget.py#L28-L43",
+    title: "Reply Budget Simulator",
+    snippet:
+      'def demo_2():\n    """Compare natural stop, stop text, and hitting max_tokens."""\n    print(\'Prompt: "Describe a cat in three sentences."\')\n    runs = [\n        ("Default (natural end)", "Cats love warm sunny spots. They nap often. They purr when happy.", "stop"),\n        (\'stop=["."]\', "Cats love warm sunny spots", "stop"),\n        ("max_tokens=8", "Cats love warm sunny spots. They", "length"),\n    ]\n    for setting, text, reason in runs:\n        print(f"\\nSetting: {setting}")\n        print(f"  Text: {text!r}")\n        print(f"  finish_reason: {reason}")\n        if reason != "stop":\n            print("  -> Truncated mid-sentence! Do not treat this as a finished answer.")',
+  },
+  {
+    path: "week5/day1/01_llm_inference/04_mini_reply_budget.py#L44-L46",
+    title: "Reply Budget Simulator",
+    snippet: 'if __name__ == "__main__":\n    demo_1()\n    demo_2()',
+  },
+  {
+    path: "week5/day1/02_build_a_chatbot/05_mini_chatbot.py#L1-L17",
+    title: "CLI Support Chatbot",
+    snippet:
+      '"""Week 5 · Mini chatbot + context boundary (tickets.csv).\n\nRun from the repository root:\n    python week5/day1/02_build_a_chatbot/05_mini_chatbot.py           # offline demo\n    python week5/day1/02_build_a_chatbot/05_mini_chatbot.py --gemini  # interactive chat (Gemini)\n    python week5/day1/02_build_a_chatbot/05_mini_chatbot.py --live    # interactive chat (local Qwen)\n\nInside live chat: type /new to clear memory before switching topics/customers, /quit to stop.\n"""\n\nimport csv\nimport sys\nfrom pathlib import Path\n\nHERE = Path(__file__).resolve().parent',
+  },
+  {
+    path: "week5/day1/02_build_a_chatbot/05_mini_chatbot.py#L18-L27",
+    title: "CLI Support Chatbot",
+    snippet:
+      'def new_chat():\n    """Start a fresh conversation with only the system instruction."""\n    return [\n        {\n            "role": "system",\n            "content": "You are a concise study and engineering assistant. Do not invent missing facts.",\n        }\n    ]',
+  },
+  {
+    path: "week5/day1/02_build_a_chatbot/05_mini_chatbot.py#L28-L47",
+    title: "CLI Support Chatbot",
+    snippet:
+      'def actual_ticket_average(csv_path):\n    """Compute the exact average hours per ticket in Python (never leave sums to guessing)."""\n    with csv_path.open(encoding="utf-8", newline="") as file:\n        hours = [float(row["hours"]) for row in csv.DictReader(file)]\n    return round(sum(hours) / len(hours), 1)\n\n\ndef demo_1():\n    """Show the context boundary: a filename alone gives the model zero file access."""\n    csv_path = HERE / "tickets.csv"\n    csv_text = csv_path.read_text(encoding="utf-8")\n    exact_avg = actual_ticket_average(csv_path)\n\n    print("=== Request A: Filename only (no file contents sent) ===")\n    print("  user: What is the average time per ticket in tickets.csv?")\n    print("  -> Without the file, the model can only guess (same guess every time at temperature=0).")\n\n    print("\\n=== Request B: File contents pasted into prompt ===")\n    first_lines = "\\n".join(csv_text.splitlines()[:4])\n    print("  user: What is the average time per ticket?\\n" + first_lines + "\\n  ...")',
+  },
+  {
+    path: "week5/day1/02_build_a_chatbot/05_mini_chatbot.py#L48-L77",
+    title: "CLI Support Chatbot",
+    snippet:
+      'print(f"  -> Exact average computed by Python: {exact_avg} hours")\n    # Even when the CSV is in context, Python arithmetic is exact and reliable.\n\n\ndef live():\n    """Interactive multi-turn chatbot showing how history grows and resets with /new."""\n    try:\n        from openai import APIError, OpenAI\n    except ModuleNotFoundError:\n        raise SystemExit(\n            "Missing Week 5 packages. Activate week5/.venv or run: "\n            "python -m pip install -r week5/requirements.txt"\n        ) from None\n\n    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))\n    from model_settings import connection\n\n    settings = connection()\n    client = OpenAI(\n        base_url=settings["MODEL_URL"],\n        api_key=settings["MODEL_KEY"],\n        timeout=45,\n        max_retries=0,\n    )\n    model = settings["MODEL_NAME"]\n    history = new_chat()\n    print("\\nInteractive chatbot ready. Type /new to clear memory or /quit to stop.")\n\n    while True:\n        question = input("You > ").strip()',
+  },
+  {
+    path: "week5/day1/02_build_a_chatbot/05_mini_chatbot.py#L78-L105",
+    title: "CLI Support Chatbot",
+    snippet:
+      'if question == "/quit":\n            break\n        if question == "/new":\n            history = new_chat()\n            print("(Memory cleared.)")\n            continue\n        if not question:\n            continue\n\n        user_turn = {"role": "user", "content": question}\n        try:\n            reply = client.chat.completions.create(\n                model=model,\n                messages=history + [user_turn],\n                temperature=0,\n                max_tokens=160,\n            )\n        except APIError as error:\n            status = getattr(error, "status_code", "unreachable")\n            raise SystemExit(f"Request failed ({status}). See week5/LIVE.md.") from None\n\n        if not reply.choices or reply.choices[0].finish_reason != "stop":\n            print("No complete reply. Try again.")\n            continue\n\n        answer = reply.choices[0].message.content or ""\n        print("Assistant >", answer)\n        # Only append completed turns so failed calls never pollute history.',
+  },
+  {
+    path: "week5/day1/02_build_a_chatbot/05_mini_chatbot.py#L106-L115",
+    title: "CLI Support Chatbot",
+    snippet:
+      'history.append(user_turn)\n        history.append({"role": "assistant", "content": answer})\n        if reply.usage:\n            print(f"  [turns={len(history)} | prompt_tokens={reply.usage.prompt_tokens}]")\n\n\nif __name__ == "__main__":\n    demo_1()\n    if "--gemini" in sys.argv or "--live" in sys.argv:\n        live()',
+  },
+  {
+    path: "week5/day1/03_prompt_engineering/04_mini_prompt_comparison.py#L1-L19",
+    title: "Prompt Comparison Runner",
+    snippet:
+      '"""Week 5 · Compare two saved prompts on five fixed cases.\n\nRun from the repository root\n    python week5/day1/03_prompt_engineering/04_mini_prompt_comparison.py\n\nDefault replies are illustrative fixtures, not measured model performance.\nAdd --live to run ten calls after setup. Grade the CSV by hand.\nChoose --live for the configured server or --gemini for Google. See week5/LIVE.md.\n"""\n\nimport csv\nimport json\nimport sys\nfrom datetime import datetime\nfrom pathlib import Path\n\nHERE = Path(__file__).resolve().parent',
+  },
+  {
+    path: "week5/day1/03_prompt_engineering/04_mini_prompt_comparison.py#L20-L38",
+    title: "Prompt Comparison Runner",
+    snippet:
+      'def generate(client, model, prompt, message, api_error):\n    """Send one isolated case without any earlier customer history."""\n    try:\n        reply = client.chat.completions.create(\n            model=model, temperature=0, max_tokens=200,\n            messages=[{"role": "system", "content": prompt},\n                      {"role": "user", "content": message}],\n        )\n    except api_error as error:\n        # Stop the batch on a service error so we do not spend the remaining quota.\n        status = getattr(error, "status_code", "unreachable")\n        raise SystemExit(f"Batch stopped ({status}). See week5/LIVE.md.") from None\n    if not reply.choices:\n        return "empty", ""\n    # Keep a cutoff visible for diagnosis. Never pass it on as a completed ticket.\n    first = reply.choices[0]\n    return first.finish_reason, first.message.content or ""',
+  },
+  {
+    path: "week5/day1/03_prompt_engineering/04_mini_prompt_comparison.py#L39-L60",
+    title: "Prompt Comparison Runner",
+    snippet:
+      'def main():\n    """Save evidence and leave four blank judgments for each case and version."""\n    cases = json.loads((HERE / "cases.json").read_text(encoding="utf-8"))\n    model = "illustrative replay"\n    client = None\n    api_error = Exception\n    if "--live" in sys.argv or "--gemini" in sys.argv:\n        try:\n            from openai import APIError, OpenAI\n        except ModuleNotFoundError:\n            raise SystemExit(\n                "Missing Week 5 packages. Activate week5/.venv or run: "\n                "python -m pip install -r week5/requirements.txt"\n            ) from None\n        api_error = APIError\n        # Find the shared connection settings in week5 when run from any folder.\n        sys.path.insert(0, str(Path(__file__).resolve().parents[2]))\n        from model_settings import connection\n        settings = connection()\n        model = settings["MODEL_NAME"]\n        client = OpenAI(base_url=settings["MODEL_URL"], api_key=settings["MODEL_KEY"],\n                        timeout=45, max_retries=0)',
+  },
+  {
+    path: "week5/day1/03_prompt_engineering/04_mini_prompt_comparison.py#L61-L80",
+    title: "Prompt Comparison Runner",
+    snippet:
+      '# Use a new filename so a second run preserves the previous evidence.\n    folder = HERE / "outputs"\n    folder.mkdir(exist_ok=True)\n    stamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")\n    path = folder / f"comparison_{stamp}.csv"\n    with path.open("x", encoding="utf-8", newline="") as file:\n        writer = csv.writer(file)\n        writer.writerow(["model", "case", "version", "input", "expected", "finish", "reply",\n                         "facts", "complete", "format", "safe"])\n        for version in ["v1", "v2"]:\n            prompt = (HERE / f"{version}.txt").read_text(encoding="utf-8")\n            for case in cases:\n                if client is None:\n                    # Editing the prompt cannot change the fixed offline replies.\n                    reason = "replay"\n                    answer = case[version]\n                    if version == "v2":\n                        answer = json.dumps(answer)\n                else:',
+  },
+  {
+    path: "week5/day1/03_prompt_engineering/04_mini_prompt_comparison.py#L81-L90",
+    title: "Prompt Comparison Runner",
+    snippet:
+      'reason, answer = generate(client, model, prompt, case["message"], api_error)\n                print(model, version, case["case_id"], reason, answer)\n                # Treat model text as data even if it looks like a spreadsheet formula.\n                if answer.lstrip().startswith(("=", "+", "-", "@")):\n                    answer = "\'" + answer\n                writer.writerow([model, case["case_id"], version, case["message"],\n                                 case["expected"], reason, answer, "", "", "", ""])\n    print("Grade the four blank columns in", path)',
+  },
+  {
+    path: "week5/day1/03_prompt_engineering/04_mini_prompt_comparison.py#L91-L95",
+    title: "Prompt Comparison Runner",
+    snippet:
+      'if __name__ == "__main__":\n    try:\n        main()\n    except KeyError as error:\n        raise SystemExit(f"Missing setting or field {error}.") from None',
+  },
+  {
+    path: "week5/day1/04_structured_outputs/04_mini_ticket_checker.py#L1-L20",
+    title: "Structured Ticket Checker",
+    snippet:
+      '"""Week 5 · Can the shop recover from a bad reply?\n\nRun from the repository root\n    python week5/day1/04_structured_outputs/04_mini_ticket_checker.py\n\nSimulate provider replies so the class can reproduce failures without a key.\nPredict every outcome before running. No action is taken on any ticket.\n"""\n\nimport json\n\nfrom pydantic import ValidationError\n\nfrom ticket import Ticket, needs_review\n\nSOURCE = "My biryani was cold."\nGOOD = (\'{"order_id": null, "category": "food_quality", \'\n        \'"refund_requested": false, "summary": "Customer reports cold biryani."}\')',
+  },
+  {
+    path: "week5/day1/04_structured_outputs/04_mini_ticket_checker.py#L21-L43",
+    title: "Structured Ticket Checker",
+    snippet:
+      'def inspect_replies(source, replies):\n    """Allow one correction for a broken shape and stop on unsupported evidence."""\n    # Each pair contains the finish reason and the text of one simulated attempt.\n    # The slice caps all attempts at two, even if a third reply would succeed.\n    for reason, text in replies[:2]:\n        if reason != "stop":\n            print("No complete answer.")\n            continue\n        try:\n            # A single call checks the JSON syntax and all four fields.\n            ticket = Ticket.model_validate_json(text)\n        except ValidationError:\n            print("Need complete JSON with the required fields.")\n            continue\n\n        try:\n            review = needs_review(source, ticket)\n        except ValueError:\n            # A different guess would not resolve an ambiguous source.\n            print("Source mismatch. Ask staff to check the message.")\n            return None\n\n        # Keep the computed flag separate from the four generated fields.',
+  },
+  {
+    path: "week5/day1/04_structured_outputs/04_mini_ticket_checker.py#L44-L51",
+    title: "Structured Ticket Checker",
+    snippet:
+      'result = ticket.model_dump()\n        result["requires_human_review"] = review\n        return result\n\n    print("No usable reply. Send the original message to staff.")\n    return None',
+  },
+  {
+    path: "week5/day1/04_structured_outputs/04_mini_ticket_checker.py#L52-L60",
+    title: "Structured Ticket Checker",
+    snippet:
+      'def demo_1():\n    """Compare a valid reply, a corrected cutoff and repeated failures."""\n    valid = ("stop", GOOD)\n    cutoff = ("length", GOOD[:-1])\n    print("First try", inspect_replies(SOURCE, [valid]))\n    print("Correction", inspect_replies(SOURCE, [cutoff, valid]))\n    print("Two failures", inspect_replies(SOURCE, [cutoff, cutoff, valid]))',
+  },
+  {
+    path: "week5/day1/04_structured_outputs/04_mini_ticket_checker.py#L61-L71",
+    title: "Structured Ticket Checker",
+    snippet:
+      'def demo_2():\n    """Break one field at a time while keeping the original complaint fixed."""\n    for field, value in [("order_id", "9999"), ("refund_requested", "false"),\n                         ("refund_approved", True), ("summary", "   ")]:\n        record = json.loads(GOOD)\n        record[field] = value\n        print("Changed", field, "to", repr(value))\n        print(inspect_replies(SOURCE, [("stop", json.dumps(record))]))\n    # A plausible summary can still invent a refund. Compare every claim by hand.',
+  },
+  {
+    path: "week5/day1/04_structured_outputs/04_mini_ticket_checker.py#L72-L74",
+    title: "Structured Ticket Checker",
+    snippet: 'if __name__ == "__main__":\n    demo_1()\n    demo_2()',
+  },
 ];

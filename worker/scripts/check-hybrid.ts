@@ -105,6 +105,14 @@ const questions: { query: string; pattern: RegExp; deepDive?: boolean }[] = [
     pattern: /^deep-dive\/data-leakage/i,
     deepDive: true,
   },
+  {
+    query: "How does Pydantic validate structured JSON outputs from an LLM?",
+    pattern: /pydantic|structured|ticket|json|schema/i,
+  },
+  {
+    query: "Which files do I edit in the SupportIQ starter project?",
+    pattern: /supportiq|schemas\.py|llm_service/i,
+  },
 ];
 let hits = 0;
 for (const { query, pattern, deepDive } of questions) {

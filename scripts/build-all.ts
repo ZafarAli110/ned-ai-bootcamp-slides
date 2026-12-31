@@ -82,8 +82,8 @@ export const DECKS: DeckEntry[] = [
     module: "Module 5",
     day: "Day 1 · Saturday",
     title: "Generative AI & LLM Engineering",
-    summary: "Follow a delivery complaint through Qwen, compare prompts, and check structured replies with Python and Pydantic.",
-    slidesCount: 85,
+    summary: "Explore tokens, sampling, stateless chat and roles with Gemini or Qwen, compare prompts, and check structured replies with Python and Pydantic.",
+    slidesCount: 100,
   },
   {
     slug: "module-05-day-2",
@@ -91,7 +91,7 @@ export const DECKS: DeckEntry[] = [
     day: "Day 2 · Sunday",
     title: "Build and test SupportIQ",
     summary: "Compare meanings, trace a LangChain workflow and build a tested ticket assistant with FastAPI and Streamlit.",
-    slidesCount: 81,
+    slidesCount: 98,
   },
 ];
 

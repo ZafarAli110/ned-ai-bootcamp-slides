@@ -85,6 +85,22 @@ const steps: Record<Mini, [string, string]> = {
     "Run `train.py` and launch `app.py` to compare Prefix lookup, N-gram counts and Tiny GRU on the same phrase. Which engine handles a prompt it has not seen verbatim?",
     "Check how `temperature`, `top_k` and `top_p` change the next-token probabilities. Does raising temperature add new knowledge to the model or only change sampling variety?",
   ],
+  "Reply Budget Simulator": [
+    "Inspect how `max_tokens` caps output length without shortening the prompt. When a reply hits that cap, what `finish_reason` do you see compared to a normal ending?",
+    'Compare a reply that ends with `"stop"` against one cut off with `"length"`. Which field tells you the model ran out of output budget?',
+  ],
+  "CLI Support Chatbot": [
+    "Trace how the `messages` list grows with each turn. Why does the model forget earlier details if you omit previous messages on the next request?",
+    "Check which index holds the system role message as turns are appended. Does it stay at index `0`?",
+  ],
+  "Prompt Comparison Runner": [
+    "Keep `cases.json` fixed while comparing `v1.txt` against `v2.txt`. Why should you inspect individual case failures instead of looking only at one average score?",
+    "Pick one failing row from the comparison. Which rule in `v2.txt` could clarify that case without breaking the rows that already pass?",
+  ],
+  "Structured Ticket Checker": [
+    'Try passing an extra key or a quoted string boolean like `"true"` to the Pydantic model. Why should strict schema validation reject both before downstream code runs?',
+    "Check where `requires_human_review` is assigned. Why should Python compute that flag deterministically instead of trusting the LLM to set it?",
+  ],
 };
 export function wantsSubmission(q: string) {
   if (

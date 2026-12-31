@@ -1,6 +1,17 @@
-import {chapter,table,ask,flow,panel,lab,py,box,experiment} from "./sunday.ts";
+import {chapter,table,ask,flow,panel,lab,py,section,explain,box,experiment} from "./sunday.ts";
 
 chapter("sun-chain","02 · Build a chain","9:30 AM");
+section("sun-ch2-intro","LangChain Runnables & Pipelines","Compose prompt templates, model wrappers and output parsers into one reusable step sequence you can inspect and test.",
+  "9:30 AM. Frame LangChain technically before the duplicated-code prompt. Reconnect to Saturday's Ticket class.");
+explain("sun-ch2-tech","What a LangChain pipeline actually does",
+  "A chain links reusable steps (runnables) with `|` so each output feeds the next step.",
+  [
+    {label:"Three building blocks",text:"`ChatPromptTemplate` fills slots, `ChatOpenAI` calls the model, and `PydanticOutputParser` checks fields.",example:"chain = prompt | chat_model | parser"},
+    {label:"Same checks as Python",text:"A framework organizes calls; keep source verification in plain Python.",example:"Run check(source, draft) outside the pipe."},
+    {label:"Offline-first testing",text:"Wrap a replay function with `RunnableLambda` to test without a key.",example:"See 05_mini_chain.py."},
+  ],
+  "Use LangChain to swap models cleanly, never to hide your validation rules.",
+  "Contrast ordinary Python functions with LangChain's pipe syntax on the exact same ticket C fixture.");
 ask("sun-repeat","What happens when two screens need the same ticket?",
  "One developer copies yesterday’s script into a form. Another copies it into a reporting tool. Only one copy gets the fix for #0071.",
  "Where could we put the rule so both screens use the same check?",
@@ -152,40 +163,71 @@ lab("sun-lab7","Lab 7 · Repair a chain","10:10 AM to 10:30 AM · Use lesson.py 
  "Collect a two-column trace. Expect a missing slot at preparation, a missing category at parsing and an invented ID at the source check. Break until 10:45 AM.");
 
 chapter("sun-provider","03 · Change models","10:45 AM");
+section("sun-ch3-intro","Model Providers & Vendor-Neutral Config","Swap between local Qwen, Gemini and Microsoft Foundry using environment variables while keeping prompts, schemas and safety checks frozen.",
+  "10:45 AM. Welcome back from break. Frame provider abstraction technically before the hosted-model prompt.");
+explain("sun-ch3-tech","Decoupling business logic from model vendors",
+  "Your ticket schema, prompt rules and Python policy should not care whether a laptop or a cloud datacenter generated the reply.",
+  [
+    {label:"Configuration drives the destination",text:"Switch `MODEL_URL`, `MODEL_NAME` and `MODEL_KEY` to point the exact same client at a new endpoint.",example:"Local Qwen, Gemini and Foundry share the chat format."},
+    {label:"No hidden SDK retries",text:"Set `max_retries=0` and an explicit `timeout` so your app controls every retry and deadline.",example:"See week5/day2/02_model_providers/live.py."},
+    {label:"Record real measurements",text:"Track latency, token counts, cost and capability gaps (such as missing JSON-schema support).",example:"Never compare a replay time against a live call."},
+  ],
+  "A different model can improve speed or quality, but it must never change who approves refunds.",
+  "Connect directly to Lab 8 and the local vs hosted trade-off table.");
 ask("sun-swap","The shop wants to try a hosted model",
  "A clerk still submits a complaint and expects a checked ticket. The team can run Qwen locally or send the message to another provider.",
  "Which lines should change? Which rules must stay exactly the same?",
  "Ask pairs to list settings and business rules separately. A different provider must not change who can approve refunds.");
-flow("sun-process","What has to be running locally?","The model file stores learned numbers. A running server loads them and listens for requests on a numbered port.",
- [["File","Qwen3.5-4B weights on disk."],["Server","llama.cpp loads the weights into memory."],["Client","Python sends a message to port 8080."],["Reply","Check the result before showing it."]],
- "A first request can include startup work. Compare repeated requests after the server is ready.",
- "Use the Tiny Harness server startup as a reference. Show the health check. A refused connection differs from a server still loading. Do not give the model shell access.");
+flow("sun-process","What has to be running locally?","The model file stores learned numbers. llama-server (from llama.cpp) loads them and listens on port 8080.",
+ [["File","Qwen3.5-4B-Q4_K_M.gguf on disk."],["Server","llama-server loads weights into memory."],["Client","Python sends a message to port 8080."],["Reply","Check the result before showing it."]],
+ "A first request can include startup work. See week5/LIVE.md for llama.cpp install and Hugging Face download links.",
+ "Point to llama.cpp loading weights into memory and listening on port 8080. Distinguish a refused connection from a server still starting up.");
 table("sun-config","Keep connection details in configuration","Configuration is a set of values supplied when the app runs. The same code can read different values on different machines.",
- ["Environment variable","Local example","Hosted example"],[
- ["MODEL_URL","http://127.0.0.1:8080/v1","Compatible provider base address"],
- ["MODEL_NAME","qwen-local","Assigned model or deployment name"],
- ["MODEL_KEY","local-only on the keyless server","Private credential if required"]],
+ ["Environment variable","Local example","Gemini via Google AI Studio"],[
+ ["MODEL_URL","http://127.0.0.1:8080/v1","Google’s compatibility address"],
+ ["MODEL_NAME","qwen-local","gemini-3.1-flash-lite"],
+ ["MODEL_KEY","local-only on the keyless server","Read GEMINI_API_KEY privately"]],
  "Keep private credentials on the server. Commit a blank example file and keep the real environment file out of Git.",
  "Review Day 1 terminal setup. Never pass a real key to a local demo URL. Only use an approved endpoint and synthetic data.");
-flow("sun-foundry","Where does a hosted request go?","In Microsoft Foundry a deployment makes a model available under a configured name. An endpoint is the address for requests.",
- [["Catalog","Find a text model."],["Deployment","Read the assigned name."],["Access","Check the address and sign-in method."],["Request","Use the deployment’s example client on case A."]],
+flow("sun-foundry","Microsoft Foundry on paper","In Microsoft Foundry a deployment makes a model available under a configured name. An endpoint is the address for requests.",
+ [["Catalog","Find a text model."],["Deployment","Read the assigned name."],["Access","Check the address and sign-in method."],["Request","Trace case A to the endpoint."]],
  "Check whether the provider supports a schema, temperature and token counts. Missing capabilities belong in the comparison.",
- "Show an authorized deployment when available. Keep credentials hidden. If access is unavailable, walk through the diagram and label the live comparison pending.");
-py("sun-live","Build a real chat client","Start live.py next to lesson.py. Use Saturday’s local settings or a compatible deployment. A timeout limits the wait for a network operation.",
+ "Keep this conceptual. Ask where a Gemini key belongs. Only the Google request should carry it.");
+panel("sun-gemini","Repeat Saturday’s setup for case A","In Google AI Studio choose a free tier project, check its limits and create a private API key. Use fictional data.",
+ box("Bootcamp repository","Save GEMINI_API_KEY in week5/.env.\n\nRun day2/02_model_providers/live.py from week5. Use --gemini for Google or --live for Qwen.")+
+ box("Six downloaded files","Run python live.py --gemini in a terminal. Paste the key at the hidden prompt.\n\nUse python live.py --live for Qwen."),
+ "In the repository, omit both flags for replay. In the download, lesson.py provides the replay.",
+ "Adults with access can reuse Saturday’s key. No need to enable billing. Never share keys. Distinguish the download from the course scripts. The server and interface still use recordings.");
+py("sun-select","Choose a destination before sending","Start the downloaded live.py. Python reads the flag you typed after the file name.",
  `import os
-from langchain_openai import ChatOpenAI
+import sys
+from getpass import getpass
+
+if sys.argv[1:] == ["--gemini"]:
+    url = "https://generativelanguage.googleapis.com/v1beta/openai/"
+    model = "gemini-3.1-flash-lite"
+    key = getpass("Private Gemini key: ")
+elif sys.argv[1:] == ["--live"]:
+    url = os.environ["MODEL_URL"]
+    model = os.environ["MODEL_NAME"]
+    key = os.environ["MODEL_KEY"]
+else:
+    raise SystemExit("Use --gemini or --live. Replay with lesson.py.")`,
+ "No network call.\n\nCheck the destination before sending.",
+ "Use a private terminal that hides your input. Stop if it warns that the key will be visible.",
+ "Read the branch aloud. The hosted key never enters the local branch. For Qwen use Saturday’s terminal settings. Stop projection before entering secrets.");
+py("sun-live","Build a real chat client","Continue live.py next to lesson.py. Use the values from the selected branch. A timeout limits the wait for a network operation.",
+ `from langchain_openai import ChatOpenAI
 from lesson import Ticket, check
 
 # Keep automatic retries off so our app counts every attempt.
 chat = ChatOpenAI(
-    base_url=os.environ["MODEL_URL"],
-    model=os.environ["MODEL_NAME"],
-    api_key=os.environ["MODEL_KEY"],
+    base_url=url, model=model, api_key=key,
     temperature=0, max_retries=0, timeout=20,
 )`,
- "No request yet.\n\nImporting lesson.py also runs its practice prints.",
+ "No request yet.\n\nlesson.py guards demo_1() with __main__.",
  "Different sign-in methods may require a different client. Keep the check function unchanged.",
- "For reusable code move Ticket and check into their own file. This exercise imports the morning practice file, including its trace. A network timeout alone is not an overall deadline.");
+ "Show that importing Ticket and check from lesson.py stays quiet because demo_1() is inside if __name__ == '__main__':. A network timeout alone is not an overall deadline.");
 py("sun-instructions","Keep the same evidence and rules","Continue live.py. Use this fictional complaint and prompt for every provider.",
  `source = ("Order #4821 came 45 minutes late. "
           "My biryani was cold. I want my money back.")
@@ -214,6 +256,14 @@ print(round(seconds, 2), "seconds")`,
  "Expected\n4821 delivery\nTrue\n\nMeasure seconds locally.",
  "Read the summary too. A correct number alone cannot establish whether all facts survived.",
  "Show one warm request and record the first call separately. A new provider may need the text parser path. Never report a replay as live speed.");
+table("sun-diagnose","Did we get a trustworthy ticket?","Use the same complaint A on both providers. These are practice outcomes. Pick the next step for each one.",
+ ["Observation","Where to look","What to do"],[
+ ["HTTP 403","Project access","Check permissions privately."],
+ ["HTTP 429","Project quota","Pause. Use the recorded reply."],
+ ["Complete JSON with 4827","Evidence check","Reject it. A says 4821."],
+ ["Correct ID but no cold food","Summary check","Mark the missing fact."]],
+ "Even if both providers pass, plant one wrong digit in a copy. Verify that Python rejects it.",
+ "Demonstrate the planted error in the bootcamp replay with --fault. Do not attribute it to a model. If schema support fails, inspect the recorded parser path. Grade failed calls separately.");
 table("sun-choice","Which result is better for this shop?","Illustrative comparison for A. Both runs use the same rule and input. Suppose the hosted service charges $2 per million input tokens and $6 per million output tokens.",
  ["Observation","Local Qwen example","Hosted example"],[
  ["Summary","Retains delay and cold food","Drops the cold food"],
@@ -224,7 +274,7 @@ table("sun-choice","Which result is better for this shop?","Illustrative compari
  "Ask what matters if the clerk must see every issue. Prices and observations are fictional. Mention that model and hardware changed together.");
 lab("sun-lab8","Lab 8 · Change only the connection where possible","11:10 AM to 11:25 AM · Keep A, the prompt version and checks fixed. Use only approved synthetic inputs.",
  ["Run the local client. Record the first call separately from a repeat.",
- "Switch to an approved hosted configuration if available. Record model and supported settings.",
+ "Try Gemini on the free tier. Record the model, limits and supported settings.",
  "Compare fields, summary, seconds, token use, cost and where the text traveled.",
  "Mark unavailable measurements. A saved response tests code only."],
  "Use the final five minutes for the choice slide. If a hosted run is unavailable, review the fictional comparison without reporting it as measured.");

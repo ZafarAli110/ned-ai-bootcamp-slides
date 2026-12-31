@@ -14,7 +14,7 @@ const courseEntries = process.argv.includes("--projects")
   ? allEntries.filter((entry) => entry.path.includes("#L"))
   : allEntries;
 const ids = new Set(courseEntries.map(passageId));
-if (ids.size !== courseEntries.length || ids.size > 1000)
+if (ids.size !== courseEntries.length || ids.size > 2000)
   throw new Error("Duplicate passages or indexing budget exceeded");
 mkdirSync(".wrangler", { recursive: true });
 const file = Bun.file(".wrangler/course.ndjson");

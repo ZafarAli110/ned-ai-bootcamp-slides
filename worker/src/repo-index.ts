@@ -19,6 +19,18 @@ export const REPO_INDEX: RepoEntry[] = [
       "Open [index.html](index.html) in a browser. The lessons run offline. Pick a chapter, try a prediction and change one input at a time. Reset restores the current experiment. Chapter Experiments Python examples --- --- ---",
   },
   {
+    path: "playground/nn-explorer/README.md",
+    title: "NN Explorer: Neural Network Playground",
+    snippet:
+      "Calm, dark-first interactive playground for watching how weights, biases, signals, and hidden layers learn from data. Open [index.html](index.html) directly in a browser ( file:// ), or serve locally: Datasets included (",
+  },
+  {
+    path: "playground/transformer-explorer/README.md",
+    title: "Transformer Explorer",
+    snippet:
+      "Open [index.html](index.html) directly in a modern browser. Everything runs locally. To serve the same files from the repository root, run python -m http.server 8000 --directory playground/transformer-explorer and open [",
+  },
+  {
     path: "playground/vectors/README.md",
     title: "Vector Playground",
     snippet:
@@ -1125,5 +1137,287 @@ export const REPO_INDEX: RepoEntry[] = [
     title: "Class 5 · Image inference helper",
     snippet:
       "APIs: nn.Linear, state_dict, softmax | Symbols: validate_image_upload, load_vision_model, predict_image | This file connects the trained Chapter 3 checkpoint to the Streamlit app. Follow the three",
+  },
+  {
+    path: "week5/README.md",
+    title: "Week 5 · Generative AI and LLM engineering",
+    snippet:
+      "A customer writes “Order 4821 came 45 minutes late. My biryani was cold. I want my money back.” What can Python safely put in a support ticket? Start with [Saturday’s lesson map](day1/README.md). Learning objectives - Fo",
+  },
+  {
+    path: "week5/day1/01_llm_inference/01_words_to_tokens.py",
+    title: "Week 5 · How does a tokenizer cut text into pieces?",
+    snippet:
+      'Symbols: demo_1, demo_2 | Before running, guess how many tokens are in "unbelievable", "ChatGPT!" and "100,000". The',
+  },
+  {
+    path: "week5/day1/01_llm_inference/02_next_token.py",
+    title: "Week 5 · Why are LLMs not truly random?",
+    snippet:
+      'Symbols: choose, demo_1, demo_2 | Prompt: "Pick a random number between 1 and 10. Reply with the number only." Ask an LLM fo',
+  },
+  {
+    path: "week5/day1/01_llm_inference/03_temperature_and_filters.py",
+    title: "Week 5 · How temperature, top-k and top-p reshape token choices.",
+    snippet:
+      'Symbols: adjust_temperature, demo_1, demo_2, demo_3 | Same prompt: "Pick a random number between 1 and 10. Reply with the number only." Temperat',
+  },
+  {
+    path: "week5/day1/01_llm_inference/04_mini_reply_budget.py",
+    title: "Week 5 · Context budget and the three ways a reply stops.",
+    snippet:
+      "Symbols: demo_1, demo_2 | demo_1 calculates remaining space in a 128-token context window. demo_2 compares the three",
+  },
+  {
+    path: "week5/day1/01_llm_inference/README.md",
+    title: "1 · Generate text (Tokens, Sampling & Stopping)",
+    snippet:
+      "Language models do not read whole words or roll fair dice. They split text into subword tokens , score every possible next token, and sample one token at a time until a stopping rule fires. 1. [Words to tokens](01_words_",
+  },
+  {
+    path: "week5/day1/02_build_a_chatbot/01_first_request.py",
+    title: "Week 5 · First API request and the power of system instructions.",
+    snippet:
+      "APIs: OpenAI | Symbols: demo_1, demo_2, live | See week5/LIVE.md for API key setup. Always use fictional text on free hosted tiers.",
+  },
+  {
+    path: "week5/day1/02_build_a_chatbot/02_cost_and_latency.py",
+    title: "Week 5 · Which numbers belong in a model choice?",
+    snippet:
+      "Symbols: estimate_dollars, demo_1, demo_2 | Use the counts in the previous lesson, then substitute your own measurements. These dollar",
+  },
+  {
+    path: "week5/day1/02_build_a_chatbot/03_conversation_history.py",
+    title:
+      "Week 5 · Stateless APIs: every call starts from zero unless you resend history.",
+    snippet:
+      'APIs: OpenAI | Symbols: requests, demo_1, practice, live | "Memory" in a chatbot is simply your Python app storing earlier turns in a list and resend',
+  },
+  {
+    path: "week5/day1/02_build_a_chatbot/04_streaming.py",
+    title:
+      "Week 5 · Streaming: receive an answer piece by piece as decoding happens.",
+    snippet:
+      "APIs: OpenAI | Symbols: inspect_parts, demo_1, live | A stream sends chunks while the model writes each token. Always check finish_reason.",
+  },
+  {
+    path: "week5/day1/02_build_a_chatbot/05_mini_chatbot.py",
+    title: "Week 5 · Mini chatbot + context boundary (tickets.csv).",
+    snippet:
+      "APIs: OpenAI | Symbols: new_chat, actual_ticket_average, demo_1, live | Inside live chat: type /new to clear memory before switching topics/customers, /quit to st",
+  },
+  {
+    path: "week5/day1/02_build_a_chatbot/README.md",
+    title: "2 · APIs, system roles and stateless chat",
+    snippet:
+      "An LLM API is a simple function: messages in, text out . It has no memory between calls and cannot see files on your laptop unless your Python program sends them. Use --gemini as the primary live path in class (works in ",
+  },
+  {
+    path: "week5/day1/03_prompt_engineering/01_prompt_parts.py",
+    title: "Week 5 · Can a keyword tell us what the customer wants?",
+    snippet:
+      "Symbols: demo_1, demo_2, demo_3 | Predict the result before reading demo_2. We inspect prompts without making calls.",
+  },
+  {
+    path: "week5/day1/03_prompt_engineering/02_langchain_template.py",
+    title: "Week 5 · Which step actually contacts the model?",
+    snippet:
+      "APIs: ChatOpenAI, ChatPromptTemplate | Symbols: demo_1, live | Use --live to send the two rendered prompts. The default just prepares them. Choose --live",
+  },
+  {
+    path: "week5/day1/03_prompt_engineering/03_untrusted_text.py",
+    title: "Week 5 · What if somebody tries to change the rules?",
+    snippet:
+      "Symbols: demo_1, demo_2 | All customer messages here are fictional. Nothing is sent to a provider.",
+  },
+  {
+    path: "week5/day1/03_prompt_engineering/04_mini_prompt_comparison.py",
+    title: "Week 5 · Compare two saved prompts on five fixed cases.",
+    snippet:
+      "APIs: OpenAI | Symbols: generate, main | Default replies are illustrative fixtures, not measured model performance. Add --live to r",
+  },
+  {
+    path: "week5/day1/03_prompt_engineering/README.md",
+    title: "3 · Which instructions help?",
+    snippet:
+      "Use [the keyword trap](01_prompt_parts.py) first. A prompt tells a model what to do. Zero-shot prompting gives instructions without demonstrations. Few-shot prompting adds examples. Compare [V1](v1.txt) with [V2](v2.txt)",
+  },
+  {
+    path: "week5/day1/04_structured_outputs/01_json.py",
+    title: "Week 5 · How can Python find one field if the words move around?",
+    snippet:
+      'Symbols: demo_1, demo_2 | Ticket B says "My biryani was cold." Predict what order number we can record.',
+  },
+  {
+    path: "week5/day1/04_structured_outputs/03_two_output_paths.py",
+    title: "Week 5 · How does a returned message become a Ticket?",
+    snippet:
+      "APIs: Pydantic, ChatOpenAI, with_structured_output | Symbols: demo_1, live | The parser works offline. With --live the second path requests a schema from an endpoint t",
+  },
+  {
+    path: "week5/day1/04_structured_outputs/04_mini_ticket_checker.py",
+    title: "Week 5 · Can the shop recover from a bad reply?",
+    snippet:
+      "APIs: Pydantic | Symbols: inspect_replies, demo_1, demo_2 | Simulate provider replies so the class can reproduce failures without a key. Predict every",
+  },
+  {
+    path: "week5/day1/04_structured_outputs/README.md",
+    title: "4 · Which answers can Python use?",
+    snippet:
+      "1. [JSON](01_json.py) turns text into a dictionary. Predict what changes if a closing brace is missing. 2. [Ticket rules](ticket.py) define a schema, the allowed fields and types. Run this file directly before importing ",
+  },
+  {
+    path: "week5/day1/04_structured_outputs/ticket.py",
+    title: "Week 5 · Lesson 2. Which fields can we accept?",
+    snippet:
+      "APIs: Pydantic | Symbols: Ticket, needs_review, demo_1, demo_2 | Read this file before importing Ticket in later exercises. One class keeps the same contra",
+  },
+  {
+    path: "week5/day1/README.md",
+    title: "Saturday · From a complaint to a checked ticket",
+    snippet:
+      "[Setup](../README.md) · [Live model option](../LIVE.md) · [Practice notebook](../Module_5_Day1_Lab.ipynb) 9:00 AM · Solve three rows by hand A support clerk needs an order number, one category, whether the customer asked",
+  },
+  {
+    path: "week5/day2/01_langchain/01_evidence.py",
+    title: "Week 5 Sunday · What went wrong with ticket C?",
+    snippet:
+      'APIs: Pydantic | Symbols: Ticket, demo_1, demo_2 | Our customer wrote 0071. Predict whether Python will reject "71".',
+  },
+  {
+    path: "week5/day2/01_langchain/02_similarity.py",
+    title: "Week 5 Sunday · Which earlier message means the same thing?",
+    snippet:
+      'Symbols: demo_1, demo_2, cosine, demo_3 | Read "Food came late". Compare "Delivery was delayed" with "Food tasted great". Which shar',
+  },
+  {
+    path: "week5/day2/01_langchain/04_prompt_and_reply.py",
+    title: "Week 5 Sunday · Which line actually asks for an answer?",
+    snippet:
+      "APIs: ChatPromptTemplate | Symbols: demo_1, replay_chat, demo_2 | Read lesson.py first. This file still needs no provider, key or network.",
+  },
+  {
+    path: "week5/day2/01_langchain/05_mini_chain.py",
+    title: "Week 5 Sunday · Does the chain give us the same ticket?",
+    snippet:
+      "APIs: Pydantic, ChatPromptTemplate | Symbols: replay_chat, demo_1, demo_2 | Predict each output type. Then remove the parser for the first part of Lab 7.",
+  },
+  {
+    path: "week5/day2/01_langchain/README.md",
+    title: "1 · When should two messages count as similar?",
+    snippet:
+      "Run [01_evidence.py](01_evidence.py) first. The digits of an order identifier must match exactly. Now try a different comparison. For “Food came late”, choose between “Delivery was delayed” and “Food tasted great” before",
+  },
+  {
+    path: "week5/day2/01_langchain/lesson.py",
+    title: "Week 5 Sunday · Lesson 3. Do the ordinary Python steps first.",
+    snippet:
+      "APIs: Pydantic | Symbols: Ticket, check, replay, demo_1 | A fixture is a saved example. Using the same reply twice lets us compare our programs with",
+  },
+  {
+    path: "week5/day2/02_model_providers/01_configuration.py",
+    title: "Week 5 · Which program is listening?",
+    snippet:
+      "Symbols: demo_1, demo_2 | The slide example uses three processes. We can inspect addresses without sending a request",
+  },
+  {
+    path: "week5/day2/02_model_providers/03_mini_provider_choice.py",
+    title: "Week 5 · A faster answer lost a fact. Would you switch?",
+    snippet:
+      "Symbols: estimate_dollars, demo_1, demo_2 | All prices, waits and observations below are fictional, as on Sunday's slide.",
+  },
+  {
+    path: "week5/day2/02_model_providers/README.md",
+    title: "2 · Can we switch models without changing shop policy?",
+    snippet:
+      "Run [01_configuration.py](01_configuration.py) before opening [live.py](live.py). A model file stores weights. The server loads those weights and waits for requests. Python sends the messages. The endpoint is the address",
+  },
+  {
+    path: "week5/day2/02_model_providers/live.py",
+    title: "Week 5 · Same complaint, different provider.",
+    snippet:
+      "APIs: Pydantic, ChatOpenAI, with_structured_output | Symbols: Ticket, inspect_draft, demo_1, planted_error | Default is a replay. Add --live to measure two requests after reading LIVE.md. Choose --li",
+  },
+  {
+    path: "week5/day2/03_llm_applications/01_deadline.py",
+    title: "Week 5 · How long can we wait before trying again?",
+    snippet:
+      "Symbols: can_retry, demo_1, demo_2 | All clocks are simulated. No calls are sent. Make a prediction before each run.",
+  },
+  {
+    path: "week5/day2/03_llm_applications/02_mini_evaluation.py",
+    title: "Week 5 · Could an average hide a serious mistake?",
+    snippet:
+      "Symbols: demo_1, demo_2 | These are the slides' illustrative judgments, not results from a live model.",
+  },
+  {
+    path: "week5/day2/03_llm_applications/README.md",
+    title: "3 · From a message to a checked response",
+    snippet:
+      "A clerk clicks a button. What has to run before we show any answer? Program Listens on What crosses the boundary --- --- --- Streamlit 8501 The browser displays a form. The Python app submits a message. FastAPI 8000 POST",
+  },
+  {
+    path: "week5/day2/03_llm_applications/api.py",
+    title: "Week 5 · One checked ticket over HTTP.",
+    snippet:
+      "APIs: FastAPI, Pydantic | Symbols: Complaint, Response, analyze | From this folder run python -m uvicorn api:app Open http://127.0.0.1:8000/docs and try the",
+  },
+  {
+    path: "week5/day2/03_llm_applications/app.py",
+    title:
+      "Week 5 · In another terminal in this folder run python -m streamlit run app.py.",
+    snippet: "APIs: Streamlit | Symbols: main",
+  },
+  {
+    path: "week5/day2/03_llm_applications/lesson.py",
+    title: "Replay C in the web lesson without needing a provider.",
+    snippet:
+      "APIs: Pydantic, ChatPromptTemplate | Symbols: Ticket, check, replay | This short file combines the steps from lesson.py and 05_mini_chain.py in the first sectio",
+  },
+  {
+    path: "week5/day2/04_supportiq_starter/README.md",
+    title: "SupportIQ · A ticket assistant for a delivery clerk",
+    snippet:
+      "Your team has 150 minutes. Turn one fictional complaint into a draft that a clerk can compare with the customer’s words. Staff alone can decide whether to pay a refund. The application must never perform an action or dis",
+  },
+  {
+    path: "week5/day2/04_supportiq_starter/api.py",
+    title: "Run python -m uvicorn api:app in this folder.",
+    snippet: "APIs: FastAPI | Symbols: submit",
+  },
+  {
+    path: "week5/day2/04_supportiq_starter/app.py",
+    title: "In a second terminal run python -m streamlit run app.py.",
+    snippet: "APIs: Streamlit | Symbols: main",
+  },
+  {
+    path: "week5/day2/04_supportiq_starter/llm_service.py",
+    title:
+      "SupportIQ model connection. Only fictional messages belong in this exercise.",
+    snippet: "APIs: OpenAI | Symbols: Unavailable, ask_once, analyze",
+  },
+  {
+    path: "week5/day2/04_supportiq_starter/schemas.py",
+    title:
+      "Start with the form message. Add the ticket and response rules here.",
+    snippet: "APIs: Pydantic | Symbols: Complaint, Ticket, Response",
+  },
+  {
+    path: "week5/day2/04_supportiq_starter/tests/conftest.py",
+    title:
+      "Test setup provided for the class. Run the afternoon app in replay mode.",
+    snippet: "Symbols: client",
+  },
+  {
+    path: "week5/day2/README.md",
+    title: "Sunday · Can we trust this ticket?",
+    snippet:
+      "[Week 5 setup](../README.md) · [Sunday slides](https://zafarali110.github.io/ned-ai-bootcamp-slides/module-05-day-2/) · [Practice notebook](../Module_5_Day2_Lab.ipynb) Start with Saturday’s complaint. “Order 0071 came 45",
+  },
+  {
+    path: "week5/model_settings.py",
+    title:
+      "Choose one destination before building a client. No request happens here.",
+    snippet: "APIs: OpenAI | Symbols: connection",
   },
 ];

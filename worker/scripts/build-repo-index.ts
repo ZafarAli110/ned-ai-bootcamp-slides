@@ -27,8 +27,12 @@ const INCLUDE_ROOTS = [
   "week2",
   "week3",
   "week4",
+  "week5",
   "playground/dl",
+  "playground/llm",
   "playground/ml",
+  "playground/nn-explorer",
+  "playground/transformer-explorer",
   "playground/vectors",
 ];
 const MAX_SNIPPET = 220;
@@ -68,6 +72,10 @@ const API_SIGNATURES: Array<{ label: string; pattern: RegExp }> = [
   { label: "Streamlit", pattern: /\bstreamlit\b|\bst\./ },
   { label: "sqlite3", pattern: /\bsqlite3\b/ },
   { label: "cosine_similarity", pattern: /\bcosine_similarity\b/ },
+  { label: "OpenAI", pattern: /\bOpenAI\b/ },
+  { label: "ChatOpenAI", pattern: /\bChatOpenAI\b/ },
+  { label: "ChatPromptTemplate", pattern: /\bChatPromptTemplate\b/ },
+  { label: "with_structured_output", pattern: /\.with_structured_output\s*\(/ },
 ];
 
 function detectApis(content: string): string[] {

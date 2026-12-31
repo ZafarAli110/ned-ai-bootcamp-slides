@@ -1,6 +1,35 @@
-import {chapter,table,ask,flow,panel,lab,py,box,control} from "./format.ts";
+import {chapter,table,ask,flow,panel,lab,py,section,box,control} from "./format.ts";
 
 chapter("validate","07 · Check the ticket","4:00 PM");
+section("ch7-intro","Structured Outputs & Deterministic Validation","Turn free-form model text into strict Python objects using JSON parsing, Pydantic schemas and independent source-evidence checks.",
+  "4:00 PM. Introduce Chapter 7 technically before showing the prose extraction problem.");
+const funnelSvg=`<svg viewBox="0 0 1040 245" style="width:100%;max-width:1040px;height:auto" role="img" aria-label="Three-layer validation funnel: Layer 1 JSON syntax, Layer 2 Pydantic schema, Layer 3 Source evidence and Python policy">
+  <defs><marker id="m5f" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L10 5L0 9Z" fill="var(--cyan)"/></marker></defs>
+  <rect x="20" y="42" width="210" height="118" rx="10" fill="var(--panel)" stroke="var(--rule)" stroke-width="2"/>
+  <text x="125" y="84" text-anchor="middle" style="font:700 17px var(--sans);fill:var(--ink)">Raw Model Reply</text>
+  <text x="125" y="112" text-anchor="middle" style="font:400 14px var(--sans);fill:var(--muted)">Text string +</text>
+  <text x="125" y="132" text-anchor="middle" style="font:400 14px var(--sans);fill:var(--muted)">finish_reason</text>
+  <line x1="230" y1="101" x2="262" y2="101" stroke="var(--cyan)" stroke-width="2.5" marker-end="url(#m5f)"/>
+  <rect x="268" y="42" width="220" height="118" rx="10" fill="var(--panel)" stroke="var(--cyan)" stroke-width="2.5"/>
+  <text x="378" y="76" text-anchor="middle" style="font:700 13px var(--mono);fill:var(--cyan2)">LAYER 1 · SYNTAX</text>
+  <text x="378" y="106" text-anchor="middle" style="font:700 17px var(--sans);fill:var(--ink)">JSON Parse</text>
+  <text x="378" y="132" text-anchor="middle" style="font:400 13.5px var(--sans);fill:var(--muted)">Stops cutoffs &amp; broken braces</text>
+  <line x1="488" y1="101" x2="520" y2="101" stroke="var(--cyan)" stroke-width="2.5" marker-end="url(#m5f)"/>
+  <rect x="526" y="42" width="230" height="118" rx="10" fill="var(--panel)" stroke="var(--cyan)" stroke-width="2.5"/>
+  <text x="641" y="76" text-anchor="middle" style="font:700 13px var(--mono);fill:var(--cyan2)">LAYER 2 · SHAPE</text>
+  <text x="641" y="106" text-anchor="middle" style="font:700 17px var(--sans);fill:var(--ink)">Pydantic Schema</text>
+  <text x="641" y="132" text-anchor="middle" style="font:400 13.5px var(--sans);fill:var(--muted)">Types, choices &amp; no extra keys</text>
+  <line x1="756" y1="101" x2="788" y2="101" stroke="var(--cyan)" stroke-width="2.5" marker-end="url(#m5f)"/>
+  <rect x="794" y="42" width="226" height="118" rx="10" fill="var(--panel)" stroke="var(--coral)" stroke-width="2.5"/>
+  <text x="907" y="76" text-anchor="middle" style="font:700 13px var(--mono);fill:var(--coral)">LAYER 3 · TRUTH</text>
+  <text x="907" y="106" text-anchor="middle" style="font:700 17px var(--sans);fill:var(--ink)">Evidence &amp; Policy</text>
+  <text x="907" y="132" text-anchor="middle" style="font:400 13.5px var(--sans);fill:var(--muted)">Exact #ID match + review flag</text>
+  <text x="520" y="210" text-anchor="middle" style="font:600 15px var(--sans);fill:var(--muted)">A reply must pass all three layers before a clerk sees it as a checked ticket.</text>
+</svg>`;
+panel("ch7-funnel","Three layers of checks for every model reply","Never trust a single check. Each layer catches a different class of mistake.",
+  funnelSvg,
+  "Schema validation stops bad types; only checking against the original text catches an invented order ID.",
+  "Keep this mental model visible through Lab 6. Ask which layer stops `order_id: \"9999\"` (Layer 3) vs `refund_requested: \"false\"` (Layer 2).");
 ask("prose","How would Python read this answer?",
  "“The customer wants a refund for a late delivery. The order is 4821.”",
  "If the model writes the number first next time, can we still rely on its position?",
@@ -9,7 +38,7 @@ panel("contract","Agree on the four fields","Structured output follows an agreed
  '<pre>{\n  "order_id": "4821",\n  "category": "delivery",\n  "refund_requested": true,\n  "summary": "Cold food, 45 minutes late. Refund requested."\n}</pre>' +box("Read the values","Text uses double quotes.\nJSON true becomes Python True.\nJSON null becomes Python None."),
  "Keep order numbers as text so “0071” survives. A missing number is null. The field must still be present.",
  "Contrast an absent key with a present key whose value is null. The summary can be paraphrased. Ask who adds the review flag.");
-py("parse","Step 1 · Can Python read the text?","Start ticket.py. Parsing means reading text according to a format and producing values Python can use.",
+py("parse","Step 1 · Can Python read the text?","See week5/day1/04_structured_outputs/01_json.py. Parsing turns JSON text into Python values.",
  `import json
 # A complete reply for ticket B, with no order number.
 raw = ('{"order_id": null, "category": "food_quality", '
@@ -30,7 +59,19 @@ table("shape","Step 2 · Which records should we reject?","A schema states the r
  ['"refund_approved": true',"The model lacks that authority.","Reject extra fields."]],
  "JSON can be readable and still violate our shop’s rules.",
  "Ask which row would be particularly dangerous in a Python if statement. Nonempty text is truthy, including the string false.");
-py("schema","Describe a ticket with Pydantic","Continue ticket.py. Pydantic checks values against a Python class. Each line declares one required field.",
+py("schema-basic","Describe the four fields with Pydantic","Start week5/day1/04_structured_outputs/ticket.py. A BaseModel declares the required field names and types.",
+ `from typing import Literal
+from pydantic import BaseModel
+
+class Ticket(BaseModel):
+    order_id: str | None
+    category: Literal["delivery", "food_quality", "other"]
+    refund_requested: bool
+    summary: str`,
+ "Four required fields:\nstr or None · allowed category\nboolean · summary text",
+ "This first version accepts the right shape, but still lets extra fields, blank spaces or quoted booleans slip through.",
+ "Pause here so beginners read BaseModel cleanly before adding the strict rules on the next slide. Explain `|` as 'or' and `Literal` as a fixed choice list.");
+py("schema","Harden the Ticket schema against subtle bugs","Continue ticket.py. Add strict Pydantic rules so spaces, extra fields and quoted booleans fail fast.",
  `from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
@@ -41,9 +82,9 @@ class Ticket(BaseModel):
     category: Literal["delivery", "food_quality", "other"]
     refund_requested: StrictBool
     summary: str = Field(min_length=1)`,
- "Literal lists choices.\nStrictBool requires a real boolean.\nThe pattern accepts one or more digits.",
- "The vertical bar allows either text or None. The order_id field is still required.",
- "Trace the anchors from beginning to end. The plus sign means one or more. Explain whitespace stripping before checking minimum length.");
+ "extra='forbid' blocks refund_approved.\nStrictBool rejects \"false\".\npattern requires digits only.",
+ "Whitespace is stripped before checking min_length. Leading zeros stay safe because order_id is text.",
+ "Trace the regex anchors ^ and $ and explain + means one or more digits. Contrast this hardened class with the basic slide.");
 py("check","Check a complete reply","Continue ticket.py. Validate the dictionary created by json.loads before using its fields.",
  `from pydantic import ValidationError
 try:
@@ -101,7 +142,7 @@ print(parsed.category)`,
  "food_quality",
  "Path B uses chat.with_structured_output(Ticket) where supported. Check its result against the source directly.",
  "Show the two paths separately. Do not parse an already checked object as text. A parser error must reach the same safe failure path.");
-py("live-ticket","Connect a real reply to the checker","Open ticket.py. Add the chat setup from prompts.py. Ask for the four fields using the Ticket class.",
+py("live-ticket","Connect a real reply to the checker","See week5/day1/04_structured_outputs/03_two_output_paths.py. Ask for the four fields using the Ticket class.",
  `# Path B uses a model that supports a JSON schema.
 extract = chat.with_structured_output(Ticket, method="json_schema")
 source = "My biryani was cold."
@@ -126,6 +167,8 @@ lab("lab-six","Lab 6 · Break the ticket checker","4:25 PM to 4:45 PM · Start f
  "Expected order is syntax, schema, schema and evidence. Use ticket.py with the recorded B even if inference is unavailable. Check that no code continues with stale data.");
 
 chapter("transfer","08 · Independent work","4:45 PM");
+section("ch8-intro","Independent Transfer Challenge","Apply today’s extraction, validation and source-check pattern to a brand-new complaint without peeking at the worked examples.",
+  "4:45 PM. Give students 12 minutes of quiet solo work before showing the answer slide.");
 lab("exit","A fresh order · Start from a blank file","4:45 PM to 5:00 PM · “Order #0042 arrived cold. No refund please.”",
  ["Write the expected fields on paper. Underline the evidence for each.",
  "Use the supplied Ticket class. Read a fresh JSON reply and validate it.",

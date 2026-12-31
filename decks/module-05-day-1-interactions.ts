@@ -10,7 +10,7 @@ for (const root of document.querySelectorAll<HTMLElement>("[data-experiment]")) 
         band.style.background = index === winner ? "var(--panel)" : "";
         band.style.borderColor = index === winner ? "var(--cyan2)" : "var(--rule)";
       });
-      output.value = "My order arrived " + ["late","cold","today"][winner];
+      output.value = "Picked digit -> " + ["7","3","4"][winner];
     } else if (root.dataset.experiment === "heat") {
       const scores = [0.6,0.25,0.15].map(p=>p**(2/value));
       const total = scores.reduce((sum,p)=>sum+p,0);
@@ -40,7 +40,7 @@ toggle.onclick = ()=>{
   const include = toggle.getAttribute("aria-pressed")==="false";
   toggle.setAttribute("aria-pressed",String(include));
   toggle.textContent = include ? "Remove prior turns" : "Include prior turns";
-  memory.querySelector("[data-sent]")!.textContent = (include ? "User · My order is #4821.\nAssistant · I see order #4821.\n" : "") + "User · Which order?";
+  memory.querySelector("[data-sent]")!.textContent = (include ? "User · My name is Zafar.\nAssistant · Nice to meet you, Zafar.\n" : "") + "User · What is my name?";
 };
 const ticket = {order_id:"0071", category:"delivery",refund_requested:false,summary:"45 minutes late. No refund wanted."};
 const versions = document.querySelectorAll<HTMLButtonElement>("[data-version]");
