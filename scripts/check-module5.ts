@@ -14,14 +14,15 @@ try {
   await page.addStyleTag({content:"html{scroll-behavior:auto!important}*{transition:none!important}"});
   assert.equal(await page.locator(".slide").count(),slides.length);
   assert(slides.every(slide=>slide.notes));
+  assert(slides.length <= 45, `Expected <= 45 slides, got ${slides.length}`);
   const visible=async(id:string)=>page.waitForFunction(target=>{
     const rect=document.getElementById(target)!.getBoundingClientRect();
     return rect.top<100 && rect.bottom>500;
   },id,{timeout:2500});
   await page.keyboard.press("ArrowRight");
-  await visible("case");
+  await visible("weekend");
   await page.keyboard.press("n");
-  await page.waitForFunction(()=>document.querySelector("#notesPanel")?.textContent?.includes("4821"));
+  await page.waitForFunction(()=>document.querySelector("#notesPanel")?.textContent?.includes("9:00 AM"));
   await page.keyboard.press("n");
   for(const button of await page.locator("#map [data-go]").all()){
     await page.keyboard.press("o");
@@ -33,7 +34,7 @@ try {
   await visible("bootcamp-outline");
   for(const theme of ["light","dark"]){
     await page.evaluate(name=>document.documentElement.dataset.theme=name,theme);
-    for(const [key,values] of Object.entries({draw:[[60,"7"],[61,"3"],[85,"3"],[86,"4"]],heat:[[1,"80.9%"],[2,"60.0%"],[4,"Temperature 2"]],budget:[[0,"90 free"],[40,"50 fit"],[90,"50 short"]]})){
+    for(const [key,values] of Object.entries({heat:[[1,"80.9%"],[2,"60.0%"],[4,"Temperature 2"]],budget:[[0,"90 free"],[40,"50 fit"],[90,"50 short"]]})){
       const root=page.locator('[data-experiment="'+key+'"]');
       const slider=root.locator("input");
       const start=await slider.inputValue();
@@ -59,7 +60,7 @@ try {
       assert((await page.locator("[data-status]").innerText()).includes(checks[index]!));
     }
     assert.deepEqual(await page.locator(".slide main").evaluateAll(mains=>mains.filter(main=>main.scrollHeight>main.clientHeight+2 || main.scrollWidth>main.clientWidth+2).map(main=>main.closest(".slide")!.id)),[]);
-    console.log(theme,"passed");
+    console.log(theme,"passed (" + slides.length + " slides)");
   }
   assert.deepEqual(errors,[]);
 } finally {

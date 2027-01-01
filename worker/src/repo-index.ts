@@ -1140,143 +1140,137 @@ export const REPO_INDEX: RepoEntry[] = [
   },
   {
     path: "week5/README.md",
-    title: "Week 5 · Generative AI and LLM engineering",
+    title: "Week 5 · Generative AI and LLM Engineering",
     snippet:
-      "A customer writes “Order 4821 came 45 minutes late. My biryani was cold. I want my money back.” What can Python safely put in a support ticket? Start with [Saturday’s lesson map](day1/README.md). Learning objectives - Fo",
+      "Start Saturday by running Local Qwen3.5-4B ( llama.cpp ) on your own laptop to inspect real tokens, next-token odds, and chat templates, then switch to Gemini API using the exact same Python OpenAI client. On Sunday, wra",
   },
   {
-    path: "week5/day1/01_llm_inference/01_words_to_tokens.py",
-    title: "Week 5 · How does a tokenizer cut text into pieces?",
+    path: "week5/day1/01_llm_inference/01_tokenize.py",
+    title:
+      "Purpose: Inspect real Qwen subword pieces and token IDs via llama-server's /tokenize endpo",
     snippet:
-      'Symbols: demo_1, demo_2 | Before running, guess how many tokens are in "unbelievable", "ChatGPT!" and "100,000". The',
+      "Symbols: tokenize, main | Install llama.cpp once: macOS: brew install llama.cpp Windows: winget install ggml.llamacp",
   },
   {
-    path: "week5/day1/01_llm_inference/02_next_token.py",
-    title: "Week 5 · Why are LLMs not truly random?",
+    path: "week5/day1/01_llm_inference/02_next_token_odds.py",
+    title:
+      "Purpose: Request real first-token probabilities (logprobs) from Local Qwen to see why LLMs",
     snippet:
-      'Symbols: choose, demo_1, demo_2 | Prompt: "Pick a random number between 1 and 10. Reply with the number only." Ask an LLM fo',
+      "APIs: OpenAI | Symbols: format_odds, main | Install llama.cpp once: macOS: brew install llama.cpp Windows: winget install ggml.llamacp",
   },
   {
-    path: "week5/day1/01_llm_inference/03_temperature_and_filters.py",
-    title: "Week 5 · How temperature, top-k and top-p reshape token choices.",
+    path: "week5/day1/01_llm_inference/03_sampling_and_stopping.py",
+    title:
+      "Purpose: Measure live temperature consistency (10 tries) and compare natural stop, stop te",
     snippet:
-      'Symbols: adjust_temperature, demo_1, demo_2, demo_3 | Same prompt: "Pick a random number between 1 and 10. Reply with the number only." Temperat',
-  },
-  {
-    path: "week5/day1/01_llm_inference/04_mini_reply_budget.py",
-    title: "Week 5 · Context budget and the three ways a reply stops.",
-    snippet:
-      "Symbols: demo_1, demo_2 | demo_1 calculates remaining space in a 128-token context window. demo_2 compares the three",
+      "APIs: OpenAI | Symbols: tally_answers, is_complete, demo_sampling, demo_stopping | Temperature controls consistency, not truth. Always check finish_reason before trusting a",
   },
   {
     path: "week5/day1/01_llm_inference/README.md",
-    title: "1 · Generate text (Tokens, Sampling & Stopping)",
+    title: "Chapter 1 · Inside an LLM (Tokens, Odds, Sampling & Stopping)",
     snippet:
-      "Language models do not read whole words or roll fair dice. They split text into subword tokens , score every possible next token, and sample one token at a time until a stopping rule fires. 1. [Words to tokens](01_words_",
+      "Language models split text into subword tokens , score every possible next token, and pick one token at a time until a stopping rule fires. Every script here talks to a real model (Local Qwen by default; see [LIVE.md](..",
+  },
+  {
+    path: "week5/day1/01_llm_inference/app.py",
+    title:
+      "Purpose: Interactive workbench for tokens, next-token odds, sampling, stopping, and chat t",
+    snippet:
+      "APIs: Streamlit, OpenAI | Symbols: sidebar_provider, make_client, render_token_boxes, fetch_tokens | streamlit run week5/day1/01_llm_inference/app.py",
   },
   {
     path: "week5/day1/02_build_a_chatbot/01_first_request.py",
-    title: "Week 5 · First API request and the power of system instructions.",
-    snippet:
-      "APIs: OpenAI | Symbols: demo_1, demo_2, live | See week5/LIVE.md for API key setup. Always use fictional text on free hosted tiers.",
-  },
-  {
-    path: "week5/day1/02_build_a_chatbot/02_cost_and_latency.py",
-    title: "Week 5 · Which numbers belong in a model choice?",
-    snippet:
-      "Symbols: estimate_dollars, demo_1, demo_2 | Use the counts in the previous lesson, then substitute your own measurements. These dollar",
-  },
-  {
-    path: "week5/day1/02_build_a_chatbot/03_conversation_history.py",
     title:
-      "Week 5 · Stateless APIs: every call starts from zero unless you resend history.",
-    snippet:
-      'APIs: OpenAI | Symbols: requests, demo_1, practice, live | "Memory" in a chatbot is simply your Python app storing earlier turns in a list and resend',
+      "Purpose: First live call (latency, tokens, cost) plus 3 system roles on one question.",
+    snippet: "APIs: OpenAI | Symbols: estimate_dollars, ask, main",
   },
   {
-    path: "week5/day1/02_build_a_chatbot/04_streaming.py",
+    path: "week5/day1/02_build_a_chatbot/02_history_and_streaming.py",
     title:
-      "Week 5 · Streaming: receive an answer piece by piece as decoding happens.",
-    snippet:
-      "APIs: OpenAI | Symbols: inspect_parts, demo_1, live | A stream sends chunks while the model writes each token. Always check finish_reason.",
+      "Purpose: Prove APIs are stateless (history toggle) and stream tokens live with finish_reas",
+    snippet: "APIs: OpenAI | Symbols: requests, inspect_parts, practice, main",
   },
   {
-    path: "week5/day1/02_build_a_chatbot/05_mini_chatbot.py",
-    title: "Week 5 · Mini chatbot + context boundary (tickets.csv).",
-    snippet:
-      "APIs: OpenAI | Symbols: new_chat, actual_ticket_average, demo_1, live | Inside live chat: type /new to clear memory before switching topics/customers, /quit to st",
+    path: "week5/day1/02_build_a_chatbot/03_mini_chatbot.py",
+    title:
+      "Purpose: Show the tickets.csv file boundary live and run a /new + /quit terminal chatbot.",
+    snippet: "APIs: OpenAI | Symbols: new_chat, actual_ticket_average, main",
   },
   {
     path: "week5/day1/02_build_a_chatbot/README.md",
-    title: "2 · APIs, system roles and stateless chat",
+    title: "Chapter 2 · APIs, Memory & File Boundary",
     snippet:
-      "An LLM API is a simple function: messages in, text out . It has no memory between calls and cannot see files on your laptop unless your Python program sends them. Use --gemini as the primary live path in class (works in ",
+      "LLM APIs are stateless: messages in, text out . Local Qwen is the default; add --gemini to switch to Google. 1. [01_first_request.py](01_first_request.py): First call (latency, tokens, cost) + 3 system roles. 2. [02_hist",
   },
   {
-    path: "week5/day1/03_prompt_engineering/01_prompt_parts.py",
-    title: "Week 5 · Can a keyword tell us what the customer wants?",
+    path: "week5/day1/02_build_a_chatbot/app.py",
+    title:
+      "Purpose: Interactive workbench for system roles, cost, stateless memory, and tickets.csv b",
     snippet:
-      "Symbols: demo_1, demo_2, demo_3 | Predict the result before reading demo_2. We inspect prompts without making calls.",
+      "APIs: Streamlit, OpenAI | Symbols: sidebar_provider, send_chat, exact_avg, main | streamlit run week5/day1/02_build_a_chatbot/app.py",
   },
   {
-    path: "week5/day1/03_prompt_engineering/02_langchain_template.py",
-    title: "Week 5 · Which step actually contacts the model?",
-    snippet:
-      "APIs: ChatOpenAI, ChatPromptTemplate | Symbols: demo_1, live | Use --live to send the two rendered prompts. The default just prepares them. Choose --live",
+    path: "week5/day1/03_prompt_engineering/01_prompt_template.py",
+    title:
+      "Purpose: Beat the keyword trap with few-shot examples and a LangChain ChatPromptTemplate.",
+    snippet: "APIs: ChatOpenAI, ChatPromptTemplate | Symbols: main",
   },
   {
-    path: "week5/day1/03_prompt_engineering/03_untrusted_text.py",
-    title: "Week 5 · What if somebody tries to change the rules?",
-    snippet:
-      "Symbols: demo_1, demo_2 | All customer messages here are fictional. Nothing is sent to a provider.",
-  },
-  {
-    path: "week5/day1/03_prompt_engineering/04_mini_prompt_comparison.py",
-    title: "Week 5 · Compare two saved prompts on five fixed cases.",
-    snippet:
-      "APIs: OpenAI | Symbols: generate, main | Default replies are illustrative fixtures, not measured model performance. Add --live to r",
+    path: "week5/day1/03_prompt_engineering/02_compare_v1_v2.py",
+    title:
+      "Purpose: Run saved V1 and V2 prompts on cases A to E and save a grading CSV (unsafe blocks",
+    snippet: "APIs: OpenAI | Symbols: main",
   },
   {
     path: "week5/day1/03_prompt_engineering/README.md",
-    title: "3 · Which instructions help?",
+    title: "Chapter 3 · SupportIQ Prompts & Safety",
     snippet:
-      "Use [the keyword trap](01_prompt_parts.py) first. A prompt tells a model what to do. Zero-shot prompting gives instructions without demonstrations. Few-shot prompting adds examples. Compare [V1](v1.txt) with [V2](v2.txt)",
+      "Turn messy delivery complaints (cases A to E) into structured prompts with few-shot examples, delimiters, and scored V1 vs V2 tests. 1. [01_prompt_template.py](01_prompt_template.py): 0912 keyword trap + LangChain ChatPr",
   },
   {
-    path: "week5/day1/04_structured_outputs/01_json.py",
-    title: "Week 5 · How can Python find one field if the words move around?",
+    path: "week5/day1/03_prompt_engineering/app.py",
+    title:
+      "Purpose: SupportIQ prompt workbench (anatomy, delimiters, injection) and V1 vs V2 release-",
     snippet:
-      'Symbols: demo_1, demo_2 | Ticket B says "My biryani was cold." Predict what order number we can record.',
+      "APIs: Streamlit, OpenAI | Symbols: sidebar_provider, call_model, main | streamlit run week5/day1/03_prompt_engineering/app.py",
   },
   {
-    path: "week5/day1/04_structured_outputs/03_two_output_paths.py",
-    title: "Week 5 · How does a returned message become a Ticket?",
-    snippet:
-      "APIs: Pydantic, ChatOpenAI, with_structured_output | Symbols: demo_1, live | The parser works offline. With --live the second path requests a schema from an endpoint t",
+    path: "week5/day1/04_structured_outputs/01_validate_ticket.py",
+    title:
+      "Purpose: Test all 3 validation layers (JSON syntax, Pydantic schema, #ID evidence) and a 2",
+    snippet: "APIs: Pydantic | Symbols: inspect_replies, main",
   },
   {
-    path: "week5/day1/04_structured_outputs/04_mini_ticket_checker.py",
-    title: "Week 5 · Can the shop recover from a bad reply?",
+    path: "week5/day1/04_structured_outputs/02_live_extraction.py",
+    title:
+      "Purpose: Compare offline PydanticOutputParser against live with_structured_output(Ticket) ",
     snippet:
-      "APIs: Pydantic | Symbols: inspect_replies, demo_1, demo_2 | Simulate provider replies so the class can reproduce failures without a key. Predict every",
+      "APIs: Pydantic, ChatOpenAI, with_structured_output | Symbols: parse_text, main",
   },
   {
     path: "week5/day1/04_structured_outputs/README.md",
-    title: "4 · Which answers can Python use?",
+    title: "Chapter 4 · 3-Layer Ticket Validation",
     snippet:
-      "1. [JSON](01_json.py) turns text into a dictionary. Predict what changes if a closing brace is missing. 2. [Ticket rules](ticket.py) define a schema, the allowed fields and types. Run this file directly before importing ",
+      "Validate every model reply in three deterministic layers: JSON syntax , strict Pydantic schema , and source ID evidence + Python review flag . 1. [ticket.py](ticket.py): Strict Ticket schema and needs_review() source che",
+  },
+  {
+    path: "week5/day1/04_structured_outputs/app.py",
+    title:
+      "Purpose: 3-layer SupportIQ ticket inspector (JSON syntax, Pydantic schema, #ID evidence + ",
+    snippet:
+      "APIs: Pydantic, Streamlit, OpenAI | Symbols: sidebar_provider, make_fault, check_layers, main | streamlit run week5/day1/04_structured_outputs/app.py",
   },
   {
     path: "week5/day1/04_structured_outputs/ticket.py",
-    title: "Week 5 · Lesson 2. Which fields can we accept?",
-    snippet:
-      "APIs: Pydantic | Symbols: Ticket, needs_review, demo_1, demo_2 | Read this file before importing Ticket in later exercises. One class keeps the same contra",
+    title:
+      "Purpose: Strict Pydantic Ticket schema, source #ID check, and Python-owned review flag.",
+    snippet: "APIs: Pydantic | Symbols: Ticket, needs_review, main",
   },
   {
     path: "week5/day1/README.md",
-    title: "Saturday · From a complaint to a checked ticket",
+    title: "Saturday · From Local Qwen to a Checked Support Ticket",
     snippet:
-      "[Setup](../README.md) · [Live model option](../LIVE.md) · [Practice notebook](../Module_5_Day1_Lab.ipynb) 9:00 AM · Solve three rows by hand A support clerk needs an order number, one category, whether the customer asked",
+      "[Week 5 setup](../README.md) · [Live model setup (Local Qwen first)](../LIVE.md) · [Live Day 1 notebook](../Module_5_Day1_Lab.ipynb) Saturday splits cleanly into two halves: - Morning (Chapters 1 & 2): Understand how an ",
   },
   {
     path: "week5/day2/01_langchain/01_evidence.py",
@@ -1417,7 +1411,8 @@ export const REPO_INDEX: RepoEntry[] = [
   {
     path: "week5/model_settings.py",
     title:
-      "Choose one destination before building a client. No request happens here.",
-    snippet: "APIs: OpenAI | Symbols: connection",
+      "Choose one model destination (Local Qwen first, Gemini second). No request happens here.",
+    snippet:
+      "Symbols: unreachable_message, get_connection, local_server_ready, connection",
   },
 ];

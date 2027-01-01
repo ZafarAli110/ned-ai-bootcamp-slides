@@ -4,14 +4,7 @@ for (const root of document.querySelectorAll<HTMLElement>("[data-experiment]")) 
   function update() {
     const value = Number(slider.value);
     root.querySelector("[data-value]")!.textContent = String(root.dataset.experiment === "heat" ? value / 2 : value);
-    if (root.dataset.experiment === "draw") {
-      const winner = value <= 60 ? 0 : value <= 85 ? 1 : 2;
-      root.querySelectorAll<HTMLElement>("[data-band]").forEach((band,index)=>{
-        band.style.background = index === winner ? "var(--panel)" : "";
-        band.style.borderColor = index === winner ? "var(--cyan2)" : "var(--rule)";
-      });
-      output.value = "Picked digit -> " + ["7","3","4"][winner];
-    } else if (root.dataset.experiment === "heat") {
+    if (root.dataset.experiment === "heat") {
       const scores = [0.6,0.25,0.15].map(p=>p**(2/value));
       const total = scores.reduce((sum,p)=>sum+p,0);
       root.querySelectorAll<HTMLElement>("[data-bar]").forEach((bar,index)=>{

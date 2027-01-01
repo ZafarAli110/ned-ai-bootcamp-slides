@@ -20,8 +20,8 @@ export const miniProjects = [
   ["Controlled MNIST Experiments", "week4/day1/02_training_and_generalization/07_mini_experiment.py", "mnist experiments"],
   ["CIFAR-10 Transfer Learning", "week4/day1/03_cnns/05_mini_cifar10_transfer.py", "cifar10 transfer"],
   ["Ghost-text Autocomplete", "week4/day2/01_transformers_and_inference/web/README.md", "ghost text"],
-  ["Reply Budget Simulator", "week5/day1/01_llm_inference/04_mini_reply_budget.py", "reply budget"],
-  ["CLI Support Chatbot", "week5/day1/02_build_a_chatbot/05_mini_chatbot.py", "mini chatbot"],
-  ["Prompt Comparison Runner", "week5/day1/03_prompt_engineering/04_mini_prompt_comparison.py", "prompt comparison"],
-  ["Structured Ticket Checker", "week5/day1/04_structured_outputs/04_mini_ticket_checker.py", "ticket checker"],
+  ["Reply Budget Simulator", "week5/day1/01_llm_inference/03_sampling_and_stopping.py", "reply budget"],
+  ["CLI Support Chatbot", "week5/day1/02_build_a_chatbot/03_mini_chatbot.py", "mini chatbot"],
+  ["Prompt Comparison Runner", "week5/day1/03_prompt_engineering/02_compare_v1_v2.py", "prompt comparison"],
+  ["Structured Ticket Checker", "week5/day1/04_structured_outputs/01_validate_ticket.py", "ticket checker"],
 ] as const;

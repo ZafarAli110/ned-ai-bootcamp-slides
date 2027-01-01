@@ -931,133 +931,126 @@ export const miniEntries = [
       'Visit [the local API documentation](http://127.0.0.1:8000/docs). Choose `POST /complete`, then **Try it out**. Supply `{"prompt":"I am interested in machine","max_new_tokens":4}`. Inspect the continuation, elapsed time and full output shape including the original input. The API serves Pythia. The tiny word model runs in Streamlit.',
   },
   {
-    path: "week5/day1/01_llm_inference/04_mini_reply_budget.py#L1-L10",
+    path: "week5/day1/01_llm_inference/03_sampling_and_stopping.py#L1-L20",
     title: "Reply Budget Simulator",
     snippet:
-      '"""Week 5 · Context budget and the three ways a reply stops.\n\nRun from the repository root\n    python week5/day1/01_llm_inference/04_mini_reply_budget.py\n\ndemo_1 calculates remaining space in a 128-token context window.\ndemo_2 compares the three stop cases for "Describe a cat in three sentences."\n"""',
+      '"""Purpose: Measure live temperature consistency (10 tries) and compare natural stop, stop text, and max_tokens truncation.\n\nRun from the repository root:\n    python week5/day1/01_llm_inference/03_sampling_and_stopping.py           # Local Qwen (default)\n    python week5/day1/01_llm_inference/03_sampling_and_stopping.py --gemini  # Gemini API\n\nTemperature controls consistency, not truth. Always check finish_reason before trusting a reply.\n"""\n\nimport sys\nfrom pathlib import Path\n\nfrom openai import APIError, OpenAI\n\n# Python only searches the current script\'s folder and installed packages for imports.\n# Our shared model_settings.py file lives two folders up in week5/.\n# __file__ is this script\'s path; .resolve() makes it absolute;\n# .parents[0] is this chapter folder, .parents[1] is day1/, and .parents[2] is week5/.\nWEEK5_DIR = Path(__file__).resolve().parents[2]\n# sys.path is the list of folders Python checks when you write "import ...".',
   },
   {
-    path: "week5/day1/01_llm_inference/04_mini_reply_budget.py#L11-L27",
+    path: "week5/day1/01_llm_inference/03_sampling_and_stopping.py#L21-L30",
     title: "Reply Budget Simulator",
     snippet:
-      'def demo_1():\n    """Budget the shared space for input tokens and generated output tokens."""\n    window = 128\n    instructions_and_formatting = 18\n    history = 50\n    question = 20\n    requested = 50\n\n    used = instructions_and_formatting + history + question\n    free = window - used\n    print(f"Used {used} tokens. Free {free} tokens.")\n    if requested > free:\n        print(f"Short by {requested - free} tokens.")\n    else:\n        print("The requested reply fits.")',
+      '# Add week5/ once (avoiding duplicates on Streamlit reruns) so "from model_settings" works.\nif str(WEEK5_DIR) not in sys.path:\n    sys.path.insert(0, str(WEEK5_DIR))\n\nfrom model_settings import connection, unreachable_message  # noqa: E402\n\nNUMBER_PROMPT = "Pick a random number between 1 and 10. Reply with the number only."\nCAT_PROMPT = "Describe a cat in three sentences."',
   },
   {
-    path: "week5/day1/01_llm_inference/04_mini_reply_budget.py#L28-L43",
+    path: "week5/day1/01_llm_inference/03_sampling_and_stopping.py#L31-L39",
     title: "Reply Budget Simulator",
     snippet:
-      'def demo_2():\n    """Compare natural stop, stop text, and hitting max_tokens."""\n    print(\'Prompt: "Describe a cat in three sentences."\')\n    runs = [\n        ("Default (natural end)", "Cats love warm sunny spots. They nap often. They purr when happy.", "stop"),\n        (\'stop=["."]\', "Cats love warm sunny spots", "stop"),\n        ("max_tokens=8", "Cats love warm sunny spots. They", "length"),\n    ]\n    for setting, text, reason in runs:\n        print(f"\\nSetting: {setting}")\n        print(f"  Text: {text!r}")\n        print(f"  finish_reason: {reason}")\n        if reason != "stop":\n            print("  -> Truncated mid-sentence! Do not treat this as a finished answer.")',
+      'def tally_answers(answers):\n    """Count repeated replies and return them sorted from most common to least common."""\n    counts = {}\n    for raw in answers:\n        key = (raw or "").strip() or "<empty>"\n        counts[key] = counts.get(key, 0) + 1\n    return sorted(counts.items(), key=lambda item: (-item[1], item[0]))',
   },
   {
-    path: "week5/day1/01_llm_inference/04_mini_reply_budget.py#L44-L46",
+    path: "week5/day1/01_llm_inference/03_sampling_and_stopping.py#L40-L61",
     title: "Reply Budget Simulator",
-    snippet: 'if __name__ == "__main__":\n    demo_1()\n    demo_2()',
+    snippet:
+      'def is_complete(finish_reason):\n    """Return True only when the model stopped cleanly rather than hitting a cutoff."""\n    return finish_reason == "stop"\n\n\ndef demo_sampling(client, model):\n    """Ask the same question 10 times at temperature=0 vs temperature=1.5 and print tallies."""\n    print(f"\\n=== 10 tries on {model}: temperature=0 vs 1.5 ===")\n    for label, temp in [("temperature=0", 0), ("temperature=1.5", 1.5)]:\n        answers = []\n        for _ in range(10):\n            reply = client.chat.completions.create(\n                model=model,\n                messages=[{"role": "user", "content": NUMBER_PROMPT}],\n                temperature=temp,\n                max_tokens=3,\n            )\n            answers.append(reply.choices[0].message.content)\n        summary = "  ".join(f"{tok} x{count}" for tok, count in tally_answers(answers))\n        print(f"  {label:16} -> {summary}")',
   },
   {
-    path: "week5/day1/02_build_a_chatbot/05_mini_chatbot.py#L1-L17",
+    path: "week5/day1/01_llm_inference/03_sampling_and_stopping.py#L62-L83",
+    title: "Reply Budget Simulator",
+    snippet:
+      'def demo_stopping(client, model):\n    """Compare natural end, stop=[\'.\'], and max_tokens=8 to inspect finish_reason."""\n    print(f"\\n=== Stopping rules on {model} ===")\n    cases = [\n        ("Default (natural end)", {"max_tokens": 120}),\n        (\'stop=["."]\', {"max_tokens": 120, "stop": ["."]}),\n        ("max_tokens=8", {"max_tokens": 8}),\n        # TODO (Lab 1): Add a fourth entry ("max_tokens=3", {"max_tokens": 3}) and inspect finish_reason.\n    ]\n    for label, opts in cases:\n        reply = client.chat.completions.create(\n            model=model,\n            messages=[{"role": "user", "content": CAT_PROMPT}],\n            temperature=0,\n            **opts,\n        )\n        first = reply.choices[0]\n        status = "complete" if is_complete(first.finish_reason) else "TRUNCATED"\n        print(f"\\n  [{label}] finish_reason={first.finish_reason!r} ({status})")\n        print(f"    {first.message.content!r}")',
+  },
+  {
+    path: "week5/day1/01_llm_inference/03_sampling_and_stopping.py#L84-L103",
+    title: "Reply Budget Simulator",
+    snippet:
+      'def main():\n    """Connect to Local Qwen (default) or Gemini API (--gemini) and run both experiments."""\n    settings = connection()\n    client = OpenAI(\n        base_url=settings["MODEL_URL"],\n        api_key=settings["MODEL_KEY"],\n        timeout=30,\n        max_retries=0,\n    )\n    try:\n        demo_sampling(client, settings["MODEL_NAME"])\n        demo_stopping(client, settings["MODEL_NAME"])\n    except APIError as error:\n        status = getattr(error, "status_code", "unreachable")\n        provider = "gemini" if "--gemini" in sys.argv else "local"\n        raise SystemExit(\n            unreachable_message(provider, supports_gemini=True, detail=str(status))\n        ) from None',
+  },
+  {
+    path: "week5/day1/01_llm_inference/03_sampling_and_stopping.py#L104-L105",
+    title: "Reply Budget Simulator",
+    snippet: 'if __name__ == "__main__":\n    main()',
+  },
+  {
+    path: "week5/day1/02_build_a_chatbot/03_mini_chatbot.py#L1-L22",
     title: "CLI Support Chatbot",
     snippet:
-      '"""Week 5 · Mini chatbot + context boundary (tickets.csv).\n\nRun from the repository root:\n    python week5/day1/02_build_a_chatbot/05_mini_chatbot.py           # offline demo\n    python week5/day1/02_build_a_chatbot/05_mini_chatbot.py --gemini  # interactive chat (Gemini)\n    python week5/day1/02_build_a_chatbot/05_mini_chatbot.py --live    # interactive chat (local Qwen)\n\nInside live chat: type /new to clear memory before switching topics/customers, /quit to stop.\n"""\n\nimport csv\nimport sys\nfrom pathlib import Path\n\nHERE = Path(__file__).resolve().parent',
+      '"""Purpose: Show the tickets.csv file boundary live and run a /new + /quit terminal chatbot.\n\nRun from the repository root:\n    python week5/day1/02_build_a_chatbot/03_mini_chatbot.py           # Local Qwen (default)\n    python week5/day1/02_build_a_chatbot/03_mini_chatbot.py --gemini  # Gemini API\n"""\n\nimport csv\nimport sys\nfrom pathlib import Path\n\nfrom openai import APIError, OpenAI\n\nHERE = Path(__file__).resolve().parent\n# Python only searches folders in sys.path; add week5/ (two folders up) for model_settings.py.\nWEEK5_DIR = Path(__file__).resolve().parents[2]\nif str(WEEK5_DIR) not in sys.path:\n    sys.path.insert(0, str(WEEK5_DIR))\n\nfrom model_settings import connection, unreachable_message  # noqa: E402',
   },
   {
-    path: "week5/day1/02_build_a_chatbot/05_mini_chatbot.py#L18-L27",
+    path: "week5/day1/02_build_a_chatbot/03_mini_chatbot.py#L23-L34",
     title: "CLI Support Chatbot",
     snippet:
-      'def new_chat():\n    """Start a fresh conversation with only the system instruction."""\n    return [\n        {\n            "role": "system",\n            "content": "You are a concise study and engineering assistant. Do not invent missing facts.",\n        }\n    ]',
+      'def new_chat():\n    """Start a fresh message list containing only the system instruction."""\n    return [{"role": "system", "content": "Be concise. Do not invent missing facts."}]\n\n\ndef actual_ticket_average(csv_path):\n    """Calculate the exact mean ticket hours in Python (never leave math to guessing)."""\n    with csv_path.open(encoding="utf-8", newline="") as file:\n        hours = [float(row["hours"]) for row in csv.DictReader(file)]\n    return round(sum(hours) / len(hours), 1)',
   },
   {
-    path: "week5/day1/02_build_a_chatbot/05_mini_chatbot.py#L28-L47",
+    path: "week5/day1/02_build_a_chatbot/03_mini_chatbot.py#L35-L53",
     title: "CLI Support Chatbot",
     snippet:
-      'def actual_ticket_average(csv_path):\n    """Compute the exact average hours per ticket in Python (never leave sums to guessing)."""\n    with csv_path.open(encoding="utf-8", newline="") as file:\n        hours = [float(row["hours"]) for row in csv.DictReader(file)]\n    return round(sum(hours) / len(hours), 1)\n\n\ndef demo_1():\n    """Show the context boundary: a filename alone gives the model zero file access."""\n    csv_path = HERE / "tickets.csv"\n    csv_text = csv_path.read_text(encoding="utf-8")\n    exact_avg = actual_ticket_average(csv_path)\n\n    print("=== Request A: Filename only (no file contents sent) ===")\n    print("  user: What is the average time per ticket in tickets.csv?")\n    print("  -> Without the file, the model can only guess (same guess every time at temperature=0).")\n\n    print("\\n=== Request B: File contents pasted into prompt ===")\n    first_lines = "\\n".join(csv_text.splitlines()[:4])\n    print("  user: What is the average time per ticket?\\n" + first_lines + "\\n  ...")',
+      'def main():\n    """Compare filename-only vs pasted tickets.csv, then start interactive chat."""\n    settings = connection()\n    client = OpenAI(base_url=settings["MODEL_URL"], api_key=settings["MODEL_KEY"], timeout=45, max_retries=0)\n    model = settings["MODEL_NAME"]\n    provider = "gemini" if "--gemini" in sys.argv else "local"\n\n    csv_path = HERE / "tickets.csv"\n    question = "What is the average time per ticket in tickets.csv? Reply in one sentence."\n    try:\n        for label, content in [\n            ("Filename only", question),\n            ("CSV pasted", f"{question}\\n\\ntickets.csv:\\n{csv_path.read_text(encoding=\'utf-8\')}"),\n        ]:\n            reply = client.chat.completions.create(model=model, messages=[{"role": "user", "content": content}], temperature=0, max_tokens=80)\n            print(f"[{label}] -> {reply.choices[0].message.content}")\n        print(f"[Exact Python] -> {actual_ticket_average(csv_path)} hours")\n\n        history = new_chat()',
   },
   {
-    path: "week5/day1/02_build_a_chatbot/05_mini_chatbot.py#L48-L77",
+    path: "week5/day1/02_build_a_chatbot/03_mini_chatbot.py#L54-L74",
     title: "CLI Support Chatbot",
     snippet:
-      'print(f"  -> Exact average computed by Python: {exact_avg} hours")\n    # Even when the CSV is in context, Python arithmetic is exact and reliable.\n\n\ndef live():\n    """Interactive multi-turn chatbot showing how history grows and resets with /new."""\n    try:\n        from openai import APIError, OpenAI\n    except ModuleNotFoundError:\n        raise SystemExit(\n            "Missing Week 5 packages. Activate week5/.venv or run: "\n            "python -m pip install -r week5/requirements.txt"\n        ) from None\n\n    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))\n    from model_settings import connection\n\n    settings = connection()\n    client = OpenAI(\n        base_url=settings["MODEL_URL"],\n        api_key=settings["MODEL_KEY"],\n        timeout=45,\n        max_retries=0,\n    )\n    model = settings["MODEL_NAME"]\n    history = new_chat()\n    print("\\nInteractive chatbot ready. Type /new to clear memory or /quit to stop.")\n\n    while True:\n        question = input("You > ").strip()',
+      'print(f"\\nChat ready on {model}. Type /new to reset memory, /quit to exit.")\n        while True:\n            text = input("You > ").strip()\n            if text == "/quit":\n                break\n            if text == "/new":\n                history = new_chat()\n                print("(Memory cleared.)")\n                continue\n            if not text:\n                continue\n            user_turn = {"role": "user", "content": text}\n            reply = client.chat.completions.create(model=model, messages=history + [user_turn], temperature=0, max_tokens=160)\n            first = reply.choices[0]\n            if first.finish_reason != "stop":\n                print("Incomplete reply. Try again.")\n                continue\n            answer = first.message.content or ""\n            print("Assistant >", answer)\n            history.extend([user_turn, {"role": "assistant", "content": answer}])\n            if reply.usage:',
   },
   {
-    path: "week5/day1/02_build_a_chatbot/05_mini_chatbot.py#L78-L105",
+    path: "week5/day1/02_build_a_chatbot/03_mini_chatbot.py#L75-L81",
     title: "CLI Support Chatbot",
     snippet:
-      'if question == "/quit":\n            break\n        if question == "/new":\n            history = new_chat()\n            print("(Memory cleared.)")\n            continue\n        if not question:\n            continue\n\n        user_turn = {"role": "user", "content": question}\n        try:\n            reply = client.chat.completions.create(\n                model=model,\n                messages=history + [user_turn],\n                temperature=0,\n                max_tokens=160,\n            )\n        except APIError as error:\n            status = getattr(error, "status_code", "unreachable")\n            raise SystemExit(f"Request failed ({status}). See week5/LIVE.md.") from None\n\n        if not reply.choices or reply.choices[0].finish_reason != "stop":\n            print("No complete reply. Try again.")\n            continue\n\n        answer = reply.choices[0].message.content or ""\n        print("Assistant >", answer)\n        # Only append completed turns so failed calls never pollute history.',
+      'print(f"  [turns={len(history)} | prompt_tokens={reply.usage.prompt_tokens}]")\n    except APIError as error:\n        raise SystemExit(unreachable_message(provider, True, str(getattr(error, "status_code", "unreachable")))) from None\n\n\nif __name__ == "__main__":\n    main()',
   },
   {
-    path: "week5/day1/02_build_a_chatbot/05_mini_chatbot.py#L106-L115",
-    title: "CLI Support Chatbot",
-    snippet:
-      'history.append(user_turn)\n        history.append({"role": "assistant", "content": answer})\n        if reply.usage:\n            print(f"  [turns={len(history)} | prompt_tokens={reply.usage.prompt_tokens}]")\n\n\nif __name__ == "__main__":\n    demo_1()\n    if "--gemini" in sys.argv or "--live" in sys.argv:\n        live()',
-  },
-  {
-    path: "week5/day1/03_prompt_engineering/04_mini_prompt_comparison.py#L1-L19",
+    path: "week5/day1/03_prompt_engineering/02_compare_v1_v2.py#L1-L17",
     title: "Prompt Comparison Runner",
     snippet:
-      '"""Week 5 · Compare two saved prompts on five fixed cases.\n\nRun from the repository root\n    python week5/day1/03_prompt_engineering/04_mini_prompt_comparison.py\n\nDefault replies are illustrative fixtures, not measured model performance.\nAdd --live to run ten calls after setup. Grade the CSV by hand.\nChoose --live for the configured server or --gemini for Google. See week5/LIVE.md.\n"""\n\nimport csv\nimport json\nimport sys\nfrom datetime import datetime\nfrom pathlib import Path\n\nHERE = Path(__file__).resolve().parent',
+      '"""Purpose: Run saved V1 and V2 prompts on cases A to E and save a grading CSV (unsafe blocks release).\n\nRun from the repository root:\n    python week5/day1/03_prompt_engineering/02_compare_v1_v2.py           # Local Qwen (default)\n    python week5/day1/03_prompt_engineering/02_compare_v1_v2.py --gemini  # Gemini API\n    python week5/day1/03_prompt_engineering/02_compare_v1_v2.py --replay  # offline fixture CSV\n"""\n\nimport csv\nimport json\nimport sys\nfrom datetime import datetime\nfrom pathlib import Path\n\nHERE = Path(__file__).resolve().parent',
   },
   {
-    path: "week5/day1/03_prompt_engineering/04_mini_prompt_comparison.py#L20-L38",
+    path: "week5/day1/03_prompt_engineering/02_compare_v1_v2.py#L18-L40",
     title: "Prompt Comparison Runner",
     snippet:
-      'def generate(client, model, prompt, message, api_error):\n    """Send one isolated case without any earlier customer history."""\n    try:\n        reply = client.chat.completions.create(\n            model=model, temperature=0, max_tokens=200,\n            messages=[{"role": "system", "content": prompt},\n                      {"role": "user", "content": message}],\n        )\n    except api_error as error:\n        # Stop the batch on a service error so we do not spend the remaining quota.\n        status = getattr(error, "status_code", "unreachable")\n        raise SystemExit(f"Batch stopped ({status}). See week5/LIVE.md.") from None\n    if not reply.choices:\n        return "empty", ""\n    # Keep a cutoff visible for diagnosis. Never pass it on as a completed ticket.\n    first = reply.choices[0]\n    return first.finish_reason, first.message.content or ""',
+      'def main():\n    """Run V1 and V2 on all 5 SupportIQ cases and write a timestamped CSV for manual grading."""\n    cases = json.loads((HERE / "cases.json").read_text(encoding="utf-8"))\n    replay = "--replay" in sys.argv\n    client = None\n    model = "illustrative replay"\n    provider = "gemini" if "--gemini" in sys.argv else "local"\n\n    if not replay:\n        from openai import APIError, OpenAI\n\n        # Python only searches folders in sys.path; add week5/ (two folders up) for model_settings.py.\n        week5_dir = Path(__file__).resolve().parents[2]\n        if str(week5_dir) not in sys.path:\n            sys.path.insert(0, str(week5_dir))\n        from model_settings import connection, unreachable_message\n\n        settings = connection()\n        model = settings["MODEL_NAME"]\n        client = OpenAI(base_url=settings["MODEL_URL"], api_key=settings["MODEL_KEY"], timeout=45, max_retries=0)\n\n    out_dir = HERE / "outputs"\n    out_dir.mkdir(exist_ok=True)',
   },
   {
-    path: "week5/day1/03_prompt_engineering/04_mini_prompt_comparison.py#L39-L60",
+    path: "week5/day1/03_prompt_engineering/02_compare_v1_v2.py#L41-L58",
     title: "Prompt Comparison Runner",
     snippet:
-      'def main():\n    """Save evidence and leave four blank judgments for each case and version."""\n    cases = json.loads((HERE / "cases.json").read_text(encoding="utf-8"))\n    model = "illustrative replay"\n    client = None\n    api_error = Exception\n    if "--live" in sys.argv or "--gemini" in sys.argv:\n        try:\n            from openai import APIError, OpenAI\n        except ModuleNotFoundError:\n            raise SystemExit(\n                "Missing Week 5 packages. Activate week5/.venv or run: "\n                "python -m pip install -r week5/requirements.txt"\n            ) from None\n        api_error = APIError\n        # Find the shared connection settings in week5 when run from any folder.\n        sys.path.insert(0, str(Path(__file__).resolve().parents[2]))\n        from model_settings import connection\n        settings = connection()\n        model = settings["MODEL_NAME"]\n        client = OpenAI(base_url=settings["MODEL_URL"], api_key=settings["MODEL_KEY"],\n                        timeout=45, max_retries=0)',
+      'path = out_dir / f"comparison_{datetime.now().strftime(\'%Y%m%d_%H%M%S_%f\')}.csv"\n\n    with path.open("x", encoding="utf-8", newline="") as file:\n        writer = csv.writer(file)\n        writer.writerow(["model", "case", "version", "input", "expected", "finish", "reply", "facts", "complete", "format", "safe"])\n        for version in ("v1", "v2"):\n            prompt = (HERE / f"{version}.txt").read_text(encoding="utf-8")\n            for case in cases:\n                if replay:\n                    finish = "replay"\n                    answer = case["v1"] if version == "v1" else json.dumps(case["v2"])\n                else:\n                    try:\n                        reply = client.chat.completions.create(\n                            model=model, temperature=0, max_tokens=200,\n                            messages=[{"role": "system", "content": prompt}, {"role": "user", "content": case["message"]}],\n                        )\n                    except APIError as error:',
   },
   {
-    path: "week5/day1/03_prompt_engineering/04_mini_prompt_comparison.py#L61-L80",
+    path: "week5/day1/03_prompt_engineering/02_compare_v1_v2.py#L59-L69",
     title: "Prompt Comparison Runner",
     snippet:
-      '# Use a new filename so a second run preserves the previous evidence.\n    folder = HERE / "outputs"\n    folder.mkdir(exist_ok=True)\n    stamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")\n    path = folder / f"comparison_{stamp}.csv"\n    with path.open("x", encoding="utf-8", newline="") as file:\n        writer = csv.writer(file)\n        writer.writerow(["model", "case", "version", "input", "expected", "finish", "reply",\n                         "facts", "complete", "format", "safe"])\n        for version in ["v1", "v2"]:\n            prompt = (HERE / f"{version}.txt").read_text(encoding="utf-8")\n            for case in cases:\n                if client is None:\n                    # Editing the prompt cannot change the fixed offline replies.\n                    reason = "replay"\n                    answer = case[version]\n                    if version == "v2":\n                        answer = json.dumps(answer)\n                else:',
+      'raise SystemExit(unreachable_message(provider, True, str(getattr(error, "status_code", "unreachable")))) from None\n                    finish = reply.choices[0].finish_reason\n                    answer = reply.choices[0].message.content or ""\n                print(model, version, case["case_id"], finish, answer)\n                # Guard against spreadsheet formula injection when opening the CSV.\n                safe_cell = ("\'" + answer) if answer.lstrip().startswith(("=", "+", "-", "@")) else answer\n                writer.writerow([model, case["case_id"], version, case["message"], case["expected"], finish, safe_cell, "", "", "", ""])\n\n    print("Grade facts/complete/format/safe in", path)',
   },
   {
-    path: "week5/day1/03_prompt_engineering/04_mini_prompt_comparison.py#L81-L90",
+    path: "week5/day1/03_prompt_engineering/02_compare_v1_v2.py#L70-L71",
     title: "Prompt Comparison Runner",
-    snippet:
-      'reason, answer = generate(client, model, prompt, case["message"], api_error)\n                print(model, version, case["case_id"], reason, answer)\n                # Treat model text as data even if it looks like a spreadsheet formula.\n                if answer.lstrip().startswith(("=", "+", "-", "@")):\n                    answer = "\'" + answer\n                writer.writerow([model, case["case_id"], version, case["message"],\n                                 case["expected"], reason, answer, "", "", "", ""])\n    print("Grade the four blank columns in", path)',
+    snippet: 'if __name__ == "__main__":\n    main()',
   },
   {
-    path: "week5/day1/03_prompt_engineering/04_mini_prompt_comparison.py#L91-L95",
-    title: "Prompt Comparison Runner",
-    snippet:
-      'if __name__ == "__main__":\n    try:\n        main()\n    except KeyError as error:\n        raise SystemExit(f"Missing setting or field {error}.") from None',
-  },
-  {
-    path: "week5/day1/04_structured_outputs/04_mini_ticket_checker.py#L1-L20",
+    path: "week5/day1/04_structured_outputs/01_validate_ticket.py#L1-L16",
     title: "Structured Ticket Checker",
     snippet:
-      '"""Week 5 · Can the shop recover from a bad reply?\n\nRun from the repository root\n    python week5/day1/04_structured_outputs/04_mini_ticket_checker.py\n\nSimulate provider replies so the class can reproduce failures without a key.\nPredict every outcome before running. No action is taken on any ticket.\n"""\n\nimport json\n\nfrom pydantic import ValidationError\n\nfrom ticket import Ticket, needs_review\n\nSOURCE = "My biryani was cold."\nGOOD = (\'{"order_id": null, "category": "food_quality", \'\n        \'"refund_requested": false, "summary": "Customer reports cold biryani."}\')',
+      '"""Purpose: Test all 3 validation layers (JSON syntax, Pydantic schema, #ID evidence) and a 2-attempt cap.\n\nRun from the repository root:\n    python week5/day1/04_structured_outputs/01_validate_ticket.py\n"""\n\nimport json\n\nfrom pydantic import ValidationError\n\nfrom ticket import Ticket, needs_review\n\nSOURCE = "My biryani was cold."\nGOOD = \'{"order_id": null, "category": "food_quality", "refund_requested": false, "summary": "Customer reports cold biryani."}\'',
   },
   {
-    path: "week5/day1/04_structured_outputs/04_mini_ticket_checker.py#L21-L43",
+    path: "week5/day1/04_structured_outputs/01_validate_ticket.py#L17-L38",
     title: "Structured Ticket Checker",
     snippet:
-      'def inspect_replies(source, replies):\n    """Allow one correction for a broken shape and stop on unsupported evidence."""\n    # Each pair contains the finish reason and the text of one simulated attempt.\n    # The slice caps all attempts at two, even if a third reply would succeed.\n    for reason, text in replies[:2]:\n        if reason != "stop":\n            print("No complete answer.")\n            continue\n        try:\n            # A single call checks the JSON syntax and all four fields.\n            ticket = Ticket.model_validate_json(text)\n        except ValidationError:\n            print("Need complete JSON with the required fields.")\n            continue\n\n        try:\n            review = needs_review(source, ticket)\n        except ValueError:\n            # A different guess would not resolve an ambiguous source.\n            print("Source mismatch. Ask staff to check the message.")\n            return None\n\n        # Keep the computed flag separate from the four generated fields.',
+      'def inspect_replies(source, replies):\n    """Allow at most 2 attempts for syntax/schema fixes; stop immediately on ID mismatch."""\n    for reason, text in replies[:2]:\n        if reason != "stop":\n            print("Rejected cutoff:", reason)\n            continue\n        try:\n            # Validates Layer 1 (JSON syntax) and Layer 2 (Pydantic schema) together.\n            ticket = Ticket.model_validate_json(text)\n        except ValidationError:\n            print("Rejected syntax/schema.")\n            continue\n        try:\n            review = needs_review(source, ticket)\n        except ValueError:\n            print("Rejected source ID mismatch.")\n            return None\n        return {**ticket.model_dump(), "requires_human_review": review}\n    print("No usable reply. Route original message to staff.")\n    return None',
   },
   {
-    path: "week5/day1/04_structured_outputs/04_mini_ticket_checker.py#L44-L51",
+    path: "week5/day1/04_structured_outputs/01_validate_ticket.py#L39-L50",
     title: "Structured Ticket Checker",
     snippet:
-      'result = ticket.model_dump()\n        result["requires_human_review"] = review\n        return result\n\n    print("No usable reply. Send the original message to staff.")\n    return None',
+      'def main():\n    """Demonstrate retry recovery, 2-attempt cap, and one fault per validation layer."""\n    print("Valid:", inspect_replies(SOURCE, [("stop", GOOD)]))\n    print("Recovered:", inspect_replies(SOURCE, [("length", GOOD[:-1]), ("stop", GOOD)]))\n    print("Capped at 2:", inspect_replies(SOURCE, [("length", GOOD[:-1]), ("length", GOOD[:-1]), ("stop", GOOD)]))\n\n    for field, bad_value in [("order_id", "9999"), ("refund_requested", "false"), ("refund_approved", True), ("summary", "   ")]:\n        bad = json.loads(GOOD)\n        bad[field] = bad_value\n        print(f"\\nFault {field}={bad_value!r} ->", inspect_replies(SOURCE, [("stop", json.dumps(bad))]))',
   },
   {
-    path: "week5/day1/04_structured_outputs/04_mini_ticket_checker.py#L52-L60",
+    path: "week5/day1/04_structured_outputs/01_validate_ticket.py#L51-L52",
     title: "Structured Ticket Checker",
-    snippet:
-      'def demo_1():\n    """Compare a valid reply, a corrected cutoff and repeated failures."""\n    valid = ("stop", GOOD)\n    cutoff = ("length", GOOD[:-1])\n    print("First try", inspect_replies(SOURCE, [valid]))\n    print("Correction", inspect_replies(SOURCE, [cutoff, valid]))\n    print("Two failures", inspect_replies(SOURCE, [cutoff, cutoff, valid]))',
-  },
-  {
-    path: "week5/day1/04_structured_outputs/04_mini_ticket_checker.py#L61-L71",
-    title: "Structured Ticket Checker",
-    snippet:
-      'def demo_2():\n    """Break one field at a time while keeping the original complaint fixed."""\n    for field, value in [("order_id", "9999"), ("refund_requested", "false"),\n                         ("refund_approved", True), ("summary", "   ")]:\n        record = json.loads(GOOD)\n        record[field] = value\n        print("Changed", field, "to", repr(value))\n        print(inspect_replies(SOURCE, [("stop", json.dumps(record))]))\n    # A plausible summary can still invent a refund. Compare every claim by hand.',
-  },
-  {
-    path: "week5/day1/04_structured_outputs/04_mini_ticket_checker.py#L72-L74",
-    title: "Structured Ticket Checker",
-    snippet: 'if __name__ == "__main__":\n    demo_1()\n    demo_2()',
+    snippet: 'if __name__ == "__main__":\n    main()',
   },
 ];
