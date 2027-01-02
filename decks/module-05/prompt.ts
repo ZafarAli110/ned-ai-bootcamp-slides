@@ -53,6 +53,6 @@ panel("golden-eval","Score V1 vs V2 across four separate checks","Ticket C: “O
  "Keep expected outcomes frozen in cases.json.");
 lab("lab-five","Lab 5 · Score V1 vs V2 & Catch Unsafe Replies","Purpose: Score 10 rows fairly so one unsafe reply blocks release.",
  ["Ch 3 app Tab 2: run V1 and V2 on A to E and check all 4 dimensions.",
- "Run 02_compare_v1_v2.py (or --gemini / --replay).",
- "Fill the 4 blank CSV columns and write one next single-change experiment."],
- "3:40 PM to 4:00 PM. Carry the CSV into Sunday.");
+ "Run 02_compare_v1_v2.py (or --gemini / --offline).",
+ "Fill the 4 blank Markdown columns and write one next single-change experiment."],
+ "3:40 PM to 4:00 PM. Carry the Markdown report into Sunday.");
