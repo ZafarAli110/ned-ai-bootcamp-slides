@@ -1212,7 +1212,7 @@ export const REPO_INDEX: RepoEntry[] = [
   {
     path: "week5/day1/03_prompt_engineering/01_prompt_template.py",
     title:
-      "Purpose: Beat the keyword trap with few-shot examples and a LangChain ChatPromptTemplate.",
+      "Purpose: Explain why keyword checks fail and test unseen complaints with a LangChain ChatP",
     snippet: "APIs: ChatOpenAI, ChatPromptTemplate | Symbols: main",
   },
   {

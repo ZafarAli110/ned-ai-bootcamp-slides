@@ -24,7 +24,7 @@ table("v1-vs-v2","V1 baseline vs V2 (5 parts + few-shot)","V1 (`v1.txt`: “Anal
  ["Few-shot (#0912)","“Please refund me.” -> true | “Please do not refund me.” -> false"]],
  "Keep #0912 examples separate from scored cases A through E.",
  "Changing 5 parts at once compares whole versions, not one isolated edit.");
-py("templates","Reusable templates keep rules and data separate","01_prompt_template.py: LangChain wraps untrusted text in <message> tags.",
+py("templates","Reusable templates keep rules and data separate","LangChain links reusable prompt, model, and parser steps. {message} is a placeholder slot filled by .invoke(...); “human” means “user”.",
  `from langchain_core.prompts import ChatPromptTemplate
 
 rule = "Return yes only for a refund request. Else return no."
@@ -32,11 +32,11 @@ prompt = ChatPromptTemplate.from_messages([
     ("system", rule),
     ("human", "<message>\n{message}\n</message>"),
 ])
-prepared = prompt.invoke({"message": "Please do not refund me."})
+prepared = prompt.invoke({"message": "I do not want a refund."})
 print(prepared.messages[1].content)`,
- "<message>\nPlease do not refund me.\n</message>",
- "Add | chat to send prepared messages to Local Qwen or Gemini.",
- "Use --preview to inspect without calling a model.");
+ "<message>\nI do not want a refund.\n</message>",
+ "Add | chat to send messages to Local Qwen or Gemini. Test on unseen complaints, not #0912 examples.",
+ "01_prompt_template.py explains why ChatPromptTemplate safely ignores literal {braces} and connects to Sunday's pipeline. Use --preview to inspect without calling a model.");
 lab("lab-four","Lab 4 · Write & Test a Structured Prompt","Purpose: Beat keyword traps with a 5-part prompt, #0912 examples, and <message> tags.",
  ["Open: streamlit run week5/day1/03_prompt_engineering/app.py (Tab 1).",
  "Test Case C with few-shot off vs on; Case D with <message> tags off vs on.",

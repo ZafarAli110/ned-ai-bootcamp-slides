@@ -2591,7 +2591,7 @@ export const SLIDES_INDEX: readonly RepoEntry[] = [
     path: "slides/module-05-day-1#templates",
     title: "M5 D1 · Reusable templates keep rules and data separate",
     snippet:
-      '01_prompt_template.py: LangChain wraps untrusted text in tags. | Add | chat to send prepared messages to Local Qwen or Gemini. | from langchain_core.prompts import ChatPromptTemplate rule = "Return yes only for a refund ',
+      "LangChain links reusable prompt, model, and parser steps. {message} is a placeholder slot filled by .invoke(...); “human” means “user”. | Add | chat to send messages to Local Qwen or Gemini. Test on unseen complaints, no",
   },
   {
     path: "slides/module-05-day-1#lab-four",
