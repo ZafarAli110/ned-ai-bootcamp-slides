@@ -1218,8 +1218,9 @@ export const REPO_INDEX: RepoEntry[] = [
   {
     path: "week5/day1/03_prompt_engineering/02_compare_v1_v2.py",
     title:
-      "Purpose: Run saved V1 and V2 prompts on cases A to E and save a grading CSV (unsafe blocks",
-    snippet: "APIs: OpenAI | Symbols: main",
+      "Purpose: Run saved V1 and V2 prompts on cases A to E, print a compact scoreboard, and save",
+    snippet:
+      "APIs: OpenAI | Symbols: auto_checks, summarize_for_terminal, format_reply, build_markdown",
   },
   {
     path: "week5/day1/03_prompt_engineering/README.md",
@@ -1273,100 +1274,77 @@ export const REPO_INDEX: RepoEntry[] = [
       "[Week 5 setup](../README.md) · [Live model setup (Local Qwen first)](../LIVE.md) · [Live Day 1 notebook](../Module_5_Day1_Lab.ipynb) Saturday splits cleanly into two halves: - Morning (Chapters 1 & 2): Understand how an ",
   },
   {
-    path: "week5/day2/01_langchain/01_evidence.py",
-    title: "Week 5 Sunday · What went wrong with ticket C?",
+    path: "week5/day2/01_similarity/01_meaning_search.py",
+    title: "Week 5, Day 2, Chapter 1: Search Past Support Tickets by Meaning",
     snippet:
-      'APIs: Pydantic | Symbols: Ticket, demo_1, demo_2 | Our customer wrote 0071. Predict whether Python will reject "71".',
+      "Symbols: meaning_label, demo_1_keyword_search, cosine, demo_2_meaning_search | REAL-WORLD PROBLEM STATEMENT: - Customers complain about the same late-delivery problem us",
   },
   {
-    path: "week5/day2/01_langchain/02_similarity.py",
-    title: "Week 5 Sunday · Which earlier message means the same thing?",
-    snippet:
-      'Symbols: demo_1, demo_2, cosine, demo_3 | Read "Food came late". Compare "Delivery was delayed" with "Food tasted great". Which shar',
-  },
-  {
-    path: "week5/day2/01_langchain/04_prompt_and_reply.py",
-    title: "Week 5 Sunday · Which line actually asks for an answer?",
-    snippet:
-      "APIs: ChatPromptTemplate | Symbols: demo_1, replay_chat, demo_2 | Read lesson.py first. This file still needs no provider, key or network.",
-  },
-  {
-    path: "week5/day2/01_langchain/05_mini_chain.py",
-    title: "Week 5 Sunday · Does the chain give us the same ticket?",
-    snippet:
-      "APIs: Pydantic, ChatPromptTemplate | Symbols: replay_chat, demo_1, demo_2 | Predict each output type. Then remove the parser for the first part of Lab 7.",
-  },
-  {
-    path: "week5/day2/01_langchain/README.md",
-    title: "1 · When should two messages count as similar?",
-    snippet:
-      "Run [01_evidence.py](01_evidence.py) first. The digits of an order identifier must match exactly. Now try a different comparison. For “Food came late”, choose between “Delivery was delayed” and “Food tasted great” before",
-  },
-  {
-    path: "week5/day2/01_langchain/lesson.py",
-    title: "Week 5 Sunday · Lesson 3. Do the ordinary Python steps first.",
-    snippet:
-      "APIs: Pydantic | Symbols: Ticket, check, replay, demo_1 | A fixture is a saved example. Using the same reply twice lets us compare our programs with",
-  },
-  {
-    path: "week5/day2/02_model_providers/01_configuration.py",
-    title: "Week 5 · Which program is listening?",
-    snippet:
-      "Symbols: demo_1, demo_2 | The slide example uses three processes. We can inspect addresses without sending a request",
-  },
-  {
-    path: "week5/day2/02_model_providers/03_mini_provider_choice.py",
-    title: "Week 5 · A faster answer lost a fact. Would you switch?",
-    snippet:
-      "Symbols: estimate_dollars, demo_1, demo_2 | All prices, waits and observations below are fictional, as on Sunday's slide.",
-  },
-  {
-    path: "week5/day2/02_model_providers/README.md",
-    title: "2 · Can we switch models without changing shop policy?",
-    snippet:
-      "Run [01_configuration.py](01_configuration.py) before opening [live.py](live.py). A model file stores weights. The server loads those weights and waits for requests. Python sends the messages. The endpoint is the address",
-  },
-  {
-    path: "week5/day2/02_model_providers/live.py",
-    title: "Week 5 · Same complaint, different provider.",
-    snippet:
-      "APIs: Pydantic, ChatOpenAI, with_structured_output | Symbols: Ticket, inspect_draft, demo_1, planted_error | Default is a replay. Add --live to measure two requests after reading LIVE.md. Choose --li",
-  },
-  {
-    path: "week5/day2/03_llm_applications/01_deadline.py",
-    title: "Week 5 · How long can we wait before trying again?",
-    snippet:
-      "Symbols: can_retry, demo_1, demo_2 | All clocks are simulated. No calls are sent. Make a prediction before each run.",
-  },
-  {
-    path: "week5/day2/03_llm_applications/02_mini_evaluation.py",
-    title: "Week 5 · Could an average hide a serious mistake?",
-    snippet:
-      "Symbols: demo_1, demo_2 | These are the slides' illustrative judgments, not results from a live model.",
-  },
-  {
-    path: "week5/day2/03_llm_applications/README.md",
-    title: "3 · From a message to a checked response",
-    snippet:
-      "A clerk clicks a button. What has to run before we show any answer? Program Listens on What crosses the boundary --- --- --- Streamlit 8501 The browser displays a form. The Python app submits a message. FastAPI 8000 POST",
-  },
-  {
-    path: "week5/day2/03_llm_applications/api.py",
-    title: "Week 5 · One checked ticket over HTTP.",
-    snippet:
-      "APIs: FastAPI, Pydantic | Symbols: Complaint, Response, analyze | From this folder run python -m uvicorn api:app Open http://127.0.0.1:8000/docs and try the",
-  },
-  {
-    path: "week5/day2/03_llm_applications/app.py",
+    path: "week5/day2/01_similarity/02_mini_ticket_search.py",
     title:
-      "Week 5 · In another terminal in this folder run python -m streamlit run app.py.",
-    snippet: "APIs: Streamlit | Symbols: main",
+      "Week 5, Day 2, Chapter 1 (Mini-Project): Interactive Ticket Search CLI (Cosine Similarity ",
+    snippet:
+      "APIs: ChatOpenAI | Symbols: load_tickets, text_to_vector, cosine, meaning_label | Start Local Qwen first in Terminal 1 ( llama-server on http://127.0.0.1:8080), then run: R",
   },
   {
-    path: "week5/day2/03_llm_applications/lesson.py",
-    title: "Replay C in the web lesson without needing a provider.",
+    path: "week5/day2/01_similarity/README.md",
+    title: "01 · Search by Meaning + Ticket Search Mini-Project (Local Qwen)",
     snippet:
-      "APIs: Pydantic, ChatPromptTemplate | Symbols: Ticket, check, replay | This short file combines the steps from lesson.py and 05_mini_chain.py in the first sectio",
+      'Real-World Problem Statement: Support staff keep resolved tickets in [tickets.csv](tickets.csv) (15 rows). When a customer complains using different words ( "rider took forever and my biryani is freezing" ), exact keywor',
+  },
+  {
+    path: "week5/day2/01_similarity/app.py",
+    title:
+      "Week 5, Day 2, Chapter 1 (Mini-Project): Streamlit Ticket Search Web App (Local Qwen)",
+    snippet:
+      "APIs: Streamlit | Symbols: main | Start Local Qwen first in Terminal 1 ( llama-server on http://127.0.0.1:8080), then run: s",
+  },
+  {
+    path: "week5/day2/02_langchain_tickets/01_ticket_chain.py",
+    title:
+      "Week 5, Day 2, Chapter 2: Turn Messy Complaints Into Structured Tickets (Local Qwen + Lang",
+    snippet:
+      "APIs: Pydantic, OpenAI, ChatOpenAI, with_structured_output | Symbols: Ticket, verify_ticket, print_ticket_card, build_local_qwen_extractor | Start Local Qwen first in Terminal 1 ( llama-server on http://127.0.0.1:8080), ",
+  },
+  {
+    path: "week5/day2/02_langchain_tickets/README.md",
+    title: "02 · Structured Tickets with Local Qwen + LangChain (35 min)",
+    snippet:
+      "Real-World Problem Statement: Messy customer complaints cannot go straight into a support queue, and even valid JSON from an LLM can hide a wrong order number. What We Are Doing: One focused Qwen-only script turns messy ",
+  },
+  {
+    path: "week5/day2/03_ticket_api_app/README.md",
+    title:
+      "03 · Morning Mini-Project: Ticket API, Web UI & CLI (Local Qwen Only)",
+    snippet:
+      "Real-World Problem Statement: Support staff need a browser form and a terminal CLI connected to one checked ticket API so complaints become safe 5-field records without duplicating rules or exposing Local Qwen directly. ",
+  },
+  {
+    path: "week5/day2/03_ticket_api_app/api.py",
+    title: "Week 5, Day 2, Chapter 3 (Mini-Project): FastAPI Ticket Backend",
+    snippet:
+      "APIs: FastAPI, Pydantic | Symbols: Complaint, health, analyze | Start from week5/day2/03_ticket_api_app/: Then open: http://127.0.0.1:8000/docs REAL-WORLD",
+  },
+  {
+    path: "week5/day2/03_ticket_api_app/app.py",
+    title:
+      "Week 5, Day 2, Chapter 3 (Mini-Project): Streamlit Support Staff UI",
+    snippet:
+      "APIs: FastAPI, Streamlit | Symbols: main | Terminal 1 (API): cd week5/day2/03_ticket_api_app && python -m uvicorn api:app Terminal 2",
+  },
+  {
+    path: "week5/day2/03_ticket_api_app/cli.py",
+    title:
+      "Week 5, Day 2, Chapter 3 (Mini-Project): Interactive Ticket API CLI Client",
+    snippet:
+      "APIs: FastAPI | Symbols: check_health, format_api_reply, send_complaint, prompt_single_complaint | (If FastAPI is already running in another terminal, this CLI reuses it automatically. Othe",
+  },
+  {
+    path: "week5/day2/03_ticket_api_app/service.py",
+    title:
+      "Week 5, Day 2, Chapter 3 (Mini-Project): Ticket-Checking Service (Local Qwen Only)",
+    snippet:
+      "APIs: FastAPI, Pydantic, ChatOpenAI | Symbols: Ticket, TicketResponse, extract_json_text, verify_and_build_response | Start Local Qwen ( llama-server on http://127.0.0.1:8080), then run: REAL-WORLD PROBLEM ST",
   },
   {
     path: "week5/day2/04_supportiq_starter/README.md",
@@ -1404,9 +1382,9 @@ export const REPO_INDEX: RepoEntry[] = [
   },
   {
     path: "week5/day2/README.md",
-    title: "Sunday · Can we trust this ticket?",
+    title: "Sunday · Build a Useful Ticket Assistant (Local Qwen Only)",
     snippet:
-      "[Week 5 setup](../README.md) · [Sunday slides](https://zafarali110.github.io/ned-ai-bootcamp-slides/module-05-day-2/) · [Practice notebook](../Module_5_Day2_Lab.ipynb) Start with Saturday’s complaint. “Order 0071 came 45",
+      "[Week 5 setup](../README.md) · [Sunday slides](https://zafarali110.github.io/ned-ai-bootcamp-slides/module-05-day-2/) · [Day 2 overview notebook](../Module_5_Day2_Lab.ipynb) Day 2 morning follows our 2 focused demos + 1 ",
   },
   {
     path: "week5/model_settings.py",

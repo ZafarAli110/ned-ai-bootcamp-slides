@@ -33,7 +33,7 @@ try{
   await page.keyboard.press("a");
   await visible("bootcamp-outline");
   const files=page.locator("[data-sunday-files] a");
-  assert.equal(await files.count(),6);
+  assert.equal(await files.count(),5);
   mkdirSync(".tmp/sunday-examples",{recursive:true});
   for(const link of await files.all()){
     const event=page.waitForEvent("download");

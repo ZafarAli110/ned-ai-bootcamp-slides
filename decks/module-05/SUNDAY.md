@@ -1,34 +1,33 @@
 # Module 5 Sunday | Instructor guide
 
-[Saturday setup](README.md) · [Deck entry](../module-05-day-2.ts) · [Morning geometry](similarity.ts) · [Model comparison](chains.ts) · [Application labs](serving.ts) · [Project and assessment](sprint.ts)
+[Saturday setup](README.md) · [Deck entry](../module-05-day-2.ts) · [Ticket search](similarity.ts) · [Qwen + LangChain & provider slides](chains.ts) · [API, UI, CLI & reliability](serving.ts) · [Project and assessment](sprint.ts)
 
-Build with `bun run build:all`. Open `dist/module-05-day-2/index.html` locally. Press O for the chapter map, N for notes and A for the course outline. Release a focused slider with Escape before using navigation shortcuts.
+All Day 2 hands-on labs run on **Local Qwen only** (`llama-server` on `http://127.0.0.1:8080`, model `qwen-local`). Provider replacement (Local Qwen vs Gemini API vs Microsoft Foundry) is **slides-only conceptual architecture** in Chapter 03.
+
+Build with `bun run build:all`. Open `dist/module-05-day-2/index.html` locally. Press O for the chapter map, N for notes, and A for the course outline.
 
 ## Before class
 
-1. From slide 12, save all six Python downloads to one empty practice folder. The deck assembles them from the displayed code. The morning app deliberately handles a single saved response. Keep the separate afternoon project starter and private reference solution outside that folder.
-2. Prepare a Python 3.12 environment using the install commands on slide 12. Test the exact files students receive. The model examples use Saturday’s settings. Preserve local credentials separately from any approved hosted account.
-3. Run `python similarity.py` and `python lesson.py`. Expect the delay to rank first at about 0.949. The two code paths should agree on 0071, print False for staff review and catch the missing category. The lesson prints also appear when another file imports it. Explain this Python behavior before reading the server log.
-4. In the download use `python live.py --live` for Saturday’s Qwen terminal settings or `python live.py --gemini` for a hidden key prompt. Close projection before entering secrets. In the bootcamp repository use [the private setup](https://github.com/ZafarAli110/ned-ai-bootcamp/blob/main/week5/LIVE.md). Run the repository live.py with --fault to reject a planted 4827 offline. Expect 4821, delivery and review True on A. Compare every summary with the source. Fictional prices are arithmetic practice.
-5. Run `python -m pytest -q` from the practice folder. Start `python -m uvicorn api:app` and `python -m streamlit run app.py` in separate terminals. In the local form paste exactly “Order #0071 came 45 minutes late. I do not want a refund.” without the quotation marks. The response must retain 0071. Try spaces, then a different message. Stop the API and resubmit. No previous success should remain.
-6. If the provider is down, skip the network call and use the recorded chain. Mark hosted comparisons as unverified unless actually run. The single-ticket replay intentionally rejects other messages with 400. It does not implement the team's live service, retries or expanded test suite.
+1. Ensure `llama-server` (Local Qwen) is running in Terminal 1 (`http://127.0.0.1:8080/health` returns 200).
+2. Test all three morning folders from the repo root:
+   - `python week5/day2/01_similarity/02_mini_ticket_search.py` and `streamlit run week5/day2/01_similarity/app.py`
+   - `python week5/day2/02_langchain_tickets/01_ticket_chain.py` (Demo 1 shows the real V1 hallucination on Case B vs the V2 fix; Demo 2 runs A, B, C and the planted `"4827"` guardrail)
+   - `python week5/day2/03_ticket_api_app/cli.py` (auto-starts FastAPI on port `8000`, calls Local Qwen on port `8080`, stops FastAPI cleanly on exit)
+   - `(cd week5/day2/03_ticket_api_app && python -m pytest -q test_api.py)`
+3. Students without a local GPU can open the three self-reliant `*_colab.ipynb` notebooks inside each Day 2 folder.
 
-## Pacing and recovery
+## Pacing
 
-| Time | Teaching move | Evidence or likely misconception |
+| Time | Teaching move | Notes |
 | --- | --- | --- |
-| 9:00 AM to 9:30 AM | Start with lost zeros. Use the two-dimensional sketch and reserve the last 10 minutes for the scale experiment. | Doubling length doubles the dot product while direction stays fixed. The toy coordinates are hand-assigned. |
-| 9:30 AM to 10:30 AM | Spend 10 minutes on the function, 20 comparing paths, 10 breaking the reply and 20 on Lab 7. | A missing slot fails before the model. A plausible invented number can pass the schema. |
-| 10:45 AM to 11:30 AM | Compare Qwen with Gemini and map Foundry on paper. Give Lab 8 the 15 minutes starting at 11:10 AM. End with a five-minute choice note. | Keep the message fixed and record changes to the model or available settings. The mock measures no provider latency. |
-| 11:30 AM to 12:00 PM | Draw three ports in five minutes. Walk through the prepared files in five more. Reserve 20 minutes for Lab 9. | One API process contains the service function. The browser never needs the provider key. |
-| 12:15 PM to 1:00 PM | Trace failures, run Lab 10 from 12:30 PM to 12:45 PM and grade the two illustrative runs. Review the brief before lunch. | Use the same cases repeatedly to spot flaky failures. One unsafe approval should stop release. |
-| 2:00 PM to 4:30 PM | Use the seven checkpoint slides to run the full 150 minutes. | Keep the service, UI, validation and tests. Drop styling and optional provider work first. |
-| 4:30 PM to 5:00 PM | Three demos, individual meeting-note extraction and the missing-policy question. | The source can support a request without proving entitlement. Save document retrieval for Module 6. |
+| 9:00 AM to 9:40 AM | Opening `#0071` check + `01_similarity/` mini-project | 15-row `tickets.csv`, CLI (`02_mini_ticket_search.py`), local Streamlit demo (`app.py`), Colab CLI (`01_similarity_colab.ipynb`). |
+| 9:40 AM to 10:30 AM | `02_langchain_tickets/` + Lab 7 | Show the live V1 hallucination on Case B (`category=delivery`), fix it with V2 (`category=food_quality`), and block `"4827"` in Python. |
+| 10:45 AM to 11:15 AM | Provider replacement (slides only) | Conceptual table: `MODEL_URL`, `MODEL_NAME`, `MODEL_KEY` across Local Qwen, Gemini API, and Microsoft Foundry. No keys needed in class. |
+| 11:15 AM to 12:15 PM | `03_ticket_api_app/` + Lab 8 | Single root command `python week5/day2/03_ticket_api_app/cli.py`, plus 2-terminal Streamlit UI and `pytest -q test_api.py`. |
+| 12:30 PM to 1:00 PM | Failures, reliability & SupportIQ handoff | Shared 8s deadline, max 2 attempts, safe logs, mocked `test_api.py`, and golden-case release gate. |
+| 2:00 PM to 4:30 PM | Class 5 · SupportIQ team sprint | 150 minutes across 7 checkpoints in `week5/day2/04_supportiq_starter/`. |
+| 4:30 PM to 5:00 PM | Team demos, transfer & Module 6 RAG bridge | 3 demos (15 min), meeting action transfer (10 min), policy evidence bridge (5 min). |
 
-Breaks run from 10:30 AM to 10:45 AM and noon to 12:15 PM. Lunch and prayer run from 1:00 PM to 2:00 PM.
+Breaks run 10:30 AM to 10:45 AM and 12:15 PM to 12:30 PM. Lunch and prayer run 1:00 PM to 2:00 PM.
 
-## TA handoff
-
-Prepare an independently runnable starter with schemas.py, llm_service.py, api.py, app.py, tests, blank configuration, README and a tracked model card. The six morning files serve as guided examples. For the project, provide sanitized samples, an initial smoke test and a configurable replay path. Keep at least one transfer case unseen. The team must explain the model choice, demonstrate missing input, malformed output and provider failure, and submit five or more representative tests. Use the weighted rubric in the deck.
-
-After changing a slide run `bun run typecheck` and `bun run check:all`. The Sunday browser check saves the six downloaded files to `.tmp/sunday-examples/`. Run the Python tests there to verify the browser exports.
+After changing a slide, run `bun run typecheck`, `bun run build:all`, `bun src/check.ts dist/module-05-day-2/index.html`, and `bun scripts/check-module5-sunday.ts`.

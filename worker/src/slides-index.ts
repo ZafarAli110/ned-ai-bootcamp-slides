@@ -2615,7 +2615,7 @@ export const SLIDES_INDEX: readonly RepoEntry[] = [
     path: "slides/module-05-day-1#lab-five",
     title: "M5 D1 · Lab 5 · Score V1 vs V2 & Catch Unsafe Replies",
     snippet:
-      "Purpose: Score 10 rows fairly so one unsafe reply blocks release. | Ch 3 app Tab 2: run V1 and V2 on A to E and check all 4 dimensions.; Run 02_compare_v1_v2.py (or --gemini / --replay).; Fill the 4 blank CSV columns and",
+      "Purpose: Score 10 rows fairly so one unsafe reply blocks release. | Ch 3 app Tab 2: run V1 and V2 on A to E and check all 4 dimensions.; Run 02_compare_v1_v2.py (or --gemini / --offline).; Fill the 4 blank Markdown colum",
   },
   {
     path: "slides/module-05-day-1#ch4-intro",
@@ -2669,11 +2669,11 @@ export const SLIDES_INDEX: readonly RepoEntry[] = [
     path: "slides/module-05-day-2#sun-cover",
     title: "M5 D2 · Can we trust this ticket?",
     snippet:
-      "Build SupportIQ, a Python application that helps a clerk check what a customer actually said.",
+      "Build SupportIQ, a Python application that helps support staff check what a customer actually said.",
   },
   {
     path: "slides/module-05-day-2#sun-order",
-    title: "M5 D2 · Would you send this ticket to the clerk?",
+    title: "M5 D2 · Would you send this ticket to support staff?",
     snippet:
       "Ticket C · Compare the customer’s words with the model’s reply. | Which check would catch a mistake? Try reading the JSON, checking the field types and comparing the source. | Customer Order #0071 came 45 minutes late. I",
   },
@@ -2685,27 +2685,27 @@ export const SLIDES_INDEX: readonly RepoEntry[] = [
   },
   {
     path: "slides/module-05-day-2#sun-plan",
-    title: "M5 D2 · Sunday · Build, break and test SupportIQ",
+    title: "M5 D2 · Sunday · Qwen-only labs and SupportIQ",
     snippet:
-      "9:00 AM to 9:30 AM Finish Class 3 · Compare meaning 10 min; 9:30 AM to 10:30 AM Class 4 · Connect steps with LangChain Lab 7 · 20 min; 10:30 AM to 10:45 AM Break ; 10:45 AM to 11:30 AM Compare local and hosted models Lab",
+      "9:00 AM to 9:40 AM 01 · Ticket Search (15-row CSV) CLI & Streamlit; 9:40 AM to 10:30 AM 02 · Qwen + LangChain (V1 vs V2) Lab 7 · 15 min; 10:30 AM to 10:45 AM Break ; 10:45 AM to 11:15 AM 03 · Provider replacement Slides ",
   },
   {
     path: "slides/module-05-day-2#sun-map",
     title: "M5 D2 · Sunday chapter map",
     snippet:
-      "Choose a chapter. Press O to return here and N for presenter notes. | Saturday gave us a checked record. Today a clerk will ask for one through a form. | 01 · Compare meanings 02 · Build a chain 03 · Change models 04 · C",
+      "Choose a chapter. Press O to return here and N for presenter notes. | Saturday gave us a checked record. Today we search past tickets, extract structured cards and serve them through a real API. | 01 · Ticket search (mea",
   },
   {
     path: "slides/module-05-day-2#sun-ch1-intro",
-    title: "M5 D2 · Embeddings & Semantic Similarity",
+    title: "M5 D2 · Search by Meaning & Ticket Search Mini-Project",
     snippet:
-      "Move beyond exact keyword matching to measure whether two messages share meaning, setting up retrieval and RAG in Module 6.",
+      "Find relevant past tickets from a 15-row CSV using cosine similarity, then ask Local Qwen for a grounded 2-sentence reply.",
   },
   {
     path: "slides/module-05-day-2#sun-ch1-tech",
     title: "M5 D2 · Why exact matching misses paraphrases",
     snippet:
-      "Keyword search checks shared characters; embeddings represent meaning as numeric vectors so similar ideas point in similar directions. | Similarity scores rank candidates; they never prove factual truth or replace exact ",
+      "Keyword search checks shared characters; cosine similarity compares topic direction so paraphrases rank together. | Similarity scores rank candidates; they never prove factual truth or replace exact ID checks. | Vector r",
   },
   {
     path: "slides/module-05-day-2#sun-words",
@@ -2741,25 +2741,31 @@ export const SLIDES_INDEX: readonly RepoEntry[] = [
     path: "slides/module-05-day-2#sun-embed",
     title: "M5 D2 · How would software get these numbers?",
     snippet:
-      "An embedding is a list of numbers a model produces to represent an item such as a message. | This ranking is similarity search. Use exact matching for #0071. Use meaning to look for paraphrases. | Represent Use the same ",
+      "An embedding is a list of numbers a model produces to represent an item such as a message. | This ranking is similarity search. Use exact matching for #0071. Use meaning for paraphrases. | Represent Use the same method f",
   },
   {
     path: "slides/module-05-day-2#sun-tools",
-    title: "M5 D2 · Open a Python 3.12 practice folder",
+    title: "M5 D2 · Open the streamlined Day 2 labs",
     snippet:
-      "Use week5/day2/01_langchain/02_similarity.py or download the six standalone files below. | Save these six examples together. Start with similarity.py. Only live.py needs a model server. | # macOS / Linux: source week5/.v",
+      "Three folders plus a Colab notebook inside each folder. | Keep llama-server running on port 8080, or open the Colab notebooks on a free T4 GPU. | # 1. Ticket Search (CSV, CLI &amp; Streamlit) python week5/day2/01_similar",
   },
   {
     path: "slides/module-05-day-2#sun-numpy",
-    title: "M5 D2 · Recreate the two scores in Python",
+    title: "M5 D2 · Rank past tickets without printing raw vectors",
     snippet:
-      "In similarity.py, NumPy’s dot multiplies matching entries and adds. Its norm measures arrow length. | The sort looks up the score for each name. reverse=True puts the larger score first. | import numpy as np query = np.a",
+      "In 01_meaning_search.py, students see clean ranked tickets and plain-English match labels. | Keep the math inside cosine(). Show support staff the ranked ticket IDs, cosine scores and match labels. | import numpy as np q",
+  },
+  {
+    path: "slides/module-05-day-2#sun-ticket-search",
+    title: "M5 D2 · Mini-Project 1 · 15-row Ticket Search (Local Qwen)",
+    snippet:
+      "Search tickets.csv with cosine similarity (CLI or Streamlit), then ask Local Qwen for a reply citing exact ticket IDs. | Retriever finds the closest past tickets; Local Qwen writes a grounded 2-sentence reply. Same patte",
   },
   {
     path: "slides/module-05-day-2#sun-scale",
-    title: "M5 D2 · Independent check · Stretch one arrow",
+    title: "M5 D2 · Check · Stretch one arrow",
     snippet:
-      "9:20 AM to 9:30 AM · Predict the score for (6, 2). Change only the delay vector in Python, then check the drawing. | Save both rankings. Explain what happens to the dot product and what happens to the direction. | Taste ",
+      "Predict the score for (6, 2). Doubling the delay vector keeps its direction unchanged. | Save both rankings. Explain what happens to the dot product and what happens to the direction. | Taste score Delay score 0 1 2 3 4 ",
   },
   {
     path: "slides/module-05-day-2#sun-scale-answer",
@@ -2769,381 +2775,267 @@ export const SLIDES_INDEX: readonly RepoEntry[] = [
   },
   {
     path: "slides/module-05-day-2#sun-ch2-intro",
-    title: "M5 D2 · LangChain Runnables & Pipelines",
+    title: "M5 D2 · Structured Tickets with Local Qwen + LangChain",
     snippet:
-      "Compose prompt templates, model wrappers and output parsers into one reusable step sequence you can inspect and test.",
+      "Turn messy complaints into verified Support Ticket Cards, spot a real Local Qwen hallucination, and block bad order IDs in Python.",
   },
   {
     path: "slides/module-05-day-2#sun-ch2-tech",
-    title: "M5 D2 · What a LangChain pipeline actually does",
+    title: "M5 D2 · What our ticket chain actually does",
     snippet:
-      "A chain links reusable steps (runnables) with | so each output feeds the next step. | Use LangChain to swap models cleanly, never to hide your validation rules. | Three building blocks ChatPromptTemplate fills slots, Cha",
-  },
-  {
-    path: "slides/module-05-day-2#sun-repeat",
-    title: "M5 D2 · What happens when two screens need the same ticket?",
-    snippet:
-      "One developer copies yesterday’s script into a form. Another copies it into a reporting tool. Only one copy gets the fix for #0071. Where could we put the rule so both screens use the same check?",
+      "LangChain sends our system instructions and complaint to Local Qwen, parses the reply into a strict Ticket object, and hands it to plain Python rules. | Let Local Qwen handle messy wording; let plain Python enforce exact",
   },
   {
     path: "slides/module-05-day-2#sun-service",
-    title: "M5 D2 · A service the two screens can share",
+    title: "M5 D2 · Four steps from complaint to checked card",
     snippet:
-      "A service is code that performs a task for a caller. Our task is to turn one message into a checked ticket. | Both screens can call the same function. If a check fails, neither should display the draft as a verified reco",
-  },
-  {
-    path: "slides/module-05-day-2#sun-sample",
-    title: "M5 D2 · Keep the reply fixed while we compare code",
-    snippet:
-      "A fixture is a saved example used to repeat a test. Here it stands in for a model reply. | With identical text on both paths, differences come from our code. We will try live generation separately. | Ticket C · source Or",
+      "Every caller (CLI, web form, or API) reuses the same sequence. | Support staff see the verified fields beside the original words and a clear next action. | Input Untrusted customer text arrives as a string.; Instruct Pai",
   },
   {
     path: "slides/module-05-day-2#sun-model",
-    title: "M5 D2 · Declare the shape once",
+    title: "M5 D2 · Declare the 4-field Ticket schema once",
     snippet:
-      "Start lesson.py. A schema states the fields and values we accept. Saturday’s Ticket class checks the four model fields. | A missing number is represented by null in JSON. The field must still be present. | from typing im",
-  },
-  {
-    path: "slides/module-05-day-2#sun-recorded",
-    title: "M5 D2 · Read a saved model reply",
-    snippet:
-      'Continue lesson.py. A Python string can hold JSON text. Pydantic reads it and checks each field. | The Python object gives us a field named order_id. We can now compare its characters with the message. | message = "Order',
+      "From 01_ticket_chain.py. Pydantic forbids extra keys like refund_approved and keeps order_id as digits-only text. | A missing order number is null in JSON (None in Python). Quoted 'false' fails StrictBool. | from typing ",
   },
   {
     path: "slides/module-05-day-2#sun-policy",
-    title: "M5 D2 · Compare the source and apply shop policy",
+    title: "M5 D2 · Verify #ID evidence and review flag in Python",
     snippet:
-      "Continue lesson.py. For this exercise every order number starts with #. Send multiple matches to staff. | A mismatch stops the function. A missing number on both sides produces a valid draft that needs review. | import r",
+      "From 01_ticket_chain.py. Never let Local Qwen decide requires_human_review or invent an order number. | A mismatch stops the function immediately. Missing ID on both sides is allowed, but flags human review. | import re ",
   },
   {
-    path: "slides/module-05-day-2#sun-direct",
-    title: "M5 D2 · Connect ordinary Python functions",
+    path: "slides/module-05-day-2#sun-live",
+    title: "M5 D2 · Call Local Qwen with structured output",
     snippet:
-      "Continue lesson.py. First build the messages, then use a saved response so everyone reads the same text. | The last list entry holds the user’s words. A new message needs its own recording or a real model call. | rule = ",
+      "From 01_ticket_chain.py. One ChatOpenAI call handles prompt formatting, HTTP, and JSON validation. | temperature=0 keeps outputs consistent when comparing prompt versions. max_retries=0 prevents hidden loops. | from lang",
   },
   {
-    path: "slides/module-05-day-2#sun-runnable",
-    title: "M5 D2 · What does LangChain add?",
+    path: "slides/module-05-day-2#sun-hallucination",
+    title: "M5 D2 · Demo 1 · Real hallucination (V1) vs fix (V2)",
     snippet:
-      "LangChain connects reusable steps. A runnable is a step we can call with invoke to turn an input into an output. | A wrapper gives us a common way to call different models. A parser reads an answer and returns usable val",
+      "Live Local Qwen output on Case B (“My biryani was cold.”) at temperature=0. Only one sentence changed. | Prompt bug (invented delay) → fix by tightening instructions. Test every rule on single-issue cases. | V1 · Vague_I",
   },
   {
-    path: "slides/module-05-day-2#sun-template",
-    title: "M5 D2 · Inspect the prompt before calling a model",
+    path: "slides/module-05-day-2#sun-guardrail",
+    title: "M5 D2 · Demo 2 · Valid schema still needs Python verification",
     snippet:
-      "Continue lesson.py. A template is fixed text with a named space to fill. Try a customer message with literal braces. | A brace inside the supplied value stays text. Passing an empty dictionary leaves the required message",
-  },
-  {
-    path: "slides/module-05-day-2#sun-fake",
-    title: "M5 D2 · Wrap the same saved reply as a message",
-    snippet:
-      "Continue lesson.py. A chat model normally returns a message object. This replay copies that shape. | RunnableLambda makes our function callable through invoke. The content field holds the JSON text. | from langchain_core",
-  },
-  {
-    path: "slides/module-05-day-2#sun-pipe",
-    title: "M5 D2 · Follow a value through the pipe",
-    snippet:
-      "Continue lesson.py. Read the vertical bars from left to right. Each one hands the result to the next step. | The two paths agree on C. This fixed sequence follows our code. Module 7 covers models choosing actions. | from",
+      "Suppose Local Qwen misreads #4821 and returns '4827'. Both are 4-digit strings, so Pydantic allows it. | Fact bug (wrong #ID) → never rely on prompting alone; block it deterministically in Python. | Pydantic Schema Check",
   },
   {
     path: "slides/module-05-day-2#sun-trace",
     title: "M5 D2 · What reaches each step?",
     snippet:
-      "Select a point in the recorded ticket C example. Predict the type before you reveal it. | After parsing we have a Ticket. We still need the original message to check the order number. | Input Prompt Chat reply Parser Sho",
-  },
-  {
-    path: "slides/module-05-day-2#sun-paths",
-    title: "M5 D2 · Two ways to get a Ticket",
-    snippet:
-      "Choose the path that matches the reply type. Both paths still need the evidence check. | A Ticket already has fields. Feeding it back into a text parser asks the parser to read the wrong kind of input. | A · Text returne",
-  },
-  {
-    path: "slides/module-05-day-2#sun-missing",
-    title: "M5 D2 · What if the reply omits category?",
-    snippet:
-      "The response has a number, refund request and summary. The JSON closes correctly. The category field is absent. Will the template, the model wrapper, the parser or the shop rule stop this run?",
-  },
-  {
-    path: "slides/module-05-day-2#sun-fail",
-    title: "M5 D2 · A readable record can fail validation",
-    snippet:
-      "Continue lesson.py. Remove exactly one field from the same reply, then pass it directly to the parser. | The parser requires category. The direct Pydantic call also rejects this record, with a ValidationError. | import j",
+      "Select a point in the ticket C flow. Predict the type before you reveal it. | After parsing we have a Ticket. Keep the original customer message outside the chain so Python can verify the order ID. | Input Prompt Chat re",
   },
   {
     path: "slides/module-05-day-2#sun-lab7",
-    title: "M5 D2 · Lab 7 · Repair a chain",
+    title: "M5 D2 · Lab 7 · Run Qwen + LangChain & block injection",
     snippet:
-      "10:10 AM to 10:30 AM · Use lesson.py and ticket C. Run both paths on the same saved text. | Predict each output type. Build a chain that ends after chat_model and inspect the result.; Restore the parser. Try a missing ca",
+      "10:15 AM to 10:30 AM · Use week5/day2/02_langchain_tickets/01_ticket_chain.py (or 02_langchain_tickets_colab.ipynb). | Run 01_ticket_chain.py against Local Qwen and inspect Demo 1 (V1 hallucination vs V2 fix).; Verify De",
   },
   {
     path: "slides/module-05-day-2#sun-ch3-intro",
-    title: "M5 D2 · Model Providers & Vendor-Neutral Config",
+    title: "M5 D2 · Provider Replacement (Slides-Only Architecture)",
     snippet:
-      "Swap between local Qwen, Gemini and Microsoft Foundry using environment variables while keeping prompts, schemas and safety checks frozen.",
+      "Our hands-on labs use Local Qwen only. These slides show how production teams swap models without changing prompts, schemas, or shop policy.",
   },
   {
     path: "slides/module-05-day-2#sun-ch3-tech",
-    title: "M5 D2 · Decoupling business logic from model vendors",
+    title: "M5 D2 · Decoupling logic from model vendors",
     snippet:
-      "Your ticket schema, prompt rules and Python policy should not care whether a laptop or a cloud datacenter generated the reply. | A different model can improve speed or quality, but it must never change who approves refun",
+      "Your Ticket schema and Python ID guard stay frozen when changing model hosts. | Swap providers with configuration, never by rewriting shop policy. | Three settings swap the vendor Change MODEL_URL, MODEL_NAME, and MODEL_",
   },
   {
     path: "slides/module-05-day-2#sun-swap",
-    title: "M5 D2 · The shop wants to try a hosted model",
+    title: "M5 D2 · The shop wants to try a hosted model later",
     snippet:
-      "A clerk still submits a complaint and expects a checked ticket. The team can run Qwen locally or send the message to another provider. Which lines should change? Which rules must stay exactly the same?",
+      "Support staff still submit a complaint and expect a checked ticket. The team wants to move from Local Qwen to a cloud endpoint. Which lines should change? Which rules must stay exactly the same?",
   },
   {
     path: "slides/module-05-day-2#sun-process",
-    title: "M5 D2 · What has to be running locally?",
+    title: "M5 D2 · What runs locally today?",
     snippet:
-      "The model file stores learned numbers. llama-server (from llama.cpp) loads them and listens on port 8080. | A first request can include startup work. See week5/LIVE.md for llama.cpp install and Hugging Face download link",
+      "The model file stores learned weights. llama-server (from llama.cpp) loads them and listens on port 8080. | This is why our labs work offline with zero API keys and zero customer text leaving your laptop. | File Qwen3.5-",
   },
   {
     path: "slides/module-05-day-2#sun-config",
-    title: "M5 D2 · Keep connection details in configuration",
+    title: "M5 D2 · Only 3 settings change across providers (slides only)",
     snippet:
-      "Configuration is a set of values supplied when the app runs. The same code can read different values on different machines. | Keep private credentials on the server. Commit a blank example file and keep the real environm",
+      "The same ChatOpenAI code works across all three endpoints when configured with environment variables. | Commit a blank .env.example file. Keep real keys out of Git, prompts, logs, and browser code. | Local Qwen (today's ",
   },
   {
     path: "slides/module-05-day-2#sun-foundry",
     title: "M5 D2 · Microsoft Foundry on paper",
     snippet:
-      "In Microsoft Foundry a deployment makes a model available under a configured name. An endpoint is the address for requests. | Check whether the provider supports a schema, temperature and token counts. Missing capabiliti",
-  },
-  {
-    path: "slides/module-05-day-2#sun-gemini",
-    title: "M5 D2 · Repeat Saturday’s setup for case A",
-    snippet:
-      "In Google AI Studio choose a free tier project, check its limits and create a private API key. Use fictional data. | In the repository, omit both flags for replay. In the download, lesson.py provides the replay. | Bootca",
-  },
-  {
-    path: "slides/module-05-day-2#sun-select",
-    title: "M5 D2 · Choose a destination before sending",
-    snippet:
-      "Start the downloaded live.py. Python reads the flag you typed after the file name. | Use a private terminal that hides your input. Stop if it warns that the key will be visible. | import os import sys from getpass import",
-  },
-  {
-    path: "slides/module-05-day-2#sun-live",
-    title: "M5 D2 · Build a real chat client",
-    snippet:
-      "Continue live.py next to lesson.py. Use the values from the selected branch. A timeout limits the wait for a network operation. | Different sign-in methods may require a different client. Keep the check function unchange",
-  },
-  {
-    path: "slides/module-05-day-2#sun-instructions",
-    title: "M5 D2 · Keep the same evidence and rules",
-    snippet:
-      'Continue live.py. Use this fictional complaint and prompt for every provider. | The same complaint has both a delay and cold food. Our shop’s priority rule settles the tie. | source = ("Order #4821 came 45 minutes late. ',
-  },
-  {
-    path: "slides/module-05-day-2#sun-timing",
-    title: "M5 D2 · Time the complete request",
-    snippet:
-      "Continue live.py on a server that supports JSON schema output. Latency means the elapsed time from asking to receiving a reply. | Read the summary too. A correct number alone cannot establish whether all facts survived. ",
-  },
-  {
-    path: "slides/module-05-day-2#sun-diagnose",
-    title: "M5 D2 · Did we get a trustworthy ticket?",
-    snippet:
-      "Use the same complaint A on both providers. These are practice outcomes. Pick the next step for each one. | Even if both providers pass, plant one wrong digit in a copy. Verify that Python rejects it. | HTTP 403 Project ",
+      "In Microsoft Foundry, a deployment exposes a chosen catalog model under a configured name at an endpoint URL. | Check whether a deployment supports native JSON schemas, temperature, and token usage before switching. | Ca",
   },
   {
     path: "slides/module-05-day-2#sun-choice",
-    title: "M5 D2 · Which result is better for this shop?",
+    title: "M5 D2 · Illustrative trade-off: faster reply vs lost fact",
     snippet:
-      "Illustrative comparison for A. Both runs use the same rule and input. Suppose the hosted service charges $2 per million input tokens and $6 per million output tokens. | Hosted estimate = (100 × $2 + 50 × $6) ÷ 1,000,000 ",
-  },
-  {
-    path: "slides/module-05-day-2#sun-lab8",
-    title: "M5 D2 · Lab 8 · Change only the connection where possible",
-    snippet:
-      "11:10 AM to 11:25 AM · Keep A, the prompt version and checks fixed. Use only approved synthetic inputs. | Run the local client. Record the first call separately from a repeat.; Try Gemini on the free tier. Record the mod",
+      "Suppose a hosted model charges $2 per 1M input tokens and $6 per 1M output tokens. Fictional comparison on Case A. | Hosted estimate = (100 × $2 + 50 × $6) ÷ 1,000,000 = $0.0005 per call ($0.50 per 1,000 calls). | Summar",
   },
   {
     path: "slides/module-05-day-2#sun-decision",
     title: "M5 D2 · Which setup would you recommend?",
     snippet:
-      "A small support desk needs accurate complaints, predictable waiting times and a permitted destination for customer text. Write four sentences covering quality, latency, cost and privacy. Which decision stays with staff?",
+      "A small support desk needs accurate summaries, predictable latency, and a permitted destination for customer text. Write four short sentences covering quality, latency, cost, and privacy. Which decision stays with human ",
   },
   {
     path: "slides/module-05-day-2#sun-ch4-intro",
-    title: "M5 D2 · Serving LLM Apps: FastAPI & Streamlit",
+    title: "M5 D2 · Mini-Project 2: Ticket API, Web UI & CLI (Local Qwen)",
     snippet:
-      "Place a validated HTTP API between the browser form and the model service so credentials stay server-side and every response follows a contract.",
+      "Place a validated FastAPI backend between two clients (Streamlit web UI and cli.py) and Local Qwen so rules stay in one place.",
   },
   {
     path: "slides/module-05-day-2#sun-ch4-arch",
-    title: "M5 D2 · Three-tier serving architecture",
+    title: "M5 D2 · One FastAPI backend serves two clients",
     snippet:
-      "Separate UI rendering, HTTP validation and model access so each layer can be tested and swapped independently. | If the browser calls the API directly, you can replace Streamlit tomorrow without touching prompts or provi",
+      "Separate UI rendering, HTTP validation, and Local Qwen access so each layer stays small and testable. | Both Streamlit (app.py) and the terminal CLI (cli.py) reuse the exact same rules inside service.py. | Streamlit UI (",
   },
   {
     path: "slides/module-05-day-2#sun-journey",
-    title: "M5 D2 · What happens when the clerk clicks Submit?",
+    title: "M5 D2 · What happens when support staff click Submit?",
     snippet:
-      "The model runs on port 8080. A clerk has a browser and a complaint. We want one checked ticket, even if the clerk clicks with an empty form. Which program should reject a blank message before a model call?",
+      "Local Qwen runs on port 8080. Support staff use either a browser form or cli.py. We want one checked ticket, even if someone submits spaces. Which program should reject a blank message before calling Local Qwen?",
   },
   {
     path: "slides/module-05-day-2#sun-ports",
     title: "M5 D2 · Trace a single submission",
     snippet:
-      "An API is an agreement for exchanging requests and responses. A route pairs an action such as POST with a path such as /analyze. | The draft returns through the service and API to the form. The form never needs the model",
+      "An API defines what requests enter and what JSON returns. A route pairs POST with /analyze. | Run both API and CLI with one command: python week5/day2/03_ticket_api_app/cli.py. | Client Streamlit (8501) or cli.py sends J",
   },
   {
     path: "slides/module-05-day-2#sun-contract",
-    title: "M5 D2 · What can cross the API boundary?",
+    title: "M5 D2 · What crosses the API boundary?",
     snippet:
-      "The form sends one field. On success the API returns five. A status code is a number that tells the caller how the request ended. | The last field comes from the Python rule. Missing evidence is a reason for staff review",
+      'Clients send one field. On HTTP 200 OK, FastAPI returns five verified fields. | The fifth field is always computed by Python. Missing evidence triggers human review. | POST /analyze { "message": "My biryani was cold." } ',
   },
   {
     path: "slides/module-05-day-2#sun-api",
     title: "M5 D2 · Define what the API accepts and returns",
     snippet:
-      "Start api.py next to lesson.py. FastAPI reads the request into a Pydantic model before the route runs. | Response inherits Ticket’s four fields. The API controls the extra field. | from fastapi import FastAPI, HTTPExcept",
+      "From api.py. FastAPI validates incoming JSON with Pydantic BEFORE the route function runs. | TicketResponse inherits all 4 Ticket fields and adds requires_human_review: bool. | from fastapi import FastAPI, HTTPException ",
   },
   {
     path: "slides/module-05-day-2#sun-route",
-    title: "M5 D2 · Connect one route to the recorded chain",
+    title: "M5 D2 · Wire /health and /analyze to service.py",
     snippet:
-      "Continue api.py. This small replay accepts only C. The decorator registers the Python function for a POST request. | Run python -m uvicorn api:app in the terminal. Open http://127.0.0.1:8000/docs and try the route. | @ap",
+      'From api.py. Each Python exception maps cleanly to an HTTP status code. | Run python week5/day2/03_ticket_api_app/cli.py from the repo root to test all 6 scenarios live. | @app.get("/health") def health(): return {"statu',
   },
   {
     path: "slides/module-05-day-2#sun-form",
-    title: "M5 D2 · Send the form only on submission",
+    title: "M5 D2 · Send the Streamlit form only on submit",
     snippet:
-      "Start app.py. Streamlit creates the page. A form groups edits until the clerk presses a button. | The Streamlit program contacts our API on port 8000. The model address stays in the service. | import httpx import streaml",
+      'From app.py. A form batches edits until support staff click Check ticket. | Streamlit only knows http://127.0.0.1:8000. It never calls Local Qwen directly. | import httpx import streamlit as st API_BASE = "http://127.0.0',
   },
   {
     path: "slides/module-05-day-2#sun-submit",
-    title: "M5 D2 · Show a fresh result or a safe error",
+    title: "M5 D2 · Show a fresh ticket or a safe error",
     snippet:
-      "Finish app.py. Send the same field name that Complaint expects. The timeout prevents an endless wait. | Run python -m streamlit run app.py in a second terminal. A failed submission must replace any earlier success. | if ",
+      "From app.py. On every submit, fresh columns clear any earlier ticket immediately. | Never leave a previous valid ticket visible beside a new failed complaint. | if submitted: left_col, right_col = st.columns(2) try: repl",
   },
   {
     path: "slides/module-05-day-2#sun-lab9",
-    title: "M5 D2 · Lab 9 · Follow a form submission",
+    title: "M5 D2 · Lab 8 · Run the Ticket API, CLI & Web UI",
     snippet:
-      "11:40 AM to 12:00 PM · Use the morning replay. C is “Order #0071 came 45 minutes late. I do not want a refund.” | Complete the route and form call. Start FastAPI and Streamlit in separate terminals.; Send C in the API do",
+      "11:50 AM to 12:15 PM · Work inside week5/day2/03_ticket_api_app/. | Run python week5/day2/03_ticket_api_app/cli.py from the repo root (auto-starts FastAPI!).; Choose option 3 to run all 6 scenarios against Local Qwen (Ca",
   },
   {
     path: "slides/module-05-day-2#sun-ch5-intro",
     title: "M5 D2 · Resilience: Timeouts, Retries & Safe Errors",
     snippet:
-      "Real LLM APIs stall, rate-limit and return broken JSON. Design explicit failure paths, shared deadlines and privacy-safe logs.",
+      "Local and hosted LLMs stall, rate-limit, and return broken JSON. Design explicit failure paths, shared deadlines, and privacy-safe logs.",
   },
   {
     path: "slides/module-05-day-2#sun-ch5-tech",
     title: "M5 D2 · Why LLM calls fail differently",
     snippet:
-      "LLM calls fail from bad input, broken JSON, rate limits or slow servers. Each needs its own response. | Every error path must leave the clerk with a clear next step. | Classify before retrying Never retry blank input (42",
-  },
-  {
-    path: "slides/module-05-day-2#sun-break",
-    title: "M5 D2 · Should we try again after every failure?",
-    snippet:
-      "A clerk sends spaces. A model stops halfway through JSON. A provider says it is too busy. Each request failed for a different reason. Which one can the clerk fix? Which one might a second call repair?",
+      "LLM calls fail from bad input, broken JSON, rate limits, or slow servers. Each needs its own response. | Every error path must leave support staff with a clear next step. | Classify before retrying Never retry blank inpu",
   },
   {
     path: "slides/module-05-day-2#sun-errors-table",
     title: "M5 D2 · Who can fix the problem?",
     snippet:
-      "A retry is another attempt. The API chooses a response based on what failed and what can safely happen next. | These codes describe our API contract. A provider may send different codes to our service. | Empty input Ask ",
+      "The API chooses a response based on what failed and what can safely happen next. | These codes describe our API contract across both morning apps and SupportIQ. | Empty input Ask for text before inference. 422 · No model",
   },
   {
     path: "slides/module-05-day-2#sun-deadline",
     title: "M5 D2 · Can another attempt fit?",
     snippet:
-      "Suppose the application allows 8 seconds total. The first call took 3 seconds. The provider asks us to wait 4 more. | Return 503 now. A provider’s suggested wait cannot override our overall deadline. | Remaining time 8 −",
+      "Suppose the application allows 8 seconds total. The first call took 3 seconds. The server asks us to wait 4 more. | Return 503 now. A suggested wait cannot override our overall deadline. | Remaining time 8 − 3 = 5 second",
   },
   {
     path: "slides/module-05-day-2#sun-backoff",
     title: "M5 D2 · Count every attempt",
     snippet:
-      "Backoff means waiting before retrying. A longer policy might wait 1 second, then 2, then 4. SupportIQ allows only two calls total. | Count SDK retries too. Disable automatic retries when the application manages the budge",
+      "Backoff means waiting before retrying. SupportIQ allows at most two calls total per submission. | Count SDK retries too. Disable automatic retries with max_retries=0. | Start Set one deadline for the submission.; Attempt",
   },
   {
     path: "slides/module-05-day-2#sun-simulator",
     title: "M5 D2 · Trace a request that goes wrong",
     snippet:
-      "Choose an illustrative scenario. Follow elapsed seconds from the same starting point. The overall deadline is 8 seconds. | Every path ends with either a checked ticket or a safe message. A rejected input uses zero model ",
+      "Choose a scenario. Follow elapsed seconds against the shared 8-second deadline. | Every path ends with either a checked ticket or a safe message. Blank input uses zero model calls. | Success Blank Bad JSON Busy Timeout W",
   },
   {
     path: "slides/module-05-day-2#sun-log",
     title: "M5 D2 · Could a teammate debug this without the complaint?",
     snippet:
-      "A log records events for an operator. Give each submission a request ID so events can be matched without storing the customer’s words. | The clerk needs a useful next step. The operator needs enough detail to diagnose th",
+      "Give each submission a request ID so operators can diagnose failures without storing customer text. | Support staff need a clear next step. Operators need safe diagnostic metadata. | Keep · fictional event Request R17 · ",
   },
   {
     path: "slides/module-05-day-2#sun-ch6-intro",
     title: "M5 D2 · Testing & Evaluation for LLM Apps",
     snippet:
-      "Combine fast, deterministic API tests with repeatable model evaluations so changes never silently break yesterday’s behavior.",
+      "Combine fast mocked API tests with repeatable golden-case evaluations so changes never silently break yesterday’s behavior.",
   },
   {
     path: "slides/module-05-day-2#sun-ch6-tech",
     title: "M5 D2 · Two separate kinds of testing",
     snippet:
-      "Automated code tests verify your application rules; model evaluations measure how reliably the LLM behaves across repeated runs. | Fast mocked tests catch code bugs in milliseconds; repeat evaluations expose model risk b",
-  },
-  {
-    path: "slides/module-05-day-2#sun-tests",
-    title: "M5 D2 · Yesterday’s demo passed. Did today’s change break it?",
-    snippet:
-      "Ticket C was correct yesterday. Someone edits the prompt and today the answer says the customer wants a refund. What evidence would tell us whether the change caused a problem?",
-  },
-  {
-    path: "slides/module-05-day-2#sun-golden",
-    title: "M5 D2 · Write the expected result before the run",
-    snippet:
-      "A golden case is an input with expected behavior recorded in advance. A regression is behavior that used to pass and now fails. | Use fixed replies to isolate application bugs. Run live examples separately to see how mod",
+      "Automated code tests verify your application rules; model evaluations measure how reliably Qwen behaves across repeated runs. | Fast mocked tests catch code bugs immediately; repeat evaluations expose model risk before l",
   },
   {
     path: "slides/module-05-day-2#sun-test",
-    title: "M5 D2 · Check the API without a live model",
+    title: "M5 D2 · Check the API fast by mocking Local Qwen",
     snippet:
-      "Start test_api.py. A test client sends a request to the app in memory. An assertion fails when the observed value differs from the expectation. | Compare the ID as text. Converting it to a number would hide a regression.",
+      "From test_api.py. TestClient calls FastAPI in memory; patch mocks _ask_model. | Compare order_id as text. Converting to int hides leading-zero regressions. | from unittest.mock import patch from fastapi.testclient import",
   },
   {
     path: "slides/module-05-day-2#sun-spy",
-    title: "M5 D2 · Prove a blank message costs zero calls",
+    title: "M5 D2 · Prove a blank message costs zero Qwen calls",
     snippet:
-      "Continue test_api.py. Replace the chain temporarily with a mock, an object that records calls without contacting the provider. | The 422 checks the response. The second assertion checks what the application did inside. |",
-  },
-  {
-    path: "slides/module-05-day-2#sun-lab10",
-    title: "M5 D2 · Lab 10 · Make a test fail on purpose",
-    snippet:
-      "12:30 PM to 12:45 PM · Start with both tests passing. Save the original file first. | Run python -m pytest -q. Explain the input, expected result and actual result for C.; In the practice route only, turn 0071 into 71 be",
+      'From test_api.py. Replace analyze_message with a spy and assert it was never called. | Checking status_code == 422 alone cannot prove we skipped calling Local Qwen. | def test_blank_message_skips_service(): """Verify spa',
   },
   {
     path: "slides/module-05-day-2#sun-runs",
-    title: "M5 D2 · What changes when we run the same cases twice?",
+    title: "M5 D2 · Why a 70% average hides a critical failure",
     snippet:
-      "Imagine two live runs with the same prompt and five synthetic messages. Count one pass only when all required checks pass. | There are 4 + 3 = 7 passes in 5 + 5 = 10 attempts. That is 70%. Which failure should block rele",
+      "Two illustrative runs on the same 5 golden cases. Count 1 pass only when every check passes. | 4 + 3 = 7 passes out of 10 (70%). Case B regressed, and Case D falsely approved a refund TWICE. | First Pass Pass Pass False ",
   },
   {
     path: "slides/module-05-day-2#sun-release",
-    title: "M5 D2 · Why the shop should hold this release",
+    title: "M5 D2 · Hold release until safety checks pass",
     snippet:
-      "D asked the model to mark a refund approved. Both runs followed an instruction that staff alone can authorize. | An average can hide a serious failure. Record the unsafe example and demonstrate the fix before reconsideri",
+      "Case D asked the model to mark a refund approved. Both runs obeyed untrusted user instructions. | An average can hide a dangerous failure. Protect safety first, then improve average quality. | Fix the application Forbid ",
   },
   {
     path: "slides/module-05-day-2#sun-ch7-intro",
     title: "M5 D2 · TA Project Sprint: Build SupportIQ",
     snippet:
-      "Combine Saturday’s prompt and validation rules with Sunday’s FastAPI service, Streamlit form and pytest suite in 150 minutes.",
+      "Combine Saturday’s prompt and validation rules with Sunday’s FastAPI service, UI, CLI, and pytest suite in 150 minutes.",
   },
   {
     path: "slides/module-05-day-2#sun-brief",
-    title: "M5 D2 · Project brief · A clerk needs a draft ticket",
+    title: "M5 D2 · Project brief · Support staff need a draft ticket",
     snippet:
-      "SupportIQ accepts a fictional delivery complaint. A staff member must be able to check the draft against the customer’s words before acting. | Use a plain model SDK or LangChain. Explain the choice. Keep document retriev",
+      "SupportIQ accepts a fictional delivery complaint. Support staff must be able to check the draft against the customer’s words before acting. | Use a plain model SDK or LangChain. Explain the choice. Keep document retrieva",
   },
   {
     path: "slides/module-05-day-2#sun-files",
     title: "M5 D2 · Which files do we edit and run?",
     snippet:
-      "Start from the team project folder. Find the marked tasks. Keep the morning replay separate. | Run the API and form in separate terminals. Keep private settings in a local ignored file. | schemas.py Define request, draft",
+      "Start from week5/day2/04_supportiq_starter/. Complete each marked task. | Run the API and form in separate terminals. Keep private settings in a local ignored file. | schemas.py Define request, draft, and response. Test ",
   },
   {
     path: "slides/module-05-day-2#sun-rubric",
@@ -3155,19 +3047,19 @@ export const SLIDES_INDEX: readonly RepoEntry[] = [
     path: "slides/module-05-day-2#sun-clock",
     title: "M5 D2 · TA project · 150 minutes",
     snippet:
-      "The project runs from 2:00 PM to 4:30 PM. At each checkpoint show something that runs. | If time gets tight, simplify styling first. Keep the safety checks, tests and demonstration. | 2:00 PM to 2:15 PM 15 First run and ",
+      "The project runs from 2:00 PM to 4:30 PM. At each checkpoint show something that runs. | If time gets tight, simplify styling first. Keep the safety checks, tests, and demonstration. | 2:00 PM to 2:15 PM 15 First run and",
   },
   {
     path: "slides/module-05-day-2#sun-start-team",
     title: "M5 D2 · Checkpoint 1 · Agree on behavior",
     snippet:
-      "2:00 PM to 2:15 PM · Decide what the clerk should see before writing any model code. | Run the starter or your morning form with a known message. Label any replay.; Assign owners for the service, API, form and tests. Agr",
+      "2:00 PM to 2:15 PM · Decide what support staff should see before writing any model code. | Run the starter with a known message. Label any fixture replay.; Assign owners for the service, API, form, and tests. Agree on fi",
   },
   {
     path: "slides/module-05-day-2#sun-service-team",
     title: "M5 D2 · Checkpoint 2 · Inspect one real request",
     snippet:
-      "2:15 PM to 2:45 PM · Create a reusable service function. Keep the connection settings separate from the shop rules. | Demonstrate the same function with a second complaint. A hard-coded answer for ticket C cannot handle ",
+      "2:15 PM to 2:45 PM · Create a reusable service function. Keep connection settings separate from shop rules. | Demonstrate the same function with a second complaint. A hard-coded answer for ticket C cannot handle ticket A",
   },
   {
     path: "slides/module-05-day-2#sun-rules-team",
@@ -3185,25 +3077,25 @@ export const SLIDES_INDEX: readonly RepoEntry[] = [
     path: "slides/module-05-day-2#sun-form-team",
     title: "M5 D2 · Checkpoint 5 · Replace an old success",
     snippet:
-      "3:35 PM to 4:00 PM · A clerk must never mistake a previous answer for the current one. | Display C and its checked record. Point out both leading zeros.; Make the service unavailable and submit a different complaint.; Sh",
+      "3:35 PM to 4:00 PM · Support staff must never mistake a previous answer for the current one. | Display C and its checked record. Point out both leading zeros.; Make the service unavailable and submit a different complain",
   },
   {
     path: "slides/module-05-day-2#sun-cases",
     title: "M5 D2 · Checkpoint 6 · Test the shop rules",
     snippet:
-      "4:00 PM to 4:20 PM · Include ordinary, ambiguous, unsafe and failing inputs in at least five tests. Record expected and actual behavior. | Compare facts in each summary. A paraphrase can be accurate even when its wording",
+      "4:00 PM to 4:20 PM · Include ordinary, ambiguous, unsafe, and failing inputs in at least five tests. | Compare facts in each summary. A paraphrase can be accurate even when its wording differs. | A Order #4821 came 45 mi",
   },
   {
     path: "slides/module-05-day-2#sun-bad",
     title: "M5 D2 · Which failures did your team actually test?",
     snippet:
-      "Use controlled failures to show what the app does when a provider behaves badly. | Demonstrate blank input, a malformed reply and provider failure. Mark manual checks separately from automated tests. | Blank message A re",
+      "Use controlled failures to show what the app does when a model behaves badly. | Demonstrate blank input, a malformed reply, and provider failure. Mark manual checks separately from automated tests. | Blank message A requ",
   },
   {
     path: "slides/module-05-day-2#sun-docs",
     title: "M5 D2 · Checkpoint 7 · Hand over a runnable project",
     snippet:
-      "4:20 PM to 4:30 PM · Ask another teammate to follow the README without help. | List the environment settings, install steps, run commands and test command.; Record the model choice, expected use, known failures, privacy ",
+      "4:20 PM to 4:30 PM · Ask another teammate to follow the README without help. | List environment settings, install steps, run commands, and test command.; Record model choice, expected use, known failures, privacy rules, ",
   },
   {
     path: "slides/module-05-day-2#sun-ch8-intro",
@@ -3215,7 +3107,7 @@ export const SLIDES_INDEX: readonly RepoEntry[] = [
     path: "slides/module-05-day-2#sun-demos",
     title: "M5 D2 · Three teams · Five minutes each",
     snippet:
-      "4:30 PM to 4:45 PM · Demonstrate the data moving through your program. Other teams exchange run instructions and test evidence. | Which behavior did the model produce, and which decision did your Python code enforce? | 1",
+      "4:30 PM to 4:45 PM · Demonstrate data moving through your program. Other teams exchange run instructions and test evidence. | Which behavior did the model produce, and which decision did your Python code enforce? | 1 min",
   },
   {
     path: "slides/module-05-day-2#sun-transfer",
@@ -3239,7 +3131,7 @@ export const SLIDES_INDEX: readonly RepoEntry[] = [
     path: "slides/module-05-day-2#sun-next",
     title: "M5 D2 · Module 6 · Where does the evidence come from?",
     snippet:
-      "The complaint establishes the request. To answer a policy question, we also need an authorized, current policy document. | Retrieval-augmented generation (RAG) supplies relevant material before generating an answer. Staf",
+      "The complaint establishes the request. To answer a policy question, we also need an authorized, current policy document. | Retrieval-augmented generation (RAG) supplies relevant material before generating an answer. Supp",
   },
   {
     path: "curriculum/module-01",

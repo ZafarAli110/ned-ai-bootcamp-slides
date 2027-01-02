@@ -24,4 +24,7 @@ export const miniProjects = [
   ["CLI Support Chatbot", "week5/day1/02_build_a_chatbot/03_mini_chatbot.py", "mini chatbot"],
   ["Prompt Comparison Runner", "week5/day1/03_prompt_engineering/02_compare_v1_v2.py", "prompt comparison"],
   ["Structured Ticket Checker", "week5/day1/04_structured_outputs/01_validate_ticket.py", "ticket checker"],
+  ["Ticket Search CLI", "week5/day2/01_similarity/02_mini_ticket_search.py", "ticket search"],
+  ["Structured Ticket Chain", "week5/day2/02_langchain_tickets/01_ticket_chain.py", "ticket chain"],
+  ["Ticket API CLI", "week5/day2/03_ticket_api_app/cli.py", "ticket api cli"],
 ] as const;

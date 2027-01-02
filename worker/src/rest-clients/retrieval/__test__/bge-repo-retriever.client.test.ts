@@ -42,9 +42,13 @@ describe("BgeRepoRetrieverClient", () => {
   test("retrieves cross-module slides and curriculum entries", async () => {
     const retriever = new BgeRepoRetrieverClient(null, null);
     const cosine = await retriever.retrieveAsync("cosine similarity", 4);
-    expect(cosine.some((m) => m.path.startsWith("slides/module-02-"))).toBe(
-      true,
-    );
+    expect(
+      cosine.some(
+        (m) =>
+          m.path.startsWith("slides/module-02-") ||
+          m.path.startsWith("slides/module-05-"),
+      ),
+    ).toBe(true);
     const rag = await retriever.retrieveAsync("Module 6 RAG retrieval", 4);
     expect(rag.some((m) => m.path === "curriculum/module-06")).toBe(true);
   });

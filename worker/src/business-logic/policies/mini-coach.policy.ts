@@ -101,6 +101,18 @@ const steps: Record<Mini, [string, string]> = {
     'Try passing an extra key or a quoted string boolean like `"true"` to the Pydantic model. Why should strict schema validation reject both before downstream code runs?',
     "Check where `requires_human_review` is assigned. Why should Python compute that flag deterministically instead of trusting the LLM to set it?",
   ],
+  "Ticket Search CLI": [
+    "Run `02_mini_ticket_search.py` and pick hint 1. Which tickets come back from `tickets.csv`, and why does cosine similarity score them higher than a 5-star praise review?",
+    "Look at how `search_tickets()` and `draft_support_reply()` split the work. Why do we pass only the Top K matched tickets to Local Qwen instead of the whole CSV?",
+  ],
+  "Structured Ticket Chain": [
+    'Compare Case B under `Vague_Instructions` vs `Fixed_Instructions`. Which phrase caused Local Qwen to invent a delay when the message only said `"My biryani was cold."`?',
+    'Even when Pydantic accepts `order_id="4827"`, why does `verify_ticket()` still need to compare it directly against `#4821` in the customer message?',
+  ],
+  "Ticket API CLI": [
+    "Run `python week5/day2/03_ticket_api_app/cli.py` and pick option 3. Which scenario triggers HTTP `422`, and why does that prevent a call to Local Qwen?",
+    "Check `start_api_if_needed()` in `cli.py`. Why does `cli.py` call `GET /health` first before launching `uvicorn api:app`?",
+  ],
 };
 export function wantsSubmission(q: string) {
   if (

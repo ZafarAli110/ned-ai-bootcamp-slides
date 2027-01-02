@@ -16,9 +16,9 @@ export const deck:Deck={
 };
 export const slides:Slide[]=[
   {id:"sun-cover",layout:"cover",part:"sun-start",eyebrow:"PSEB / NED University · AI Engineering Bootcamp",
-   title:"Can we trust this ticket?",subtitle:"Build SupportIQ, a Python application that helps a clerk check what a customer actually said.",
+   title:"Can we trust this ticket?",subtitle:"Build SupportIQ, a Python application that helps support staff check what a customer actually said.",
    kicker:"Module 5 · Generative AI & LLM Engineering · Day 2",
-   motto:"Trace → Test → Decide",notes:"9:00 AM. Recall Saturday’s form and one failure. Do not point out the leading zeros yet."},
+   motto:"Search → Extract → Verify → Serve",notes:"9:00 AM. Recall Saturday's form and one failure. All Day 2 labs run on Local Qwen only; provider replacement is conceptual in Chapter 03 slides."},
   ...chapters.flatMap(([, , lessons])=>lessons),
   ...bootcampOutlineSlides
 ];

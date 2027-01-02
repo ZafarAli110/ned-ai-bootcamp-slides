@@ -1,7 +1,7 @@
-import {chapter,table,ask,panel,py,lab,section,explain,box,control} from "./sunday.ts";
+import {chapter,table,panel,py,section,explain,box,control} from "./sunday.ts";
 
 chapter("sun-start","Sunday · Class 3","9:00 AM");
-panel("sun-order","Would you send this ticket to the clerk?",
+panel("sun-order","Would you send this ticket to support staff?",
  "Ticket C · Compare the customer’s words with the model’s reply.",
  box("Customer","Order #0071 came 45 minutes late. I do not want a refund.")+
  '<pre>{\n  "order_id": "71",\n  "category": "delivery",\n  "refund_requested": false,\n  "summary": "45 minutes late, no refund wanted."\n}</pre>',
@@ -12,37 +12,38 @@ table("sun-proof","Two digits can pass the wrong test","Ticket C says #0071. The
  ["Read JSON","Can Python read the text as a record?","Yes. The quotes and braces match."],
  ["Check the schema","Is the ID a string containing digits?","Yes. Both characters are digits."],
  ["Check the evidence",'Does "71" == "0071"?',"False. The first two digits are gone."],
- ["Apply shop policy","Can we show this as a checked ticket?","Stop. Ask staff to review the mismatch."]],
+ ["Apply shop policy","Can we show this as a checked ticket?","Stop. Ask support staff to review the mismatch."]],
  "Turning both strings into the integer 71 would hide the error. Compare identifiers as written.",
  "Ask who decides. Python enforces the comparison. We now need a different comparison for the words describing a delay.");
-table("sun-plan","Sunday · Build, break and test SupportIQ","",
+table("sun-plan","Sunday · Qwen-only labs and SupportIQ","",
  ["Time","What we will do","Practice"],[
- ["9:00 AM to 9:30 AM","Finish Class 3 · Compare meaning","10 min"],
- ["9:30 AM to 10:30 AM","Class 4 · Connect steps with LangChain","Lab 7 · 20 min"],
+ ["9:00 AM to 9:40 AM","01 · Ticket Search (15-row CSV)","CLI & Streamlit"],
+ ["9:40 AM to 10:30 AM","02 · Qwen + LangChain (V1 vs V2)","Lab 7 · 15 min"],
  ["10:30 AM to 10:45 AM","Break",""],
- ["10:45 AM to 11:30 AM","Compare local and hosted models","Lab 8 · 15 min"],
- ["11:30 AM to 12:00 PM","Connect a form to a Python service","Lab 9 · 20 min"],
- ["12:00 PM to 12:15 PM","Break",""],
- ["12:15 PM to 1:00 PM","Test failures and prepare the project","Lab 10 · 15 min"],
+ ["10:45 AM to 11:15 AM","03 · Provider replacement","Slides only"],
+ ["11:15 AM to 12:15 PM","04 · Ticket API, UI & CLI","Lab 8 · 25 min"],
+ ["12:15 PM to 12:30 PM","Break",""],
+ ["12:30 PM to 1:00 PM","05 · Failures & reliability",""],
  ["1:00 PM to 2:00 PM","Lunch and prayer",""],
- ["2:00 PM to 4:30 PM","Class 5 · TA project","150 min"],
- ["4:30 PM to 5:00 PM","Team demos and a fresh problem","30 min"]],
- "","Protect 80 minutes of morning work. Point out the project handoff and final solo task.");
+ ["2:00 PM to 4:30 PM","Class 5 · SupportIQ sprint","150 min"],
+ ["4:30 PM to 5:00 PM","Team demos & transfer","30 min"]],
+ "",
+ "All hands-on labs run on Local Qwen (or Colab Qwen). Provider replacement is slides-only.");
 panel("sun-map","Sunday chapter map","Choose a chapter. Press O to return here and N for presenter notes.",
  '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">'+
- [["sun-ch1-intro","01 · Compare meanings"],["sun-ch2-intro","02 · Build a chain"],["sun-ch3-intro","03 · Change models"],["sun-ch4-intro","04 · Connect the form"],["sun-ch5-intro","05 · Handle failures"],["sun-ch6-intro","06 · Measure reliability"],["sun-ch7-intro","07 · Build SupportIQ"],["sun-ch8-intro","08 · Demo and transfer"]].map(([id,title])=>'<button '+control+' data-go="'+id+'">'+title+'</button>').join("")+'</div>',
- "Saturday gave us a checked record. Today a clerk will ask for one through a form.",
+ [["sun-ch1-intro","01 · Ticket search (meaning)"],["sun-ch2-intro","02 · Qwen + LangChain tickets"],["sun-ch3-intro","03 · Provider replacement (slides)"],["sun-ch4-intro","04 · Ticket API, UI & CLI"],["sun-ch5-intro","05 · Handle failures"],["sun-ch6-intro","06 · Measure reliability"],["sun-ch7-intro","07 · Build SupportIQ"],["sun-ch8-intro","08 · Demo and transfer"]].map(([id,title])=>'<button '+control+' data-go="'+id+'">'+title+'</button>').join("")+'</div>',
+ "Saturday gave us a checked record. Today we search past tickets, extract structured cards and serve them through a real API.",
  "Ask what happens when a model returns a perfectly shaped lie. Refer back to the lost zeros.");
 
-chapter("meaning","01 · Compare meanings","9:05 AM");
-section("sun-ch1-intro","Embeddings & Semantic Similarity","Move beyond exact keyword matching to measure whether two messages share meaning, setting up retrieval and RAG in Module 6.",
-  "9:05 AM. Frame Chapter 1 technically before the two-message comparison. Reconnect to Week 2's vector playground.");
+chapter("meaning","01 · Ticket search","9:05 AM");
+section("sun-ch1-intro","Search by Meaning & Ticket Search Mini-Project","Find relevant past tickets from a 15-row CSV using cosine similarity, then ask Local Qwen for a grounded 2-sentence reply.",
+  "9:05 AM. Frame Chapter 1 practically before showing the keyword-search failure. Reconnect to Week 2's vector playground.");
 explain("sun-ch1-tech","Why exact matching misses paraphrases",
-  "Keyword search checks shared characters; embeddings represent meaning as numeric vectors so similar ideas point in similar directions.",
+  "Keyword search checks shared characters; cosine similarity compares topic direction so paraphrases rank together.",
   [
-    {label:"Vector representation",text:"Each message becomes an ordered list of numbers produced by the same embedding model.",example:"Today we use 2D hand-picked scores so you can draw them."},
-    {label:"Cosine similarity",text:"Dividing the dot product by both vector lengths measures direction, ignoring message length.",example:"1 = same direction · 0 = unrelated (right angle)."},
-    {label:"Know when NOT to embed",text:"Use exact matching for IDs like `#0071`; use embeddings for paraphrases like “late” vs “delayed”.",example:"Module 6 builds full document retrieval (RAG) on this."},
+    {label:"Vector representation",text:"Each ticket becomes a list of numbers representing its topic or meaning.",example:"Colab uses all-MiniLM-L6-v2 to create real embeddings."},
+    {label:"Cosine similarity",text:"Dividing the dot product by both lengths measures direction (1.00 same, 0.00 unrelated).",example:"Length differences cannot distort the ranking."},
+    {label:"Know when NOT to embed",text:"Use exact matching for IDs like #0071; use meaning search for paraphrases.",example:"Module 6 builds full document retrieval (RAG) on this."},
   ],
   "Similarity scores rank candidates; they never prove factual truth or replace exact ID checks.",
   "Bridge cleanly into the Food came late vs Delivery was delayed exercise.");
@@ -84,38 +85,42 @@ table("sun-cosine","Compare directions with cosine similarity","Cosine similarit
  ["Query and praise","0","1 × 2","0 ÷ 2 = 0"],
  ["Query with itself","1","1 × 1","1 ÷ 1 = 1"]],
  "A score of 1 means the same direction. Zero means a right angle. An arrow of length zero has no direction.",
- "Read the first row aloud. Point to which quantity came from each prior slide. Stress that 0.949 is not a probability of truth.");
+ "Read the first row aloud. Stress that 0.949 is not a probability of truth.");
 table("sun-embed","How would software get these numbers?","An embedding is a list of numbers a model produces to represent an item such as a message.",
-  ["Step","What the program does","Our paper example"],[
-  ["Represent","Use the same embedding model for every message.","We supplied two coordinates by hand."],
-  ["Compare","Measure the query against each candidate.","Delay 0.949, praise 0."],
+  ["Step","What the program does","Our classroom example"],[
+  ["Represent","Use the same method for every ticket.","Topic counts locally; all-MiniLM-L6-v2 in Colab."],
+  ["Compare","Measure the query against each ticket.","Delay 0.95, praise 0.00."],
   ["Rank","Sort from highest score to lowest.","Delayed delivery comes first."]],
-  "This ranking is similarity search. Use exact matching for #0071. Use meaning to look for paraphrases.",
-  "Explain paraphrase as the same idea in different words. A real embedding model will produce different numbers. No retrieval system is needed today.");
-panel("sun-tools","Open a Python 3.12 practice folder","Use week5/day2/01_langchain/02_similarity.py or download the six standalone files below.",
- '<div style="display:grid;gap:20px"><pre># macOS / Linux:   source week5/.venv/bin/activate\n# Windows (PS):    .\\week5\\.venv\\Scripts\\Activate.ps1\npython -m pip install -r week5/requirements.txt</pre><div data-sunday-files style="display:flex;gap:20px;flex-wrap:wrap"></div><div><a style="color:var(--cyan2);margin-right:28px" target="_blank" rel="noopener" href="https://github.com/ZafarAli110/ned-ai-bootcamp">Course code · ned-ai-bootcamp ↗</a><span style="color:var(--muted);font-size:0.9em">Playground: <code>playground/llm/index.html</code></span></div></div>',
- "Save these six examples together. Start with similarity.py. Only live.py needs a model server.",
- "Use the prepared environment to avoid installation delays. Offline, work from the displayed arithmetic and the next two slides.");
-py("sun-numpy","Recreate the two scores in Python","In similarity.py, NumPy’s dot multiplies matching entries and adds. Its norm measures arrow length.",
+  "This ranking is similarity search. Use exact matching for #0071. Use meaning for paraphrases.",
+  "Explain paraphrase as the same idea in different words. Full vector databases and RAG start in Module 6.");
+panel("sun-tools","Open the streamlined Day 2 labs","Three folders plus a Colab notebook inside each folder.",
+ '<div style="display:grid;gap:16px"><pre># 1. Ticket Search (CSV, CLI &amp; Streamlit)\npython week5/day2/01_similarity/02_mini_ticket_search.py\nstreamlit run week5/day2/01_similarity/app.py\n\n# 2. Local Qwen + LangChain\npython week5/day2/02_langchain_tickets/01_ticket_chain.py\n\n# 3. Ticket API, Web UI &amp; CLI\npython week5/day2/03_ticket_api_app/cli.py</pre><div data-sunday-files style="display:flex;gap:18px;flex-wrap:wrap"></div><div><a style="color:var(--cyan2);margin-right:24px" target="_blank" rel="noopener" href="https://github.com/ZafarAli110/ned-ai-bootcamp">ned-ai-bootcamp ↗</a><span style="color:var(--muted);font-size:0.9em">Colab: <code>*_colab.ipynb</code></span></div></div>',
+ "Keep llama-server running on port 8080, or open the Colab notebooks on a free T4 GPU.",
+ "Note that Streamlit runs locally while Colab uses matching interactive CLI menus with input().");
+py("sun-numpy","Rank past tickets without printing raw vectors","In 01_meaning_search.py, students see clean ranked tickets and plain-English match labels.",
  `import numpy as np
 query = np.array([1, 0])
 examples = {"delay": [3, 1], "praise": [0, 2]}
 scores = {}
 for name, arrow in examples.items():
-    # These three arrows all have nonzero length.
     lengths = np.linalg.norm(query) * np.linalg.norm(arrow)
     scores[name] = np.dot(query, arrow) / lengths
 print(sorted(scores, key=scores.get, reverse=True))
 print(round(scores["delay"], 3), round(scores["praise"], 3))`,
  "['delay', 'praise']\n0.949 0.0",
- "The sort looks up the score for each name. reverse=True puts the larger score first.",
- "Ask students to identify the numerator and denominator. Keep full precision until display.");
-panel("sun-scale","Independent check · Stretch one arrow","9:20 AM to 9:30 AM · Predict the score for (6, 2). Change only the delay vector in Python, then check the drawing.",
+ "Keep the math inside cosine(). Show support staff the ranked ticket IDs, cosine scores and match labels.",
+ "Remind students that exact numeric vectors stay hidden inside the function.");
+panel("sun-ticket-search","Mini-Project 1 · 15-row Ticket Search (Local Qwen)","Search tickets.csv with cosine similarity (CLI or Streamlit), then ask Local Qwen for a reply citing exact ticket IDs.",
+ box("Query · Paraphrase",'"rider took forever and my biryani is freezing"\n\n#1  0.71  T-101 · Delayed 40 min (Strong)\n#2  0.71  T-102 · Wrong address (Strong)\n#3  0.71  T-103 · Stuck in traffic (Strong)')+
+ box("Local Qwen · Suggested Support Reply","We sincerely apologize for the delay and the cold food, and I will check the rider's live ETA.\nRefunds are not automatically approved and require review.\n\n(Cited tickets: T-101, T-103)"),
+ "Retriever finds the closest past tickets; Local Qwen writes a grounded 2-sentence reply. Same pattern powers Module 6 RAG.",
+ "Run 02_mini_ticket_search.py (4-option menu CLI with hints 1 to 4) or streamlit run week5/day2/01_similarity/app.py.");
+panel("sun-scale","Check · Stretch one arrow","Predict the score for (6, 2). Doubling the delay vector keeps its direction unchanged.",
  graph.replaceAll('sun-arrow','scaled-arrow')+'<div data-scale style="display:grid;gap:16px;width:480px"><label>Scale <input type="range" min="1" max="2" step="1" value="1"></label><output aria-live="polite"></output><button '+control+'>Reset</button></div>',
  "Save both rankings. Explain what happens to the dot product and what happens to the direction.",
- "Wait for a prediction before moving the slider. Ask students to name the exact matching task and the meaning task.");
+ "Wait for a prediction before moving the slider.");
 panel("sun-scale-answer","Why doubling the arrow keeps the score","The query stays (1, 0). Both coordinates of the delay vector double.",
  box("Before · (3, 1)","Length = √(9 + 1) = √10\nDot product = 3\n\n3 ÷ √10 ≈ 0.949")+
  box("After · (6, 2)","Length = √(36 + 4) = √40\nDot product = 6\n\n6 ÷ √40 ≈ 0.949"),
  "Both the numerator and denominator doubled. The order of the matches stayed the same.",
- "Collect the ranking. Ask how to give a second developer the same calculation without having them copy a whole script.");
+ "Transition to Chapter 02: now that we can find past tickets, how do we extract clean structured Ticket cards from new complaints?");

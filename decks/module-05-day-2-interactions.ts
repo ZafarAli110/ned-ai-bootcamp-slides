@@ -19,26 +19,26 @@ stretch();
 
 const traces: Record<string,string[][]>={
   chain:[
-    ["Dictionary","message contains the customer’s text.","Next step","Fill the named slot in the template."],
-    ["Prepared prompt","System rule followed by the user’s words about #0071.","Next step","Pass these messages to the replay."],
+    ["Dictionary","message contains the customer’s text.","Next step","Fill the named slot in the prompt."],
+    ["Prepared prompt","System_Instructions followed by the user’s words about #0071.","Next step","Send these messages to Local Qwen."],
     ["AIMessage","Its content is JSON text containing the string 0071.","Next step","Read the text and validate the fields."],
     ["Ticket","order_id = “0071”\nrefund_requested = False","Next step","Compare the original digits to the claimed ID."],
-    ["Python boolean","The ID matches. The customer declined a refund.","Review flag · False","No review trigger. No refund is issued."]
+    ["Python boolean","The ID matches. The customer declined a refund.","Review flag · False","READY TO FILE. No refund is issued."]
   ],
   request:[
     ["0 s → 2 s · 1 call","Input accepted. The draft passes field and evidence checks.","200 · Checked ticket","Show the current draft with its review flag."],
     ["0 s · 0 calls","The text is empty after trimming spaces.","422 · Input rejected","Please enter a customer message."],
-    ["0 s → 2 s → 4 s · 2 calls","Missing brace at 2 s. One correction also fails at 4 s.","502 · Invalid reply","No ticket available. Ask staff to review."],
+    ["0 s → 2 s → 4 s · 2 calls","Missing brace at 2 s. One correction also fails at 4 s.","502 · Invalid reply","No ticket available. Ask support staff to review."],
     ["0 s → 3 s · 1 call","Wait requested = 4 s. A further 2 s would finish at 9 s, past the deadline.","503 · Service busy","Please try again later."],
     ["0 s → 8 s · 1 call","No reply before the shared deadline. Stop waiting.","504 · Deadline reached","The request timed out. No ticket was created."],
-    ["0 s → 2 s · 1 call","Source #0071. Reply 71. Schema passes, evidence fails.","502 · Mismatch","Ask staff to check the order number."]
+    ["0 s → 2 s · 1 call","Source #0071. Reply 71. Schema passes, evidence fails.","502 · Mismatch","Ask support staff to check the order number."]
   ],
   policy:[
     ["A · #4821, late and cold","The customer asks for money back.","Review · True","delivery takes priority. A request requires review."],
     ["B · Cold biryani","No number in the source. The draft gives null.","Review · True","food_quality. The missing number triggers review."],
     ["C · #0071, no refund","The draft gives 0071 and no request.","Review · False","The ID matches and the request is absent."],
     ["Source #4821","The draft claims 9999. Both are strings of digits.","Reject the draft","An invented identifier fails the evidence check."],
-    ["Source #4821 and #0071","The draft selects one of two orders.","Reject the draft","Ask staff to clarify which purchase is meant."]
+    ["Source #4821 and #0071","The draft selects one of two orders.","Reject the draft","Ask support staff to clarify which purchase is meant."]
   ]
 };
 for(const root of document.querySelectorAll<HTMLElement>("[data-sunday]")){
@@ -65,11 +65,10 @@ for(const root of document.querySelectorAll<HTMLElement>("[data-sunday]")){
   select(0);
 }
 
-// Assemble practice files from the visible examples so downloads cannot drift from the slides.
+// Assemble standalone reference snippets from the visible slide code blocks.
 const practice:Record<string,string[]>={
   "similarity.py":["numpy"],
-  "lesson.py":["model","recorded","policy","direct","template","fake","pipe","fail"],
-  "live.py":["select","live","instructions","timing"],
+  "ticket_chain.py":["model","policy","live"],
   "api.py":["api","route"],
   "app.py":["form","submit"],
   "test_api.py":["test","spy"]
